@@ -3706,6 +3706,16 @@ const DOC_CSS=`<style>
 .dx table.pay td.minus{color:#c0202f;font-weight:700}
 .dx table.pay td.plus{color:#0a7d3c;font-weight:700}
 .dx table.pay td.money{font-weight:700}
+/* كشف المرتبات: خط أكبر وأوضح — العناوين تنزل سطرين بدل ما تعرّض الجدول، فالـPDF مش بيتصغّر */
+.dx table.pay{table-layout:auto}
+.dx table.pay th{white-space:normal;line-height:1.25;padding:8px 3px;font-size:15px;border-width:1.5px}
+.dx table.pay td{padding:7px 4px;font-size:16px;line-height:1.3;border-color:#7f97cc;color:#000}
+.dx table.pay td:first-child{min-width:0}
+.dx table.pay td.nm,.dx table.pay th.nm{min-width:0;width:30%;font-size:16px;white-space:nowrap}
+.dx table.pay td.jb,.dx table.pay th.jb{width:1%;white-space:nowrap;min-width:0;text-align:center}
+.dx table.pay td.minus{color:#b00010}.dx table.pay td.plus{color:#066a30}
+.dx table.pay tr.m td{font-size:17px}
+.dx .payttl.big{font-size:17px;padding:9px}
 .dx table.pay tr.m td{background:#4472c4;color:#fff;font-weight:700;text-align:center}
 .dx table.pay tr.m td:nth-child(2){text-align:right}
 .dx .payttl{background:#dce6f5;color:#1230a8;font-weight:700;text-align:center;
@@ -5184,7 +5194,7 @@ function payTableHtml(model){
     : (PAY_MINUS_COL.test(h) ? 'minus' : (PAY_PLUS_COL.test(h) ? 'plus' : '')));
   // الساعات والأيام بخانتين عشريتين زي الورقة، والفلوس بفواصل الآلاف
   const isTime = H.map(h=> /\(ساعات\)|\(أيام\)/.test(h));
-  const cc = H.map(docColClass);   // «م» على قده والاسم عرض مريح، زي باقي التقارير
+  const cc = H.map(h=> String(h).trim()==='الوظيفة' ? 'jb' : docColClass(h));   // «م» على قده والاسم عرض مريح، والوظيفة على قد محتواها
   const num = (v, i)=> isTime[i] ? Number(v).toFixed(2) : fmtN(Math.round(Number(v)));
   const cell = (c, i)=>{
     const empty = c === '' || c === 0 || c === null || c === undefined;
@@ -6118,9 +6128,9 @@ function payModel(){
 }
 function payDocBody(){
   const md=payModel();
-  if(md.send) return `<div class="dx" style="font-size:11.5px">
+  if(md.send) return `<div class="dx" style="font-size:16px">
     <h2>شركة القرشي — كشف المرتبات</h2>
-    <div class="payttl">${esc(md.title)}</div>${payTableHtml(md)}</div>`;
+    <div class="payttl big">${esc(md.title)}</div>${payTableHtml(md)}</div>`;
   return `<div class="dx" style="font-size:11.5px"><h2>شركة القرشي</h2><div class="sub">${esc(md.title)}</div>${docTableHtml(md)}</div>`;
 }
 function payFile(){ return (payKind==='send'?'كشف_الارسال_':'كشف_المرتبات_')+payMonth+(payHalf==='m'?'_شهري':'_نصف'+payHalf)+(payExportBranch?'_'+payExportBranch:''); }
