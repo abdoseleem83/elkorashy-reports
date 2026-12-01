@@ -591,6 +591,59 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 .rgd .hi b{color:var(--okt)}.rgd .lo b{color:var(--lot)}
 .rsub{font-size:12px;color:var(--muted);font-weight:800;margin:10px 4px 0}
 .rexp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);overflow-x:auto}
+
+/* === v10.6 - reports screen: tidy, months gathered, smaller cards === */
+:root:root .rgrid{display:flex;overflow-x:auto;gap:6px;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 16px),transparent)}
+:root:root .rgrid::-webkit-scrollbar{display:none}
+:root:root .rgrid .rtile{flex:0 0 106px;min-height:44px;padding:6px 4px;gap:2px;border-radius:11px}
+:root:root .modd{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;margin:2px 0 0;
+  background:var(--panel);border:1px solid var(--border);border-radius:11px;padding:8px 12px;
+  font-family:inherit;font-size:12.5px;font-weight:700;color:var(--text);cursor:pointer;text-align:right}
+:root:root .modd .cv{color:var(--muted);font-size:11px;flex:none}
+:root:root .molist{margin-top:4px;background:var(--panel);border:1px solid var(--border);border-radius:12px;
+  overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+:root:root .moitem{display:flex;align-items:center;gap:7px;width:100%;padding:8px 10px;background:transparent;border:0;
+  border-bottom:1px solid var(--border);color:var(--text);font-family:inherit;font-size:12px;font-weight:700;
+  cursor:pointer;text-align:right}
+:root:root .moitem:nth-child(odd){border-inline-end:1px solid var(--border)}
+:root:root .moitem:last-child{border-bottom:0}
+:root:root .moitem .bx{width:17px;height:17px;flex:none;border-radius:5px;border:1.5px solid var(--border);
+  display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;line-height:1}
+:root:root .moitem.on .bx{background:var(--blue);border-color:var(--blue)}
+:root:root .moitem .yy{margin-inline-start:auto;color:var(--muted);font-size:11px;font-weight:600}
+:root:root .rgrid .rtile .ri{font-size:15px}
+:root:root .rgrid .rtile .rn{font-size:11.5px;font-weight:700;line-height:1.15}
+:root:root .mobar{margin-bottom:6px}
+:root:root .morow{gap:4px;margin-bottom:4px}
+:root:root .mochip{padding:2px 8px;font-size:11px;line-height:1.5}
+:root:root .mosep{font-size:11px;margin-inline-start:2px}
+:root:root .mochip .moyr{font-style:normal;font-size:9px;opacity:.75;margin-inline-start:2px}
+:root:root .empty.slim{padding:10px 12px;font-size:12px;border-style:solid}
+
+/* === v10.6 - six report cards fit the screen width, no scroll === */
+:root:root .rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px;
+  overflow:visible;padding:0;-webkit-mask-image:none;mask-image:none}
+:root:root .rgrid .rtile{width:auto;flex:none;min-height:56px;padding:6px 2px;gap:3px;border-radius:10px}
+:root:root .rgrid .rtile .ri{font-size:15px;line-height:1}
+:root:root .rgrid .rtile .rn{font-size:10px;font-weight:700;line-height:1.2;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none}
+@media (max-width:359px){
+  :root:root .rgrid .rtile{min-height:52px;padding:5px 1px}
+  :root:root .rgrid .rtile .rn{font-size:9.5px}
+  :root:root .rgrid .rtile .ri{font-size:14px}
+}
+
+/* === v10.6 - header: logo never clipped on narrow screens === */
+@media (max-width:420px){
+  :root:root #syncPill{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;min-width:0}
+  :root:root header h1{flex:1 0 auto;overflow:visible}
+  :root:root header > span{gap:6px!important;min-width:0}
+}
+
+/* === v10.6 - grouped report tabs === */
+:root:root .rgrid .rtile .rn{font-size:11px}
+:root:root .rsw{margin:0 0 8px}
+:root:root .rsw button{flex:1;padding:7px 8px;font-size:12px}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme_v1")==="light"?"light":"dark")}catch(e){}</script>
 <meta name="theme-color" content="#0d1733">
@@ -598,7 +651,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.0</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.6</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="saveStateBar" role="status" aria-live="polite" style="padding:5px 14px;font-size:12px;line-height:1.8;background:var(--card);color:var(--muted);border-bottom:1px solid var(--border);flex-shrink:0">جاري التحقق من المزامنة</div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -2863,15 +2916,29 @@ const SALES_REPORTS = [
   {id:'distdoor',  name:'🚪 موزعين أبواب'},
   {id:'buys',      name:'🛒 عملاء جملة'},
 ];
-function setSalesReport(id){ const cur=load('_salesRep_',null); save('_salesRep_', cur===id?null:id); render(true); }
+const SALES_GROUPS={dist:['dist'],sec:['distsec','distblk'],door:['doorcode','distdoor'],buys:['buys']};
+function setSalesGroup(g){ const ids=SALES_GROUPS[g]||[]; const cur=load('_salesRep_',null);
+  if(ids.indexOf(cur)>=0){ save('_salesRep_',null); }       // نفس التاب: يتقفل
+  else { const last=load('_salesGrpLast_'+g,null); save('_salesRep_', ids.indexOf(last)>=0?last:ids[0]); }
+  moOpen=false; render(true); }
+function setSalesReport(id){ for(const g in SALES_GROUPS){ if(SALES_GROUPS[g].indexOf(id)>=0 && SALES_GROUPS[g].length>1) save('_salesGrpLast_'+g,id); }
+  const cur=load('_salesRep_',null); save('_salesRep_', cur===id?null:id); moOpen=false; render(true); }
 function renderSalesReportsHub(m){
   let v = load('_salesRep_', null);
   if(v && !SALES_REPORTS.some(x=>x.id===v)) v = null;      // تقرير اتشال
   // أيقونات مرتبة في شبكة ثابتة (من غير سكرول)
-  const tiles = SALES_REPORTS.map(x=>{ const mt=String(x.name).match(/^(\S+)\s+(.*)$/), ic=mt?mt[1]:'📄', nm=mt?mt[2]:x.name;
-    return `<button class="stab rtile${x.id===v?' on':''}" onclick="setSalesReport('${x.id}')"><span class="ri">${ic}</span><span class="rn">${esc(nm)}</span></button>`; }).join('');
-  m.innerHTML = `<div class="rgrid">${tiles}</div>`
-    + periodBar()
+  const RG=[{id:'dist',name:'📈 موزعين إجمالي',ids:['dist']},
+    {id:'sec',name:'🧩 قطاعات',ids:['distsec','distblk']},
+    {id:'door',name:'🚪 أبواب',ids:['doorcode','distdoor']},
+    {id:'buys',name:'🛒 عملاء جملة',ids:['buys']}];
+  const gOf=RG.find(g=>g.ids.indexOf(v)>=0);
+  const tiles = RG.map(x=>{ const mt=String(x.name).match(/^(\S+)\s+(.*)$/), ic=mt?mt[1]:'📄', nm=mt?mt[2]:x.name;
+    return `<button class="stab rtile${gOf&&gOf.id===x.id?' on':''}" onclick="setSalesGroup('${x.id}')"><span class="ri">${ic}</span><span class="rn">${esc(nm)}</span></button>`; }).join('');
+  const subSw = (gOf && gOf.ids.length>1)
+    ? `<div class="rvseg rsw">${gOf.ids.map(id=>{ const r=SALES_REPORTS.find(z=>z.id===id); const nm=String(r.name).replace(/^\S+\s+/,'');
+        return `<button class="${id===v?'on':''}" onclick="setSalesReport('${id}')">${esc(nm)}</button>`; }).join('')}</div>` : '';
+  m.innerHTML = `<div class="rgrid">${tiles}</div>${subSw}`
+    + (v? periodBar() : '')
     + (v==='dist' ? hiddenSecBar() : '') + `<div id="srep_c"></div>`;
   const c = $('#srep_c');
   if(v==='dist') renderSalesReport(c);
@@ -2880,7 +2947,7 @@ function renderSalesReportsHub(m){
   else if(v==='doorcode') renderRepDoorsByCode(c);
   else if(v==='distdoor') renderRepDistDoors(c);
   else if(v==='buys') renderRepBuys(c);
-  else c.innerHTML = `<div class="empty">اختار التقرير من فوق</div>`;
+  else c.innerHTML = `<div class="empty slim">اختار التقرير من فوق</div>`;
 }
 // الموزعين بس (العملاء المصنّفين «موزع»)
 function monthsLive(){ return moSort(Object.keys(monthlySales)).filter(mo=> !isArchived(mo)); }
@@ -2922,19 +2989,27 @@ function pickQuarter(q){
   if(!sel.length){ toast('مفيش شهور في الربع ده'); return; }
   save('_moSel_', sel); save('_moGroup_','month'); render(true);
 }
+let moOpen=false;
+function toggleMoPanel(){ moOpen=!moOpen; render(true); }
 function allMonths(){ save('_moSel_', null); render(true); }
 function setMoGroup(g){ save('_moGroup_', g); render(true); }
 function periodBar(){
   const all=monthsLive(); if(all.length<2) return '';
   const sel=load('_moSel_',null), grp=load('_moGroup_','month');
   const on=mo=> !sel || sel.indexOf(mo)>=0;
-  const chip=(txt,active,fn)=>`<button class="mochip${active?' on':''}" onclick="${fn}">${txt}</button>`;
+  const chip=(txt,active,fn,tip)=>`<button class="mochip${active?' on':''}"${tip?` title="${esc(tip)}"`:''} onclick="${fn}">${txt}</button>`;
+  // الشهور في قايمة منسدلة، ونفس سلوك التحديد/الإلغاء
+  const selTxt = !sel ? 'كل الشهور' : (sel.length===1 ? moName(sel[0]) : (sel.length? sel.length+' شهور' : 'كل الشهور'));
+  const items = all.map(mo=>{ const nm=moName(mo).replace(/\s+\d{4}$/,'');
+    return `<button class="moitem${on(mo)?' on':''}" onclick="toggleMo('${mo}')">
+      <span class="bx">${on(mo)?'✓':''}</span><span>${nm}</span><span class="yy">${mo.slice(0,4)}</span></button>`; }).join('');
   return `<div class="mobar">
     <div class="morow">${chip('الكل', !sel, 'allMonths()')}
-      ${[1,2,3,4].map(q=> chip('ربع '+q, false, 'pickQuarter('+q+')')).join('')}
-      <span class="mosep">تجميع</span>
+      ${[1,2,3,4].map(q=> chip('ربع '+q, false, 'pickQuarter('+q+')')).join('')}</div>
+    <div class="morow"><span class="mosep">تجميع</span>
       ${GRPS.map(([g,n])=> chip(n, grp===g, `setMoGroup('${g}')`)).join('')}</div>
-    <div class="morow">${all.map(mo=> chip(moName(mo), on(mo), `toggleMo('${mo}')`)).join('')}</div>
+    <button class="modd" onclick="toggleMoPanel()"><span>الشهور: ${esc(selTxt)}</span><span class="cv">${moOpen?'▲':'▼'}</span></button>
+    ${moOpen? `<div class="molist">${items}</div>`:''}
   </div>`;
 }
 const repFmt = n=> n? Math.round(n).toLocaleString('en-US') : '—';
@@ -7552,7 +7627,6 @@ function renderHome(m){
   const notes=[];
   if(S.unc) notes.push(['#f59e0b', `⚠️ ${S.unc} عميل من غير تصنيف — مش داخلين في التقارير`,
     `switchModule('sales');save('_salesTab_',1);render(true)`]);
-  if(S.short) notes.push(['#dc2626', `🧾 ${S.short} صنف في طلب النواقص`, `switchModule('warehouses')`]);
   if(dupWarehouses().length) notes.push(['#dc2626','🏭 في مخازن متكررة بنفس الاسم — محتاجة دمج',
     `switchModule('warehouses')`]);
   // ترتيب الأيقونات ثابت (مش بيتغيّر حسب الاستخدام)
@@ -7595,23 +7669,7 @@ function renderHome(m){
       <div class="hi">${hi}</div>
       <div class="big">تقارير القرشي</div>
       <div class="dt">${today}</div>
-      <div class="kpis">
-        <div class="kpi" onclick="switchModule('sales');save('_salesTab_',2);render(true)">
-          <b>${S.last? shortNum(S.lastVal) : '—'}</b><span>${S.last? 'مبيعات '+moName(S.last) : 'مفيش مبيعات'}</span></div>
-        <div class="kpi" onclick="switchModule('warehouses')">
-          <b>${S.short || ico('check')}</b><span>${S.short? 'نواقص' : 'مفيش نواقص'}</span></div>
-        <div class="kpi" onclick="switchModule('sales');save('_salesTab_',1);render(true)">
-          <b>${S.unc || ico('check')}</b><span>${S.unc? 'غير مصنّف' : 'كله مصنّف'}</span></div>
-      </div>
     </div>
-    <div class="hqa">
-      <button onclick="openSearch()"><span class="i">${ico('search')}</span>بحث</button>
-      <button onclick="switchModule('warehouses')"><span class="i">${ico('box')}</span>المخازن</button>
-      <button onclick="switchModule('sales');save('_salesTab_',2);render(true)"><span class="i">${ico('trend')}</span>مقارنة</button>
-      <button onclick="syncNow(false)"><span class="i">${ico('sync')}</span>مزامنة</button>
-    </div>
-    ${spark}
-    ${shortHtml}
     ${notes.length? `<div class="hsec">محتاج انتباهك</div>`+notes.map(([c,t,go])=>
       `<div class="hnote" style="--ac:${c}" onclick="${go}"><span class="dot"></span><span>${t}</span></div>`).join('') : ''}
     <div class="hsec">الأقسام</div>
