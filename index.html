@@ -775,7 +775,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.12</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.13</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -2062,6 +2062,7 @@ function renderItemsList(m){
   m.innerHTML = `
     <div class="impbar">
       <label>📥 استيراد اصناف.xlsx<input type="file" id="impItems" accept=".xlsx,.xls" style="display:none"></label>
+      <label onclick="exportItemsXlsx()">📤 تصدير الأصناف (إكسل)</label>
     </div>
     <div class="toolbar"><input class="search" id="q" placeholder="بحث..." value="${esc(q)}"></div>
     ${groups.length? groups.map(g=>{
@@ -2075,6 +2076,24 @@ function renderItemsList(m){
   `;
   $('#q').oninput=e=>{ q=e.target.value; reRenderKeepQ(()=>renderItemsList(m)); };
   $('#impItems').onchange=e=>{ if(e.target.files[0]) importItems(e.target.files[0]); };
+}
+/* تصدير الأصناف (إكسل) بنفس أعمدة الاستيراد وشيت «data» — الملف اللي بيطلع يرجع يتستورد زي ما هو.
+   بيصدّر اللي على الشاشة: لو في بحث بيصدّر نتيجة البحث، ولو مفيش بحث بيصدّر كل الأصناف. */
+function exportItemsXlsx(){
+  if(typeof XLSX==='undefined'){ toast('مكتبة الإكسل لسه ما اتحمّلتش — اتأكد من النت وجرّب تاني'); return; }
+  const list = items.filter(i => !q || i.name.includes(q) || i.mainGroup.includes(q));
+  if(!list.length){ toast('لا توجد أصناف'); return; }
+  const num=v=>{ const n=parseFloat(v); return (v===''||v==null||isNaN(n))? '' : n; };
+  const rows = list.slice().sort((a,b)=> String(a.mainGroup||'').localeCompare(String(b.mainGroup||''),'ar') || String(a.name||'').localeCompare(String(b.name||''),'ar'));
+  const aoa=[['اسم الصنف','المجموعة','المجموعة الفرعية','محتوى اللفة','الصنف الأساسي','اللون','الوحدة']]
+    .concat(rows.map(i=>[i.name||'', i.mainGroup||'', i.subGroup||'', num(i.rollQty), i.baseName||'', i.color||'', i.unit||'']));
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  ws['!cols']=[{wch:46},{wch:26},{wch:24},{wch:14},{wch:28},{wch:14},{wch:12}];
+  const wbk=XLSX.utils.book_new();
+  wbk.Workbook={Views:[{RTL:true}]};
+  XLSX.utils.book_append_sheet(wbk, ws, 'data');
+  XLSX.writeFile(wbk, 'اصناف'+(q?'_بحث':'')+'_'+todayStr()+'.xlsx');
+  toast('تم تصدير '+rows.length+' صنف');
 }
 function renderGvCodes(m){
   const list = gvcodes.filter(i => !q || i.name.includes(q) || i.code.includes(q));
