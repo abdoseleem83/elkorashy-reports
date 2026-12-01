@@ -607,7 +607,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 .rsub{font-size:12px;color:var(--muted);font-weight:800;margin:10px 4px 0}
 .rexp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);overflow-x:auto}
 
-/* === v10.9 - reports screen: tidy, months gathered, smaller cards === */
+/* === v10.12 - reports screen: tidy, months gathered, smaller cards === */
 :root:root .rgrid{display:flex;overflow-x:auto;gap:6px;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 16px),transparent)}
 :root:root .rgrid::-webkit-scrollbar{display:none}
@@ -659,6 +659,115 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 :root:root .rgrid .rtile .rn{font-size:11px}
 :root:root .rsw{margin:0 0 8px}
 :root:root .rsw button{flex:1 1 0;min-width:0;padding:7px 4px;font-size:11.5px;line-height:1.25}
+
+/* ═══════════ v10.12 — رجوع لخلفيات وأسطح نسخة أمس (v9.29) على ترتيب v10 ═══════════ */
+:root:root{
+  --bg:#0a1020;--panel:#111a30;--panel2:#18233f;--border:#22314f;
+  --text:#e8edf8;--muted:#8d9ab8;--ok:#22c55e;--okt:#4ade80;--hit:#86efac;--lot:#fca5a5;--danger:#f87171;
+  --blue:#2563eb;--blue-d:#1d4ed8;--acs:#1b2a4d;
+  --body-bg:radial-gradient(900px 420px at 85% -8%,rgba(37,99,235,.30),transparent 62%),radial-gradient(700px 380px at 0% 105%,rgba(139,92,246,.16),transparent 60%),#0a1020;
+  --card-bg:linear-gradient(160deg,#18233f,#111a30);
+  --hdr-bg:linear-gradient(135deg,#1e40af 0%,#2563eb 55%,#4f46e5 100%);
+  --nav-bg:linear-gradient(180deg,#0f1a36,#0b1329);--bn-bg:rgba(10,16,32,.94);
+  --th-bg:linear-gradient(180deg,#1d2c52,#16213f);--th-tx:#dbe6ff;--zebra:rgba(255,255,255,.03);
+  --sheet-bg:linear-gradient(180deg,#14203d,#0f1830);--ov-bg:rgba(3,7,18,.62);
+  --sec:#a9b6d6;--track:rgba(255,255,255,.07);--gold:#fbbf24;--gold-tx:#fbbf24;--sb:#2b3b61;
+  --shadow:0 8px 22px rgba(0,0,0,.34);--ring:0 0 0 3px rgba(37,99,235,.30);
+}
+:root:root[data-theme="light"]{
+  --bg:#f4f6fb;--panel:#ffffff;--panel2:#eef2fb;--border:#dbe3f3;
+  --text:#1b2436;--muted:#6b7690;--ok:#16a34a;--okt:#15803d;--hit:#166534;--lot:#b91c1c;--danger:#dc2626;
+  --blue:#1d4ed8;--blue-d:#173fb0;--acs:#e7edfc;
+  --body-bg:#f4f6fb;--card-bg:#ffffff;
+  --hdr-bg:linear-gradient(135deg,#1e40af 0%,#2563eb 55%,#4f46e5 100%);
+  --nav-bg:#ffffff;--bn-bg:rgba(255,255,255,.96);
+  --th-bg:#eaf0fc;--th-tx:#1b2436;--zebra:rgba(20,40,90,.035);
+  --sheet-bg:#ffffff;--ov-bg:rgba(15,23,42,.45);--sec:#5b6784;--track:rgba(20,40,90,.09);
+  --gold:#fbbf24;--gold-tx:#b45309;--sb:#c3cde3;
+  --shadow:0 3px 12px rgba(30,50,100,.10);--ring:0 0 0 3px rgba(29,78,216,.18);
+}
+:root:root body{background:var(--body-bg)!important}
+
+/* ── الهيدر: تدرّج ماركة أبيض على أزرق-بنفسجي ── */
+:root:root header{background:var(--hdr-bg)!important;color:#fff!important;
+  border-bottom:1px solid rgba(255,255,255,.16)!important;box-shadow:0 4px 18px rgba(30,64,175,.30)!important}
+:root:root header h1{color:#fff!important}
+:root:root header .ver{color:#fff!important;opacity:.78!important}
+:root:root .hdr-btn{background:rgba(255,255,255,.16)!important;border:1px solid rgba(255,255,255,.32)!important;color:#fff!important}
+:root:root #syncPill{background:rgba(255,255,255,.18)!important;color:#fff!important;border:1px solid rgba(255,255,255,.32)!important}
+
+/* ── شريط التنقل والقايمة ── */
+:root:root #bnav{background:var(--nav-bg)!important;border-top:1px solid var(--border);box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+@media (min-width:760px){:root:root #bnav{background:var(--nav-bg)!important;border-bottom:1px solid var(--border);
+  box-shadow:0 3px 12px rgba(0,0,0,.18)}}
+:root:root #bnav button.on{color:var(--gold-tx)!important}
+:root:root #bnav button.on .i{filter:drop-shadow(0 0 8px rgba(251,191,36,.65))!important}
+:root:root #bnav button.on::before{background:var(--gold)!important}
+:root:root[data-theme="light"] #bnav button.on{color:var(--blue)!important}
+:root:root[data-theme="light"] #bnav button.on .i{filter:none!important}
+:root:root[data-theme="light"] #bnav button.on::before{background:var(--blue)!important}
+:root:root nav{background:var(--nav-bg)!important;border-left:1px solid var(--border)}
+:root:root .nav-btn.active{background:linear-gradient(135deg,var(--blue),#4f46e5)!important;color:#fff!important;
+  box-shadow:0 4px 12px rgba(37,99,235,.30)!important;border-color:transparent!important}
+
+/* ── الهيرو: كتلة متدرّجة ── */
+:root:root .hero{background:linear-gradient(135deg,#1e3a8a,#3730a3 58%,#5b21b6)!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.14)!important;box-shadow:0 14px 34px rgba(37,99,235,.28)!important}
+:root:root .hero .hi,:root:root .hero .dt{color:#fff!important;opacity:.88!important}
+:root:root .hero .big{color:#fff!important}
+:root:root[data-theme="light"] .hero{background:linear-gradient(135deg,#1e40af,#2563eb 55%,#4f46e5)!important;
+  box-shadow:0 10px 26px rgba(79,70,229,.30)!important}
+
+/* ── الأسطح: كروت متدرّجة في الليلي وأبيض بظل ناعم في النهاري ── */
+:root:root .card,:root:root .panelbox,:root:root .hchart,:root:root .dbcard,
+:root:root .hqa button,:root:root .modd,:root:root .molist,:root:root .fbar{
+  background:var(--card-bg)!important;border:1px solid var(--border)!important;
+  box-shadow:0 4px 14px rgba(0,0,0,.26)!important;border-radius:16px}
+:root:root[data-theme="light"] .card,:root:root[data-theme="light"] .panelbox,:root:root[data-theme="light"] .hchart,
+:root:root[data-theme="light"] .dbcard,:root:root[data-theme="light"] .hqa button,
+:root:root[data-theme="light"] .modd,:root:root[data-theme="light"] .molist{
+  box-shadow:0 3px 12px rgba(30,50,100,.10)!important}
+:root:root .htile{background:var(--card-bg)!important;border-radius:16px!important;
+  border:1px solid color-mix(in srgb,var(--ac,#2b3350) 42%,var(--border))!important;
+  box-shadow:0 8px 22px rgba(0,0,0,.34)!important}
+:root:root[data-theme="light"] .htile{border-color:color-mix(in srgb,var(--ac,#1d4ed8) 30%,var(--border))!important;
+  box-shadow:0 4px 14px rgba(30,50,100,.10)!important}
+:root:root .htile::after{display:block!important;content:'';position:absolute;left:0;right:0;top:0;height:3px;background:var(--ac)}
+:root:root .hico{box-shadow:0 0 22px color-mix(in srgb,var(--ac,#2563eb) 38%,transparent)!important}
+:root:root .hsec::before{background:var(--gold)!important}
+:root:root .hsec{color:var(--sec)!important}
+
+/* ── الأرقام والتابات والبلاطات ── */
+:root:root .stat{background:var(--c,var(--blue))!important;color:#fff!important;border:0!important;
+  border-inline-start:0!important;box-shadow:0 4px 12px rgba(0,0,0,.18)!important;text-align:center!important}
+:root:root .stat b{color:#fff!important}
+:root:root .stat span{color:#fff!important;opacity:.92!important}
+:root:root .stab{background:var(--card-bg)!important;box-shadow:0 4px 14px rgba(0,0,0,.16)}
+:root:root .stab.on{background:linear-gradient(135deg,var(--blue),#4f46e5)!important;color:#fff!important;
+  border-color:transparent!important;box-shadow:0 4px 12px rgba(37,99,235,.30)!important}
+:root:root .rgrid .rtile{background:var(--card-bg)!important;border:1px solid var(--border)!important;
+  box-shadow:0 4px 12px rgba(0,0,0,.20)}
+:root:root .rgrid .rtile.on{background:linear-gradient(135deg,var(--blue),#4f46e5)!important;color:#fff!important;border-color:transparent!important}
+:root:root .rsw button{box-shadow:0 4px 12px rgba(0,0,0,.14)}
+:root:root .rsw button.on{background:linear-gradient(135deg,var(--blue),#4f46e5)!important;color:#fff!important;border-color:transparent!important}
+:root:root .mochip.on,:root:root .clschip.on{background:linear-gradient(135deg,var(--blue),#4f46e5)!important;color:#fff!important;border-color:transparent!important}
+
+/* ── الجداول ── */
+:root:root table.rep{background:var(--panel)!important;border:1px solid var(--border)!important;
+  border-radius:14px!important;box-shadow:var(--shadow)!important}
+:root:root table.rep th{background:var(--th-bg)!important;color:var(--th-tx)!important}
+:root:root table.rep tbody tr:nth-child(even) td{background-color:var(--zebra)!important}
+:root:root table.rep tr.m td{background:var(--acs)!important}
+:root:root .grp-h{background:var(--panel2)}
+:root:root .dbcard{border-top-width:4px!important;border-top-color:var(--dc,var(--border))!important}
+
+/* ── الشيت والأزرار ── */
+:root:root .sheet{background:var(--sheet-bg)!important;border:1px solid var(--border)!important;
+  box-shadow:0 -12px 40px rgba(0,0,0,.5)!important}
+:root:root .fab{background:linear-gradient(135deg,#fbbf24,#f59e0b)!important;color:#241700!important;
+  box-shadow:0 6px 18px rgba(245,158,11,.45)!important}
+:root:root .btn-save{background:linear-gradient(135deg,var(--blue),#4f46e5)!important;color:#fff!important}
+:root:root .btn-cancel{background:var(--panel2)!important;color:var(--text)!important}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme_v1")==="light"?"light":"dark")}catch(e){}</script>
 <meta name="theme-color" content="#0d1733">
@@ -666,7 +775,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.9</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.12</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
