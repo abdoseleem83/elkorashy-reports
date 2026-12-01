@@ -793,6 +793,27 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
   :root:root #bnav button .i{font-size:23px!important}
   :root:root #bnav button.on::before{width:100%!important}
 }
+
+/* ═══════════ v10.16 — جدول المبيعات: عمود الأسماء ثابت وصلب + أعلى 3 أصغر + الشهور والأرباع في صف ═══════════ */
+:root:root table.rep.stk tbody tr td:first-child{background-color:var(--panel)!important;background-image:none!important}
+:root:root table.rep.stk tbody tr:nth-child(even) td:first-child{background-image:linear-gradient(var(--zebra),var(--zebra))!important}
+:root:root table.rep.stk tbody tr.m td:first-child{background-color:var(--panel)!important;background-image:linear-gradient(var(--acs),var(--acs))!important}
+:root:root table.rep.stk tbody tr:hover td:first-child{background-image:linear-gradient(var(--panel2),var(--panel2))!important}
+:root:root table.rep.stk td:first-child,:root:root table.rep.stk th:first-child{z-index:2;box-shadow:-1px 0 0 var(--border)}
+:root:root table.rep.stk th:first-child{background-color:var(--panel2)!important;background-image:none!important}
+:root:root .top3{gap:5px;margin-bottom:6px}
+:root:root .t3{padding:4px 4px;border-radius:9px;border-top-width:2px}
+:root:root .t3m{font-size:13px}
+:root:root .t3n{font-size:10.5px;margin-top:2px}
+:root:root .t3v{font-size:12px;margin-top:1px}
+:root:root .t3lbl{font-size:11px;margin:0 0 3px}
+:root:root .mobar{margin-bottom:6px}
+:root:root .mobar .morow1{display:flex;flex-wrap:nowrap;align-items:center;gap:3px}
+:root:root .mobar .mochip{padding:2px 6px;font-size:10px;line-height:1.5;flex:0 1 auto;white-space:nowrap;min-width:0}
+:root:root .mobar .modd2{max-width:36%;overflow:hidden;text-overflow:ellipsis}
+:root:root .mobar .mosep2{width:1px;height:12px;background:var(--border);flex:none;margin:0 1px}
+:root:root .mobar .molist{margin-top:4px}
+:root:root .mobar .qlist{grid-template-columns:1fr 1fr 1fr 1fr}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme_v1")==="light"?"light":"dark")}catch(e){}</script>
 <meta name="theme-color" content="#0d1733">
@@ -800,7 +821,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.15</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.16</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -3087,7 +3108,7 @@ const SALES_GROUPS={sec:['dist','distsec','distblk'],door:['doorcode','distdoor'
 function setSalesGroup(g){ const ids=SALES_GROUPS[g]||[]; const cur=load('_salesRep_',null);
   if(ids.indexOf(cur)>=0){ save('_salesRep_',null); }       // نفس التاب: يتقفل
   else { const last=load('_salesGrpLast_'+g,null); save('_salesRep_', ids.indexOf(last)>=0?last:ids[0]); }
-  moOpen=false; render(true); }
+  moOpen=false; qOpen=false; render(true); }
 function setSalesReport(id){ for(const g in SALES_GROUPS){ if(SALES_GROUPS[g].indexOf(id)>=0 && SALES_GROUPS[g].length>1) save('_salesGrpLast_'+g,id); }
   const cur=load('_salesRep_',null); save('_salesRep_', cur===id?null:id); moOpen=false; render(true); }
 function renderSalesReportsHub(m){
@@ -3153,12 +3174,13 @@ function toggleMo(mo){
 function pickQuarter(q){
   const sel=monthsLive().filter(mo=> Math.ceil(((moNum(mo)-1)%12+1)/3)===q);
   if(!sel.length){ toast('مفيش شهور في الربع ده'); return; }
-  save('_moSel_', sel); save('_moGroup_','month'); render(true);
+  save('_moSel_', sel); if(load('_moGroup_','month')!=='quarter') save('_moGroup_','month'); qOpen=false; render(true);
 }
-let moOpen=false;
-function toggleMoPanel(){ moOpen=!moOpen; render(true); }
-function allMonths(){ save('_moSel_', null); render(true); }
-function setMoGroup(g){ save('_moGroup_', g); render(true); }
+let moOpen=false, qOpen=false;
+function toggleQPanel(){ if(load('_moGroup_','month')!=='quarter'){ save('_moGroup_','quarter'); qOpen=true; } else qOpen=!qOpen; moOpen=false; render(true); }
+function toggleMoPanel(){ moOpen=!moOpen; qOpen=false; render(true); }
+function allMonths(){ qOpen=false; save('_moSel_', null); render(true); }
+function setMoGroup(g){ qOpen=false; save('_moGroup_', g); render(true); }
 function periodBar(){
   const all=monthsLive(); if(all.length<2) return '';
   const sel=load('_moSel_',null), grp=load('_moGroup_','month');
@@ -3169,12 +3191,12 @@ function periodBar(){
   const items = all.map(mo=>{ const nm=moName(mo).replace(/\s+\d{4}$/,'');
     return `<button class="moitem${on(mo)?' on':''}" onclick="toggleMo('${mo}')">
       <span class="bx">${on(mo)?'✓':''}</span><span>${nm}</span><span class="yy">${mo.slice(0,4)}</span></button>`; }).join('');
-  return `<div class="mobar">
-    <div class="morow">${chip('الكل', !sel, 'allMonths()')}
-      ${[1,2,3,4].map(q=> chip('ربع '+q, false, 'pickQuarter('+q+')')).join('')}</div>
-    <div class="morow"><span class="mosep">تجميع</span>
-      ${GRPS.map(([g,n])=> chip(n, grp===g, `setMoGroup('${g}')`)).join('')}</div>
-    <button class="modd" onclick="toggleMoPanel()"><span>الشهور: ${esc(selTxt)}</span><span class="cv">${moOpen?'▲':'▼'}</span></button>
+  return `<div class="mobar"><div class="morow1">
+    <button class="mochip modd2${moOpen?' on':''}" onclick="toggleMoPanel()">${esc(selTxt==='كل الشهور'?'الشهور':selTxt)} ${moOpen?'▴':'▾'}</button>
+    ${chip('الكل', !sel, 'allMonths()')}
+    <span class="mosep2"></span>
+    ${GRPS.map(([g,n])=> g==='quarter' ? chip(n+' '+(qOpen?'▴':'▾'), grp===g, 'toggleQPanel()') : chip(n, grp===g, `setMoGroup('${g}')`)).join('')}</div>
+    ${qOpen? `<div class="molist qlist">${[1,2,3,4].map(q=>{ const qm=all.filter(mo=> Math.ceil(((moNum(mo)-1)%12+1)/3)===q); const act=!!sel && qm.length>0 && sel.length===qm.length && qm.every(mo=>sel.indexOf(mo)>=0); return `<button class="moitem${act?' on':''}" onclick="pickQuarter(${q})"><span class="bx">${act?'✓':''}</span><span>ربع ${q}</span></button>`; }).join('')}</div>`:''}
     ${moOpen? `<div class="molist">${items}</div>`:''}
   </div>`;
 }
