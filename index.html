@@ -379,6 +379,21 @@ input[type=checkbox],input[type=radio]{accent-color:var(--blue)}
   .rsbtn{bottom:calc(var(--bn-h) + 82px)}
   .toast{bottom:calc(var(--bn-h) + 22px)}
 }
+/* ═══ الكمبيوتر/الشاشات الواسعة: شريط التنقل فوق تحت الهيدر ═══ */
+@media (min-width:760px){
+  #bnav{position:static;left:auto;right:auto;bottom:auto;height:auto;flex-shrink:0;
+    background:var(--nav-bg);border-top:0;border-bottom:1px solid var(--border);
+    box-shadow:0 3px 12px rgba(0,0,0,.18);padding:0 10px;gap:2px}
+  #bnav button{flex:0 0 auto;max-width:none;min-width:146px;flex-direction:row;gap:10px;
+    font-size:14.5px;font-weight:800;padding:15px 24px;border-radius:0}
+  #bnav button .i{font-size:23px}
+  #bnav button.on::before{top:auto;bottom:0;width:100%;height:3px;border-radius:4px 4px 0 0}
+  main{padding-bottom:16px}
+  .fbar{bottom:0}
+  .fab{bottom:16px}
+  .rsbtn{bottom:92px}
+  .toast{bottom:90px}
+}
 @media print{#bnav{display:none !important}}
 
 /* ═══════════ لمسات الشاشات الداخلية ═══════════ */
@@ -592,7 +607,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 .rsub{font-size:12px;color:var(--muted);font-weight:800;margin:10px 4px 0}
 .rexp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);overflow-x:auto}
 
-/* === v10.7 - reports screen: tidy, months gathered, smaller cards === */
+/* === v10.9 - reports screen: tidy, months gathered, smaller cards === */
 :root:root .rgrid{display:flex;overflow-x:auto;gap:6px;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 16px),transparent)}
 :root:root .rgrid::-webkit-scrollbar{display:none}
@@ -621,7 +636,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 :root:root .mochip .moyr{font-style:normal;font-size:9px;opacity:.75;margin-inline-start:2px}
 :root:root .empty.slim{padding:10px 12px;font-size:12px;border-style:solid}
 
-/* === v10.7 - six report cards fit the screen width, no scroll === */
+/* === v10.9 - six report cards fit the screen width, no scroll === */
 :root:root .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px;
   overflow:visible;padding:0;-webkit-mask-image:none;mask-image:none}
 :root:root .rgrid .rtile{width:auto;flex:none;min-height:56px;padding:6px 2px;gap:3px;border-radius:10px}
@@ -633,14 +648,14 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
   :root:root .rgrid .rtile .ri{font-size:14px}
 }
 
-/* === v10.7 - header: logo never clipped on narrow screens === */
+/* === v10.9 - header: logo never clipped on narrow screens === */
 @media (max-width:420px){
   :root:root #syncPill{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;min-width:0}
   :root:root header h1{flex:1 0 auto;overflow:visible}
   :root:root header > span{gap:6px!important;min-width:0}
 }
 
-/* === v10.7 - grouped report tabs === */
+/* === v10.9 - grouped report tabs === */
 :root:root .rgrid .rtile .rn{font-size:11px}
 :root:root .rsw{margin:0 0 8px}
 :root:root .rsw button{flex:1 1 0;min-width:0;padding:7px 4px;font-size:11.5px;line-height:1.25}
@@ -651,11 +666,10 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.7</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
-<div id="saveStateBar" role="status" aria-live="polite" style="padding:5px 14px;font-size:12px;line-height:1.8;background:var(--card);color:var(--muted);border-bottom:1px solid var(--border);flex-shrink:0">جاري التحقق من المزامنة</div>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.9</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
-<div id="bnav"></div>
 <button class="fab" id="fab">+</button>
 <button class="rsbtn" id="rsBtn" title="بحث عن صف" aria-label="بحث عن صف" onclick="rsOpen()">🔍</button>
 <div class="rspanel" id="rsPanel"><input id="rsq" type="search" placeholder="ابحث عن صنف..." autocomplete="off" oninput="rsInput(this.value)" onkeydown="if(event.key==='Enter')rsEnter()"><span id="rsCnt"></span><button onclick="rsClose()" aria-label="إغلاق البحث">✕</button></div>
