@@ -592,7 +592,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 .rsub{font-size:12px;color:var(--muted);font-weight:800;margin:10px 4px 0}
 .rexp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);overflow-x:auto}
 
-/* === v10.6 - reports screen: tidy, months gathered, smaller cards === */
+/* === v10.7 - reports screen: tidy, months gathered, smaller cards === */
 :root:root .rgrid{display:flex;overflow-x:auto;gap:6px;margin:0 0 8px;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch;
   -webkit-mask-image:linear-gradient(to left,#000 calc(100% - 16px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 16px),transparent)}
 :root:root .rgrid::-webkit-scrollbar{display:none}
@@ -621,8 +621,8 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 :root:root .mochip .moyr{font-style:normal;font-size:9px;opacity:.75;margin-inline-start:2px}
 :root:root .empty.slim{padding:10px 12px;font-size:12px;border-style:solid}
 
-/* === v10.6 - six report cards fit the screen width, no scroll === */
-:root:root .rgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 8px;
+/* === v10.7 - six report cards fit the screen width, no scroll === */
+:root:root .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 8px;
   overflow:visible;padding:0;-webkit-mask-image:none;mask-image:none}
 :root:root .rgrid .rtile{width:auto;flex:none;min-height:56px;padding:6px 2px;gap:3px;border-radius:10px}
 :root:root .rgrid .rtile .ri{font-size:15px;line-height:1}
@@ -633,17 +633,17 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
   :root:root .rgrid .rtile .ri{font-size:14px}
 }
 
-/* === v10.6 - header: logo never clipped on narrow screens === */
+/* === v10.7 - header: logo never clipped on narrow screens === */
 @media (max-width:420px){
   :root:root #syncPill{max-width:78px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:0 1 auto;min-width:0}
   :root:root header h1{flex:1 0 auto;overflow:visible}
   :root:root header > span{gap:6px!important;min-width:0}
 }
 
-/* === v10.6 - grouped report tabs === */
+/* === v10.7 - grouped report tabs === */
 :root:root .rgrid .rtile .rn{font-size:11px}
 :root:root .rsw{margin:0 0 8px}
-:root:root .rsw button{flex:1;padding:7px 8px;font-size:12px}
+:root:root .rsw button{flex:1 1 0;min-width:0;padding:7px 4px;font-size:11.5px;line-height:1.25}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme_v1")==="light"?"light":"dark")}catch(e){}</script>
 <meta name="theme-color" content="#0d1733">
@@ -651,7 +651,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.6</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.7</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="saveStateBar" role="status" aria-live="polite" style="padding:5px 14px;font-size:12px;line-height:1.8;background:var(--card);color:var(--muted);border-bottom:1px solid var(--border);flex-shrink:0">جاري التحقق من المزامنة</div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -2916,7 +2916,7 @@ const SALES_REPORTS = [
   {id:'distdoor',  name:'🚪 موزعين أبواب'},
   {id:'buys',      name:'🛒 عملاء جملة'},
 ];
-const SALES_GROUPS={dist:['dist'],sec:['distsec','distblk'],door:['doorcode','distdoor'],buys:['buys']};
+const SALES_GROUPS={sec:['dist','distsec','distblk'],door:['doorcode','distdoor'],buys:['buys']};
 function setSalesGroup(g){ const ids=SALES_GROUPS[g]||[]; const cur=load('_salesRep_',null);
   if(ids.indexOf(cur)>=0){ save('_salesRep_',null); }       // نفس التاب: يتقفل
   else { const last=load('_salesGrpLast_'+g,null); save('_salesRep_', ids.indexOf(last)>=0?last:ids[0]); }
@@ -2927,8 +2927,7 @@ function renderSalesReportsHub(m){
   let v = load('_salesRep_', null);
   if(v && !SALES_REPORTS.some(x=>x.id===v)) v = null;      // تقرير اتشال
   // أيقونات مرتبة في شبكة ثابتة (من غير سكرول)
-  const RG=[{id:'dist',name:'📈 موزعين إجمالي',ids:['dist']},
-    {id:'sec',name:'🧩 قطاعات',ids:['distsec','distblk']},
+  const RG=[{id:'sec',name:'🧩 قطاعات',ids:['dist','distsec','distblk']},
     {id:'door',name:'🚪 أبواب',ids:['doorcode','distdoor']},
     {id:'buys',name:'🛒 عملاء جملة',ids:['buys']}];
   const gOf=RG.find(g=>g.ids.indexOf(v)>=0);
