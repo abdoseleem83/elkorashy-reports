@@ -775,7 +775,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.13</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.14</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -5766,7 +5766,29 @@ function payBar(allowMonth){
 /* ═══════════ قوائم مالية (محمية بكلمة سر) ═══════════
    موازين المراجعة بتترفع من إكسل، والقوائم بتتبني منها بتوزيع
    الحسابات على بنودها — والتوزيع بتظبطه بنفسك من الشاشة. */
-const FIN_PASS='2372010';
+/* ═══════════ سر القسم المالي ═══════════
+   قبل كده كان النص الصريح متخزّن هنا، والملف ده عام على GitHub فأي حد كان يقدر يقراه.
+   دلوقتي المتخزّن هو hash مملّح (PBKDF2-SHA256 بعدد لفات كبير) — مفيش نص صريح في الملف خالص.
+   المقارنة بتحصل في المتصفح، وده قفل شاشة مش حماية سيرفر. */
+const FIN_SALT='28322e79244fcd9253e5d0bd67ff07ae';
+const FIN_HASH='ddc27eb1ef31c7715d0e43c5b38789bb2bc83139962c6d3c6a874a49a365faf3';
+const FIN_ITER=210000;
+let _finBusy=false;
+async function finHashPass(pw){
+  if(!(window.crypto && crypto.subtle)) return null;
+  const enc=new TextEncoder();
+  const key=await crypto.subtle.importKey('raw', enc.encode(String(pw)), {name:'PBKDF2'}, false, ['deriveBits']);
+  const salt=new Uint8Array(FIN_SALT.match(/../g).map(x=>parseInt(x,16)));
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2', salt, iterations:FIN_ITER, hash:'SHA-256'}, key, 256);
+  return Array.from(new Uint8Array(bits)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+async function finPassOk(v){
+  if(_finBusy) return false;
+  _finBusy=true;
+  try{ const h=await finHashPass(String(v||'').trim()); return !!h && h===FIN_HASH; }
+  catch(e){ return false; }
+  finally{ _finBusy=false; }
+}
 let finUnlocked=false;                               // للجلسة دي بس
 let trialBal = load('trialBal_v1', {});              // الفترة ← [{code,name,debit,credit}]
 let finAdj   = load('finAdj_v1', {});                // تعديلات يدوية على أرصدة المركز المالي: {الفترة:{كود:رصيد}}
@@ -5780,9 +5802,9 @@ const FIN_VIEWS=[
   {id:'seg',   name:'🏷️ توزيع القطاعات'},
 ];
 function setFinView(id){ const c=load('_finView_',null); save('_finView_', c===id?null:id); render(true); }
-function finUnlock(){
+async function finUnlock(){
   const v=($('#fin_pw').value||'').trim();
-  if(v!==FIN_PASS){ toast('كلمة السر غلط'); return; }
+  if(!(await finPassOk(v))){ toast('كلمة السر غلط'); return; }
   finUnlocked=true; closeSheet(); render(true);
 }
 function finLock(){ finUnlocked=false; render(true); toast('اتقفلت'); }
@@ -7840,9 +7862,9 @@ function askDelPin(run,label){
       <button class="btn-save" onclick="delPinOk()">تأكيد</button></div>`);
   setTimeout(()=>{ const el=$('#del_pw'); if(el){ el.focus(); el.onkeydown=e=>{ if(e.key==='Enter') delPinOk(); }; } }, 60);
 }
-function delPinOk(){
+async function delPinOk(){
   const v=($('#del_pw').value||'').trim();
-  if(v!==FIN_PASS){ toast('الرقم السري غلط'); return; }
+  if(!(await finPassOk(v))){ toast('الرقم السري غلط'); return; }
   const f=_pinRun; _pinRun=null; closeSheet();
   if(f) setTimeout(f,0);
 }
