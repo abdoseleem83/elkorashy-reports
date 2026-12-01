@@ -486,6 +486,111 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
   .stat span{font-size:9.5px;margin-top:1px;white-space:normal;line-height:1.2;overflow:visible}
   .stab{padding:7px 10px;border-radius:11px;font-size:12.5px}
 }
+
+/* ═══════════ v10 — الشكل الاحترافي (Executive) ═══════════ */
+:root:root{--radius:14px;--shadow:none;--blue:#7A92FF;--blue-d:#6279F0;--acs:#1B2447;--bg:#0B0F17;--panel:#121826;--panel2:#1A2132;
+  --border:#1F2937;--text:#E8ECF4;--muted:#8A94A8;--ok:#34D399;--okt:#34D399;--hit:#6EE7B7;--lot:#FCA5A5;--danger:#F87171;
+  --body-bg:#0B0F17;--hdr-bg:#121826;--nav-bg:#121826;--card-bg:#121826;--bn-bg:#121826;--th-bg:#161D2C;--th-tx:#8A94A8;--zebra:transparent;
+  --sheet-bg:#121826;--ov-bg:rgba(2,6,14,.62);--sec:#8A94A8;--track:rgba(255,255,255,.08);--gold:#7A92FF;--gold-tx:#7A92FF;--sb:#2A3447;--ring:0 0 0 3px rgba(122,146,255,.25)}
+:root[data-theme="light"]{--blue:#3355FF;--blue-d:#2542D6;--acs:#EAEEFF;--bg:#F5F6F8;--panel:#FFFFFF;--panel2:#F0F2F5;
+  --border:#E6E8EC;--text:#0F172A;--muted:#64748B;--ok:#12805C;--okt:#12805C;--hit:#0B6B4B;--lot:#B4232F;--danger:#C6303E;
+  --body-bg:#F5F6F8;--hdr-bg:#FFFFFF;--nav-bg:#FFFFFF;--card-bg:#FFFFFF;--bn-bg:#FFFFFF;--th-bg:#F5F6F8;--th-tx:#64748B;
+  --sheet-bg:#FFFFFF;--ov-bg:rgba(15,23,42,.42);--sec:#64748B;--track:rgba(15,23,42,.08);--gold:#3355FF;--gold-tx:#3355FF;--sb:#CBD2DE;--ring:0 0 0 3px rgba(51,85,255,.18)}
+:root:root body{letter-spacing:0}
+/* الهيدر: مسطّح بخط رفيع بدل التدرّج الأزرق */
+:root:root header{background:var(--hdr-bg);color:var(--text);border-bottom:1px solid var(--border);box-shadow:none}
+:root:root header h1{font-weight:800}
+:root:root header .ver{color:var(--muted);opacity:.7}
+:root:root .hdr-btn{background:var(--panel2);border:1px solid var(--border);color:var(--text);border-radius:10px;width:34px;height:34px}
+:root:root #syncPill{background:var(--panel2)!important;color:var(--muted);border:1px solid var(--border)}
+:root:root #saveStateBar{border-bottom:1px solid var(--border)!important;font-size:11.5px!important;padding:4px 14px!important}
+:root:root #saveStateBar:not([data-state="error"]){background:var(--bg)!important}
+:root:root #bnav button.on{color:var(--blue)}
+:root:root #bnav button.on .i{filter:none}
+:root:root #bnav button.on::before{background:var(--blue);width:26px}
+/* القايمة الجانبية */
+:root:root nav{background:var(--nav-bg);border-left:1px solid var(--border)}
+:root:root .nav-btn{border-radius:11px;font-weight:700;font-size:14px}
+:root:root .nav-btn.active{background:var(--acs);color:var(--blue);box-shadow:none;border-color:transparent}
+/* الرئيسية */
+:root:root .hero{background:var(--panel);color:var(--text);border:1px solid var(--border);box-shadow:none;border-radius:18px;padding:16px}
+:root:root .hero .hi{color:var(--muted);opacity:1;font-weight:700;font-size:12.5px}
+:root:root .hero .big{font-size:22px;font-weight:800;letter-spacing:0}
+:root:root .hero .dt{color:var(--muted);opacity:1}
+:root:root .kpi{background:var(--panel2);border:1px solid var(--border);backdrop-filter:none;border-radius:13px}
+:root:root .kpi b{color:var(--text)}
+:root:root .kpi:nth-child(1) b,.kpi:nth-child(2) b,.kpi:nth-child(3) b{color:var(--text)}
+:root:root .kpi:nth-child(1) b{color:var(--blue)}
+:root:root .kpi span{color:var(--muted);opacity:1}
+:root:root .kpi .ico{color:var(--ok)}
+:root:root .hqa button{background:var(--panel);box-shadow:none;border-radius:14px;font-weight:700;color:var(--text)}
+:root:root .hqa .i{color:var(--blue)}
+:root:root .hsec{color:var(--text);font-size:13.5px;font-weight:800;margin:18px 2px 8px}
+:root:root .hsec::before{width:3px;height:14px;background:var(--blue)}
+:root:root .hbadge{background:var(--danger);color:#fff}
+:root:root .hchart,:root:root .hnote,:root:root .htile,:root:root .card,:root:root .panelbox{background:var(--panel);box-shadow:none;border:1px solid var(--border);border-radius:16px}
+:root:root .htile{border-color:var(--border);padding:13px 6px 11px}
+:root:root .htile::after{display:none}
+:root:root .htile:active{background:var(--panel2)}
+:root:root .hico{box-shadow:none;background:color-mix(in srgb,var(--ac) 14%,transparent);border-radius:12px}
+:root:root .htile .nm{font-weight:800}
+:root:root .hmore{color:var(--blue)}
+:root:root .fab{background:var(--blue);color:#fff;box-shadow:0 6px 16px rgba(0,0,0,.28)}
+/* مربعات الملخص */
+:root:root .stat{background:var(--panel);color:var(--text);border:1px solid var(--border);border-inline-start:3px solid var(--c,var(--blue));box-shadow:none;text-align:right;padding-inline:9px}
+:root:root .stat b{color:var(--text)}
+:root:root .stat span{color:var(--muted);opacity:1;font-weight:600}
+/* التبويبات */
+:root:root .stab{background:var(--panel);color:var(--muted);border:1px solid var(--border);border-radius:12px;font-weight:700}
+:root:root .stab.on{background:var(--acs);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,transparent);box-shadow:none}
+:root:root .rgrid .rtile{border-radius:14px;min-height:72px}
+:root:root .rtile .rn{font-weight:700}
+:root:root .mochip.on,:root:root .clschip.on{background:var(--acs);color:var(--blue);border-color:color-mix(in srgb,var(--blue) 50%,transparent)}
+/* الأزرار والحقول */
+:root:root .btn-save{background:var(--blue);color:#fff;box-shadow:none}
+:root:root[data-theme="dark"] .btn-save,:root:root:not([data-theme="light"]) .btn-save{color:#0B0F17}
+:root:root .btn-cancel{background:var(--panel2);color:var(--text)}
+:root:root .f-actions button{border-radius:12px;font-weight:800}
+:root:root input,:root:root select,:root:root textarea{border-radius:11px}
+:root:root .search,:root:root .impbar label,:root:root .impbar button{border-radius:12px}
+:root:root .sheet{background:var(--sheet-bg);box-shadow:0 -10px 36px rgba(0,0,0,.28)}
+:root:root .fbar{background:var(--panel);border-top:1px solid var(--border)}
+:root:root .fbar button{border-radius:12px;font-weight:800}
+:root:root .grp-h{background:var(--panel2)}
+:root:root .dbcard{border-top-width:3px;border-radius:16px}
+/* الجداول: أنضف وأهدى */
+:root:root table.rep{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:none;font-size:13.5px;font-weight:600}
+:root:root table.rep th{background:var(--th-bg);color:var(--th-tx);font-size:11.5px;font-weight:700;border-bottom:1px solid var(--border)}
+:root:root table.rep td{border-bottom:1px solid var(--border)}
+:root:root table.rep tbody tr:nth-child(even) td{background-color:transparent}
+:root:root table.rep tbody tr:hover td{background-color:var(--panel2)}
+:root:root table.rep tr.m td{background:var(--acs);font-weight:800}
+:root:root table.rep td.hi{background:color-mix(in srgb,var(--ok) 13%,transparent)!important;color:var(--okt)}
+:root:root table.rep td.lo{background:color-mix(in srgb,var(--danger) 13%,transparent)!important;color:var(--lot)}
+/* عرض البطاقات للتقارير */
+.rvbar{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 10px}
+.rvbar .rvn{font-size:12px;color:var(--muted);font-weight:700}
+.rvseg{display:flex;background:var(--panel2);border:1px solid var(--border);border-radius:11px;padding:3px;gap:2px}
+.rvseg button{border:0;background:transparent;color:var(--muted);padding:6px 14px;border-radius:8px;font-size:12.5px;font-weight:700;cursor:pointer}
+.rvseg button.on{background:var(--panel);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.18)}
+.rcl{display:flex;flex-direction:column;gap:8px}
+.rcard{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:12px}
+.rcard.tot{background:var(--acs);border-color:color-mix(in srgb,var(--blue) 40%,transparent)}
+.rch{display:flex;align-items:center;gap:10px}
+.rrk{width:28px;height:28px;flex:none;border-radius:9px;background:var(--panel2);color:var(--muted);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.rnm{flex:1;min-width:0;font-weight:800;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.rnm.tp{cursor:pointer;text-decoration:underline;text-decoration-color:var(--border);text-underline-offset:4px}
+.rmain{text-align:left;flex:none;font-weight:800;font-size:16px;font-variant-numeric:tabular-nums;line-height:1.2}
+.rmain small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;margin-bottom:1px}
+.rmain.hi{color:var(--okt)}.rmain.lo{color:var(--lot)}
+.rbr{height:4px;border-radius:3px;background:var(--track);margin-top:9px;overflow:hidden}
+.rbr i{display:block;height:100%;border-radius:3px;background:var(--blue)}
+.rgd{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:9px 10px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border)}
+.rgd small{display:block;font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.3}
+.rgd b{display:block;font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.rgd .hi b{color:var(--okt)}.rgd .lo b{color:var(--lot)}
+.rsub{font-size:12px;color:var(--muted);font-weight:800;margin:10px 4px 0}
+.rexp{margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);overflow-x:auto}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme_v1")==="light"?"light":"dark")}catch(e){}</script>
 <meta name="theme-color" content="#0d1733">
@@ -493,7 +598,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v9.28</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.0</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="saveStateBar" role="status" aria-live="polite" style="padding:5px 14px;font-size:12px;line-height:1.8;background:var(--card);color:var(--muted);border-bottom:1px solid var(--border);flex-shrink:0">جاري التحقق من المزامنة</div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -2887,6 +2992,51 @@ const repCell = v => typeof v==='number'
 /* جدول واحد لكل التقارير: ميداليات لأول تلاتة، وفي كل عمود رقمي
    أكبر قيمة خلفيتها خضرا وأصغر قيمة (غير الصفر) خلفيتها حمرا،
    وشريط تصدير عائم تحت. */
+/* ═══ عرض التقارير: بطاقات / جدول (v10) ═══ */
+function repViewGet(){ try{ const v=localStorage.getItem('repView'); if(v==='c'||v==='t') return v; }catch(e){} return (window.innerWidth<=700)?'c':'t'; }
+function setRepView(v){ try{ localStorage.setItem('repView', v); }catch(e){} render(); }
+function repMainCol(md){
+  const h=md.header||[]; let k=-1;
+  h.forEach((t,i)=>{ if(i>0 && /إجمالي|اجمالي|الاجمالي|المجموع|قيمة|مبيعات/.test(String(t))) k=i; });
+  if(k>0) return k;
+  const rs=(md.body||[]).filter(r=>r.type==='row');
+  for(let i=h.length-1;i>0;i--) if(rs.some(r=>typeof r.cells[i]==='number')) return i;
+  return -1;
+}
+function repCardsHtml(md, opt, hiLo){
+  const body=md.body||[], rows=body.filter(r=>r.type==='row');
+  const mc=repMainCol(md);
+  let mx=0; if(mc>0) rows.forEach(r=>{ const v=r.cells[mc]; if(typeof v==='number' && v>mx) mx=v; });
+  const cls=(v,c)=>{ const e=hiLo&&hiLo[c]; return (e && typeof v==='number' && v!==0)? (v===e.mx?'hi':(v===e.mn?'lo':'')) : ''; };
+  let n=0;
+  const cards=body.map((r,bi)=>{
+    if(r.type==='sub'){
+      const t=r.cells.filter(v=>v!==''&&v!=null).map(v=>repCell(v)).join(' · ');
+      return t? `<div class="rsub">${t}</div>` : '';
+    }
+    const tot = r.type==='tot';
+    const i = tot? -1 : n++;
+    const tap=(md.rowTap||[])[i], exp=(md.expand||[])[i];
+    const mdl = (!tot && !opt.noMedal && i<3) ? MEDALS[i] : (tot ? '∑' : (i+1));
+    const arrows=((md.arrows||[])[bi]||[]);
+    const grid=r.cells.map((v,c)=>{
+      if(c===0||c===mc) return '';
+      if(v===''||v==null||v===0) return '';
+      const a=arrows[c]? `<span style="color:${arrows[c]==='up'?'var(--ok)':'var(--danger)'};font-size:.8em;margin-inline-end:3px">${arrows[c]==='up'?'▲':'▼'}</span>` : '';
+      return `<div class="${tot?'':cls(v,c)}"><small>${esc(md.header[c]||'')}</small><b>${a}${repCell(v)}</b></div>`;
+    }).join('');
+    const mv = mc>0 ? r.cells[mc] : null;
+    const pct = (!tot && mc>0 && mx>0 && typeof mv==='number') ? Math.max(2,Math.round(mv/mx*100)) : 0;
+    const nm = `<div class="rnm${tap?' tp':''}"${tap?` onclick="${tap}"`:''}>${repCell(r.cells[0])}${tap? ' '+(exp?'▾':(md.tapIcon||'⚙️')) : ''}</div>`;
+    return `<div class="rcard${tot?' tot':''}">
+      <div class="rch"><div class="rrk">${mdl}</div>${nm}
+        ${mc>0 ? `<div class="rmain ${tot?'':cls(mv,mc)}"><small>${esc(md.header[mc]||'')}</small>${repCell(mv)}</div>` : ''}</div>
+      ${pct? `<div class="rbr"><i style="width:${pct}%"></i></div>` : ''}
+      ${grid? `<div class="rgd">${grid}</div>` : ''}
+      ${exp? `<div class="rexp">${exp}</div>` : ''}</div>`;
+  }).join('');
+  return `<div class="rcl">${cards}</div>`;
+}
 function renderRepTable(m, id, md, opt){
   opt = opt || {};
   const rows = md.body.filter(r=> r.type==='row');
@@ -2914,14 +3064,19 @@ function renderRepTable(m, id, md, opt){
       return td(v,c,((md.arrows||[])[bi]||[])[c]); }).join('')}</tr>`
       + (exp? `<tr class="dcexp"><td colspan="${md.header.length}">${exp}</td></tr>` : '');
   }).join('');
-  m.innerHTML = `${opt.warn? `<div class="warn">${opt.warn}</div>`:''}
-    ${opt.boxes||''}
-    <div style="overflow-x:auto"><table class="rep stk">
+  const tblHtml = `<div style="overflow-x:auto"><table class="rep stk">
       <tr>${md.header.map((h,i)=>{ const tap=(md.headTap||[])[i];
         return tap ? `<th style="cursor:pointer;text-decoration:underline" onclick="${tap}">${esc(h)} ⚙️</th>`
                    : `<th>${esc(h)}</th>`; }).join('')}</tr>
       ${bodyHtml}
     </table></div>
+`;
+  const view = repViewGet();
+  m.innerHTML = `${opt.warn? `<div class="warn">${opt.warn}</div>`:''}
+    ${opt.boxes||''}
+    <div class="rvbar"><span class="rvn">${rows.length} صف</span>
+      <div class="rvseg"><button class="${view==='c'?'on':''}" onclick="setRepView('c')">بطاقات</button><button class="${view==='t'?'on':''}" onclick="setRepView('t')">جدول</button></div></div>
+    ${view==='c' ? repCardsHtml(md, opt, hiLo) : tblHtml}
     ${opt.bar!==undefined ? opt.bar : floatBar(`<button onclick="exportRep('${id}','x')">📊 إكسل</button><button onclick="exportRep('${id}','p')">📄 PDF</button><button onclick="exportRep('${id}','i')">🖼️ صورة</button>`)}`;
 }
 /* «غير معروف» = أصناف مش موجودة في قايمة الأصناف، فمش عارفين قطاعها */
