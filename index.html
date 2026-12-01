@@ -768,6 +768,31 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
   box-shadow:0 6px 18px rgba(245,158,11,.45)!important}
 :root:root .btn-save{background:linear-gradient(135deg,var(--blue),#4f46e5)!important;color:#fff!important}
 :root:root .btn-cancel{background:var(--panel2)!important;color:var(--text)!important}
+
+/* ═══════════ v10.15 — شريط التنقل فوق في كل المقاسات (موبايل زي الكمبيوتر) ═══════════ */
+:root:root{--bn-h:0px}
+:root:root #bnav{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;
+  height:auto!important;padding:0 4px!important;padding-bottom:0!important;flex-shrink:0;gap:0;
+  background:var(--nav-bg)!important;border-top:0!important;border-bottom:1px solid var(--border)!important;
+  box-shadow:0 3px 12px rgba(0,0,0,.18)!important;z-index:20}
+:root:root #bnav button{flex:1 1 0!important;max-width:none!important;min-width:0!important;
+  flex-direction:column!important;gap:4px!important;padding:9px 0 10px!important;
+  font-size:11.5px!important;border-radius:0!important}
+:root:root #bnav button .i{font-size:22px!important}
+:root:root #bnav button.on::before{top:auto!important;bottom:0!important;width:60%!important;
+  height:3px!important;border-radius:4px 4px 0 0!important}
+:root:root main{padding-bottom:16px!important}
+:root:root .fbar{bottom:0!important}
+:root:root .fab{bottom:16px!important}
+:root:root .rsbtn{bottom:92px!important}
+:root:root .toast{bottom:90px!important}
+@media (min-width:760px){
+  :root:root #bnav{padding:0 10px!important;gap:2px}
+  :root:root #bnav button{flex:0 0 auto!important;min-width:146px!important;flex-direction:row!important;
+    gap:10px!important;font-size:14.5px!important;padding:15px 24px!important}
+  :root:root #bnav button .i{font-size:23px!important}
+  :root:root #bnav button.on::before{width:100%!important}
+}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme_v1")==="light"?"light":"dark")}catch(e){}</script>
 <meta name="theme-color" content="#0d1733">
@@ -775,7 +800,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.14</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.15</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
