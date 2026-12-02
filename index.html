@@ -814,6 +814,109 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 :root:root .mobar .mosep2{width:1px;height:12px;background:var(--border);flex:none;margin:0 1px}
 :root:root .mobar .molist{margin-top:4px}
 :root:root .mobar .qlist{grid-template-columns:1fr 1fr 1fr 1fr}
+
+/* ═══════════ v11.0 — التصميم الجديد: ألوان لكل قسم + شريط تنقل تحت + رئيسية مختصرة ═══════════ */
+:root:root{--sec:#0f766e}
+body[data-sec="home"]{--sec:#0f766e}
+body[data-sec="items"]{--sec:#d97706}
+body[data-sec="warehouses"]{--sec:#1d6fdc}
+body[data-sec="sales"]{--sec:#16a34a}
+body[data-sec="gv"]{--sec:#0891b2}
+body[data-sec="payroll"]{--sec:#db2777}
+body[data-sec="fin"]{--sec:#7c3aed}
+body[data-sec="bonus"]{--sec:#d97706}
+body[data-sec="dbonus"]{--sec:#0e7490}
+:root:root header{background:var(--sec)!important;border-bottom:0!important;box-shadow:0 2px 10px rgba(0,0,0,.18)!important}
+:root:root header h1 .ttl{display:inline!important;font-size:19px;font-weight:800}
+:root:root header h1{font-size:19px}
+:root:root header #hdrLogo{display:none}
+:root:root .hdr-btn{background:rgba(255,255,255,.16)!important;border-color:rgba(255,255,255,.28)!important}
+@media (max-width:759px){
+  :root:root{--bn-h:calc(64px + env(safe-area-inset-bottom,0px))}
+  :root:root #bnav{position:fixed!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+    height:var(--bn-h)!important;padding:0 4px env(safe-area-inset-bottom,0px)!important;gap:0;z-index:31;
+    background:var(--nav-bg)!important;border-top:1px solid var(--border)!important;border-bottom:0!important;
+    box-shadow:0 -6px 20px rgba(0,0,0,.22)!important}
+  :root:root #bnav button{flex:1 1 0!important;min-width:0!important;max-width:none!important;flex-direction:column!important;
+    gap:3px!important;padding:6px 0!important;font-size:10.5px!important;font-weight:800;color:var(--muted)!important}
+  :root:root #bnav button .i{font-size:22px!important;padding:3px 16px;border-radius:12px;line-height:1}
+  :root:root #bnav button.on{color:var(--bc,var(--sec))!important}
+  :root:root #bnav button.on .i{background:color-mix(in srgb,var(--bc,var(--sec)) 16%,transparent);filter:none!important}
+  :root:root #bnav button.on::before{display:none!important}
+  :root:root main{padding-bottom:calc(var(--bn-h) + 12px)!important}
+  :root:root .fbar{bottom:var(--bn-h)!important}
+  :root:root .fab{bottom:calc(var(--bn-h) + 14px)!important}
+  :root:root .rsbtn{bottom:calc(var(--bn-h) + 82px)!important}
+  :root:root .toast{bottom:calc(var(--bn-h) + 22px)!important}
+}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:2px 0 6px}
+.kpi{border:0;border-radius:14px;padding:12px 6px 10px;color:#fff;text-align:center;font-family:inherit;cursor:pointer;
+  background:var(--kc);box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.kpi b{display:block;font-size:22px;font-weight:800;line-height:1.15;letter-spacing:-.3px}
+.kpi span{display:block;font-size:11px;font-weight:700;margin-top:4px;opacity:.95}
+.hdate{font-size:12px;color:var(--muted);font-weight:700;margin:4px 2px 8px}
+.qchips{display:flex;flex-wrap:wrap;gap:7px}
+.qchip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:var(--card-bg,var(--panel));
+  color:var(--text);border-radius:999px;padding:8px 14px;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.qchip .ico{width:17px;height:17px;color:var(--qc)}
+.qchip::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--qc)}
+.qchip .ico{display:none}
+
+:root:root .kpi{background:var(--kc)!important;color:#fff!important;border:0!important}
+:root:root .kpi b,:root:root .kpi span{color:#fff!important}
+body[data-sec] .stab.on,body[data-sec] .rvseg button.on,body[data-sec] .rvseg .on,body[data-sec] .tabs .on{background:var(--sec)!important;border-color:var(--sec)!important;color:#fff!important;box-shadow:none!important}
+body[data-sec="home"] .stab.on{background:revert}
+:root:root header>span{gap:5px!important}
+:root:root header #syncPill{max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root:root[data-theme="light"] #bnav button.on,:root:root[data-theme="dark"] #bnav button.on{color:var(--bc,var(--sec))!important}
+@media (max-width:759px){:root:root[data-theme="light"] #bnav button.on .i{background:color-mix(in srgb,var(--bc,var(--sec)) 16%,transparent)!important}}
+
+/* ═══ v11.1 — المخازن والنواقص بتصميم الفيديو ═══ */
+.whtot{background:var(--sec);color:#fff;border-radius:16px;padding:14px;text-align:center;margin-bottom:10px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.whtot span{display:block;font-size:12px;font-weight:700;opacity:.92}
+.whtot b{display:block;font-size:34px;font-weight:800;margin-top:2px;letter-spacing:-.5px}
+.whcards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.whcard{background:var(--card-bg,var(--panel));border:1px solid var(--border);border-radius:16px;padding:12px 10px;cursor:pointer;min-width:0}
+.whcard h4{margin:0 0 8px;text-align:center;font-size:14px;font-weight:800;color:var(--sec)}
+.whrow{margin:7px 0}
+.whrow .l{display:flex;justify-content:space-between;gap:4px;font-size:11.5px;font-weight:700}
+.whrow .l b{font-size:12.5px}
+.whbar{height:7px;border-radius:5px;background:var(--panel2);margin-top:4px;overflow:hidden}
+.whbar i{display:block;height:100%;background:var(--sec);border-radius:5px}
+.whfoot{display:flex;justify-content:space-between;border-top:1px solid var(--border);margin-top:9px;padding-top:7px;font-size:13px;font-weight:800}
+.whwarn{margin-top:6px;font-size:11px;font-weight:700}
+#shTot{font-size:13px!important}
+#shTot b{color:#fff!important}
+div:has(>#shTot){background:var(--sec)!important;color:#fff!important;border:0!important;border-radius:14px!important}
+div:has(>#shTot) button{background:rgba(255,255,255,.18)!important;border:1px solid rgba(255,255,255,.5)!important;color:#fff!important}
+button[onclick^="exportShort"]{background:var(--sec)!important;color:#fff!important;border:0!important;padding:8px 14px!important;border-radius:10px!important;font-size:12.5px!important}
+label:has(>input[onchange*="_whShortOnly_"]),label:has(>input[onchange*="_whShowZero_"]){justify-content:space-between;flex-direction:row-reverse;gap:10px}
+input[onchange*="_whShortOnly_"],input[onchange*="_whShowZero_"]{appearance:none;-webkit-appearance:none;width:42px;height:24px;border-radius:14px;background:var(--panel2);border:1px solid var(--border);position:relative;cursor:pointer;flex:none;margin:0}
+input[onchange*="_whShortOnly_"]::after,input[onchange*="_whShowZero_"]::after{content:'';position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:var(--muted);transition:.15s}
+input[onchange*="_whShortOnly_"]:checked,input[onchange*="_whShowZero_"]:checked{background:var(--sec);border-color:var(--sec)}
+input[onchange*="_whShortOnly_"]:checked::after,input[onchange*="_whShowZero_"]:checked::after{right:20px;background:#fff}
+div:has(>button[onclick^="exportShort"]){flex-wrap:wrap!important;gap:6px!important}
+button[onclick^="exportShort"]{padding:7px 11px!important}
+
+/* ═══ v11.2 — المبيعات: فترة بالمقطع + ملخص + تقارير كشرائح ═══ */
+.psg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:2px 0 8px}
+.psg button{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:12px;padding:10px 0;font-family:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.psg button.on{background:var(--sec);border-color:var(--sec);color:#fff}
+.sumcard{background:var(--card-bg,var(--panel));border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:10px}
+.sumcard .sl{font-size:12px;color:var(--muted);font-weight:700}
+.sumcard .sv{font-size:28px;font-weight:800;margin:2px 0 8px;color:var(--text)}
+.sumcard .sv small{font-size:13px;color:var(--muted);margin-inline-start:4px}
+.sbar{margin:7px 0}
+.sbar .l{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700}
+.sbar .t{height:9px;border-radius:6px;background:var(--panel2);margin-top:4px;overflow:hidden}
+.sbar .t i{display:block;height:100%;border-radius:6px}
+.rchips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.rchip{border:1px solid var(--border);background:var(--card-bg,var(--panel));color:var(--text);border-radius:999px;padding:8px 13px;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.rchip.on{background:var(--sec);border-color:var(--sec);color:#fff}
+.stopbar{display:flex;gap:6px;margin:0 0 8px}
+.stopbar button{flex:1;border:1px solid var(--border);background:var(--panel);color:var(--muted);border-radius:12px;padding:8px 0;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.stopbar button.on{background:var(--panel2);color:var(--sec);border-color:var(--sec)}
+body[data-sec] .mochip.on{background:var(--sec)!important}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme_v1")==="light"?"light":"dark")}catch(e){}</script>
 <meta name="theme-color" content="#0d1733">
@@ -821,7 +924,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.17</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v11.3</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -7938,6 +8041,146 @@ if('serviceWorker' in navigator && (location.protocol==='https:' || location.hos
 }
 (function(){ const m=document.querySelector('main'), b=document.getElementById('rsBtn'); if(!m||!b) return; let t;
   m.addEventListener('scroll',()=>{ b.classList.add('away'); clearTimeout(t); t=setTimeout(()=>b.classList.remove('away'),700); },{passive:true}); })();
+</script>
+
+<script>
+/* v11.0 — الشاشة الرئيسية والتنقل بالتصميم الجديد (نفس الداتا والحسابات) */
+const SEC_COL={home:'#0f766e',items:'#d97706',warehouses:'#1d6fdc',sales:'#16a34a',gv:'#0891b2',payroll:'#db2777',fin:'#7c3aed',bonus:'#d97706',dbonus:'#0e7490'};
+function applySec(){
+  const k = module===null ? 'home' : module;
+  document.body.setAttribute('data-sec', k);
+  const mt=document.querySelector('meta[name="theme-color"]'); if(mt) mt.setAttribute('content', SEC_COL[k]||'#0f766e');
+  const t=document.querySelector('header h1 .ttl');
+  if(t){ const mo=modules.find(x=>x.id===module); t.textContent = ' '+(mo? mo.name : 'الرئيسية'); }
+}
+function renderBottomNav(){
+  const b=$('#bnav'); if(!b) return;
+  const it=(id,ic,tx,go)=>`<button class="${(id==='home'?module===null:module===id)?'on':''}" style="--bc:${SEC_COL[id]}" onclick="${go}"><span class="i">${ic}</span>${tx}</button>`;
+  b.innerHTML = it('home',ico('home'),'الرئيسية','goHome()')
+    + it('warehouses',ico('warehouse'),'المخازن',"bnGo('warehouses')")
+    + it('sales',ico('receipt'),'المبيعات',"bnGo('sales')")
+    + it('payroll',ico('users')||ico('menu'),'المرتبات',"bnGo('payroll')")
+    + it('fin',ico('wallet')||ico('menu'),'القوائم المالية',"bnGo('fin')");
+  applySec();
+}
+function renderHome(m){
+  const S=homeStats();
+  const today=new Date().toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const notes=[];
+  if(S.unc) notes.push(['#f59e0b', `⚠️ ${S.unc} عميل من غير تصنيف — مش داخلين في التقارير`,
+    `switchModule('sales');save('_salesTab_',1);render(true)`]);
+  if(dupWarehouses().length) notes.push(['#dc2626','🏭 في مخازن متكررة بنفس الاسم — محتاجة دمج', `switchModule('warehouses')`]);
+  let rolls=0; try{ rolls=totalRolls(); }catch(e){}
+  const kp=(v,l,c,go)=>`<button class="kpi" style="--kc:${c}" onclick="${go}"><b>${v}</b><span>${l}</span></button>`;
+  m.innerHTML = `<div class="homewrap">
+    <div class="hdate">${today}</div>
+    <div class="kpis">
+      ${kp(S.last? shortNum(S.lastVal):'—', S.last? 'مبيعات '+esc(moName(S.last)) : 'مفيش مبيعات', '#16a34a', "navTo('sales',{_salesTab_:2,_salesRep_:'dist'})")}
+      ${kp(fmtN(rolls),'لفة في المخازن','#1d6fdc',"switchModule('warehouses')")}
+      ${kp(S.short? fmtN(S.short):'✅','أصناف ناقصة', S.short?'#dc2626':'#16a34a',"switchModule('warehouses')")}
+    </div>
+    ${notes.length? `<div class="hsec">محتاج انتباهك</div>`+notes.map(([c,t,go])=>
+      `<div class="hnote" style="--ac:${c}" onclick="${go}"><span class="dot"></span><span>${t}</span></div>`).join('') : ''}
+    <div class="hsec">اختصارات</div>
+    <div class="qchips">${modules.map(mo=>`<button class="qchip" style="--qc:${SEC_COL[mo.id]||'#64748b'}" onclick="switchModule('${mo.id}')">${esc(mo.name)}</button>`).join('')}</div>
+    <div style="height:14px"></div></div>`;
+}
+try{ render(true); }catch(e){ console.error(e); }
+</script>
+
+<script>
+/* v11.1 — نظرة المخازن العامة بشكل الفيديو: إجمالي كبير + كارت لكل مخزن بأعمدة (نفس الحسابات) */
+function whOverview(){
+  if(!warehouses.length) return `<div class="empty">اضغط على قسم فوق</div>`;
+  const cols=warehouses.map(w=>({w, r:whRollsBySector(w.id), s:shortTotals(w.id).items}));
+  const mx=Math.max(1,...cols.map(c=>Math.max(...WH_ROLL_SECS.map(k=>c.r.out[k]))));
+  const tot=cols.reduce((a,c)=>a+c.r.total,0);
+  return `<div class="whtot"><span>إجمالي اللفف الكاملة</span><b>${fmtN(tot)}</b></div><div class="whcards">`
+    + cols.map(c=>`<div class="whcard" onclick="setWhTab(${jsArg(c.w.id)})"><h4>${esc(c.w.name)}</h4>
+      ${WH_ROLL_SECS.map(k=>`<div class="whrow"><div class="l"><span>${k}</span><b>${fmtN(c.r.out[k])}</b></div><div class="whbar"><i style="width:${Math.round(c.r.out[k]/mx*100)}%"></i></div></div>`).join('')}
+      <div class="whfoot"><span>الإجمالي</span><span>${fmtN(c.r.total)} لفة</span></div>
+      ${c.r.noRoll?`<div class="whwarn" style="color:#b45309">⚠️ ${c.r.noRoll} صنف بلا محتوى لفة (مش محسوب)</div>`:''}
+      ${c.r.neg?`<div class="whwarn" style="color:#b91c1c" onclick="event.stopPropagation();navTo('warehouses',{_whTab_:'cmpx',_cmpView_:'neg'})">➖ ${c.r.neg} صنف برصيد سالب (مش محسوب) — اضغط للتقرير</div>`:''}
+      ${c.s?`<div class="whwarn" style="color:#dc2626">🧾 ${c.s} صنف ناقص</div>`:''}</div>`).join('')
+    + `</div><div class="empty" style="margin-top:10px">اضغط على مخزن من فوق أو من الكارت</div>`;
+}
+try{ render(true); }catch(e){ console.error(e); }
+</script>
+
+<script>
+/* v11.2 — المبيعات: تبدأ على التقارير مباشرة، الفترة (شهر/ربع/سنة) فوق، ملخص بأعمدة، والتقارير كشرائح.
+   نفس دوال التقارير ونفس البيانات (customers / monthlySales / monthlySector) من غير تغيير. */
+const SEC_PAL=['#16a34a','#1d6fdc','#d97706','#7c3aed','#db2777','#0891b2'];
+function toggleQPanel(){ qOpen=!qOpen; moOpen=false; render(true); }
+function periodBar(){
+  const all=monthsLive(); if(all.length<2) return '';
+  const sel=load('_moSel_',null), grp=load('_moGroup_','month');
+  const on=mo=> !sel || sel.indexOf(mo)>=0;
+  const chip=(txt,active,fn)=>`<button class="mochip${active?' on':''}" onclick="${fn}">${txt}</button>`;
+  const selTxt = !sel ? 'كل الشهور' : (sel.length===1 ? moName(sel[0]) : (sel.length? sel.length+' شهور' : 'كل الشهور'));
+  const items = all.map(mo=>{ const nm=moName(mo).replace(/\s+\d{4}$/,'');
+    return `<button class="moitem${on(mo)?' on':''}" onclick="toggleMo('${mo}')"><span class="bx">${on(mo)?'✓':''}</span><span>${nm}</span><span class="yy">${mo.slice(0,4)}</span></button>`; }).join('');
+  const qitems=[1,2,3,4].map(q=>{ const qm=all.filter(mo=> Math.ceil(((moNum(mo)-1)%12+1)/3)===q); const act=!!sel && qm.length>0 && sel.length===qm.length && qm.every(mo=>sel.indexOf(mo)>=0);
+    return `<button class="moitem${act?' on':''}" onclick="pickQuarter(${q})"><span class="bx">${act?'✓':''}</span><span>ربع ${q}</span></button>`; }).join('');
+  return `<div class="psg">${GRPS.map(([g,n])=>`<button class="${grp===g?'on':''}" onclick="setMoGroup('${g}')">${g==='quarter'?'ربع':n==='كوارترات'?'ربع':n}</button>`).join('')}</div>
+    <div class="mobar"><div class="morow1">
+      <button class="mochip modd2${moOpen?' on':''}" onclick="toggleMoPanel()">${esc(selTxt==='كل الشهور'?'الشهور':selTxt)} ${moOpen?'▴':'▾'}</button>
+      ${chip('الكل', !sel, 'allMonths()')}
+      <button class="mochip${qOpen?' on':''}" onclick="toggleQPanel()">ربع ${qOpen?'▴':'▾'}</button></div>
+      ${moOpen? `<div class="molist">${items}</div>`:''}${qOpen? `<div class="molist qlist">${qitems}</div>`:''}</div>`;
+}
+function salesSummaryCard(){
+  let d; try{ d=buildDistSectors(); }catch(e){ return ''; }
+  if(!d || !d.cols.length) return '';
+  const mx=Math.max(1,...d.tot.map(Math.abs));
+  return `<div class="sumcard"><div class="sl">مبيعات الموزعين حسب القطاع · ${esc(periodLabel())}</div>
+    <div class="sv">${fmtN(Math.round(d.total))}<small>ج</small></div>
+    ${d.cols.map((c,i)=>`<div class="sbar"><div class="l"><span>${esc(secLabel? secLabel(c):c)}</span><b>${fmtN(Math.round(d.tot[i]))}</b></div><div class="t"><i style="width:${Math.max(2,Math.round(Math.abs(d.tot[i])/mx*100))}%;background:${SEC_PAL[i%SEC_PAL.length]}"></i></div></div>`).join('')}</div>`;
+}
+function renderSalesReportsHub(m){
+  let v = load('_salesRep_', null);
+  if(v && !SALES_REPORTS.some(x=>x.id===v)) v = null;
+  if(!v) v='dist';
+  const chips=SALES_REPORTS.map(r=>`<button class="rchip${r.id===v?' on':''}" onclick="setSalesReport2('${r.id}')">${esc(String(r.name).replace(/^\S+\s+/,''))}</button>`).join('');
+  m.innerHTML = periodBar() + salesSummaryCard() + `<div class="rchips">${chips}</div>`
+    + (v==='dist' ? hiddenSecBar() : '') + `<div id="srep_c"></div>`;
+  const c = $('#srep_c');
+  if(v==='dist') renderSalesReport(c);
+  else if(v==='distsec') renderRepDistSectors(c);
+  else if(v==='distblk') renderRepDistBlocks(c);
+  else if(v==='doorcode') renderRepDoorsByCode(c);
+  else if(v==='distdoor') renderRepDistDoors(c);
+  else if(v==='buys') renderRepBuys(c);
+}
+function setSalesReport2(id){ save('_salesRep_',id); moOpen=false; qOpen=false; render(true); }
+function renderSales(m){
+  let st=load('_salesTab_',null); if(st===null) st=2;
+  const top=[[2,'التقارير'],[1,'العملاء'],[0,'رفع الشيت']];
+  m.innerHTML = `<div class="stopbar">${top.map(([k,n])=>`<button class="${st===k?'on':''}" onclick="save('_salesTab_',${k});q='';render(true)">${n}</button>`).join('')}</div><div id="st_content"></div>`;
+  if(st===0) renderSalesImport($('#st_content'));
+  else if(st===1) renderSalesCustomers($('#st_content'));
+  else renderSalesReportsHub($('#st_content'));
+}
+try{ render(true); }catch(e){ console.error(e); }
+</script>
+
+<script>
+/* v11.3 — المرتبات: بتفتح على العاملين مباشرة، ٣ أزرار فوق، وكارت ملخص بنفس الأرقام (موظفين، مرتبات الشهر، فروع) */
+function renderPayroll(m){
+  let st=load('_payTab_',null); if(st===null) st=0;
+  const tabs=[[0,'العاملين'],[1,'الحضور والخصومات'],[2,'النواتج']];
+  const br=new Set(employees.map(e=>e.branch||'')).size;
+  const tot=employees.reduce((a,e)=>a+nz(e.salary),0);
+  m.innerHTML = `<div class="kpis"><div class="kpi" style="--kc:#1d6fdc"><b>${fmtN(employees.length)}</b><span>موظف</span></div>
+    <div class="kpi" style="--kc:#db2777"><b>${shortNum(tot)}</b><span>مرتبات الشهر</span></div>
+    <div class="kpi" style="--kc:#0f766e"><b>${fmtN(br)}</b><span>فرع</span></div></div>
+    <div class="stopbar">${tabs.map(([k,n])=>`<button class="${st===k?'on':''}" onclick="save('_payTab_',${k});q='';render(true)">${n}</button>`).join('')}</div><div id="pay_c"></div>`;
+  const c=$('#pay_c');
+  if(st===0) renderPayEmployees(c);
+  else if(st===1) renderPayEntry(c);
+  else renderPayOutput(c);
+}
+try{ render(true); }catch(e){ console.error(e); }
 </script>
 </body>
 </html>
