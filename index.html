@@ -928,6 +928,34 @@ body[data-sec] .mochip.on{background:var(--sec)!important}
 :root:root .qchip::before{display:none}
 :root:root .qchip .ico{display:block!important;width:26px;height:26px;color:#fff;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 :root:root .qchip:active{transform:translateY(4px);border-bottom-width:1px;box-shadow:0 2px 4px color-mix(in srgb,var(--qc) 30%,transparent),inset 0 2px 6px rgba(0,0,0,.2)}
+/* v11.5: خلفية مميزة لكل صف جملة حسب المخزن — طنطا أخضر · اسكندرية أزرق · شتر وبلسيه برتقالي
+   !important عشان تغلب تلوين الصفوف الزوجية والعمود الثابت، و:not(.hi):not(.lo) عشان علامات الأعلى/الأقل تفضل ظاهرة */
+:root:root table.rep tbody tr.ws-t td:not(.hi):not(.lo){background-color:#14362c!important}
+:root:root table.rep tbody tr.ws-a td:not(.hi):not(.lo){background-color:#162851!important}
+:root:root table.rep tbody tr.ws-s td:not(.hi):not(.lo){background-color:#422f1e!important}
+:root:root table.rep tbody tr.ws-o td:not(.hi):not(.lo){background-color:#262c3a!important}
+:root:root[data-theme="light"] table.rep tbody tr.ws-t td:not(.hi):not(.lo){background-color:#def2e6!important}
+:root:root[data-theme="light"] table.rep tbody tr.ws-a td:not(.hi):not(.lo){background-color:#e5ecfd!important}
+:root:root[data-theme="light"] table.rep tbody tr.ws-s td:not(.hi):not(.lo){background-color:#f9e9d7!important}
+:root:root[data-theme="light"] table.rep tbody tr.ws-o td:not(.hi):not(.lo){background-color:#eaebed!important}
+/* العمود الثابت يفضل صلب بنفس لون الصف */
+:root:root table.rep.stk tbody tr.ws-t td:first-child{background-color:#14362c!important;background-image:none!important;border-inline-start:4px solid #34d399}
+:root:root table.rep.stk tbody tr.ws-a td:first-child{background-color:#162851!important;background-image:none!important;border-inline-start:4px solid #60a5fa}
+:root:root table.rep.stk tbody tr.ws-s td:first-child{background-color:#422f1e!important;background-image:none!important;border-inline-start:4px solid #f59e0b}
+:root:root table.rep.stk tbody tr.ws-o td:first-child{background-color:#262c3a!important;background-image:none!important;border-inline-start:4px solid #9ca3af}
+:root:root[data-theme="light"] table.rep.stk tbody tr.ws-t td:first-child{background-color:#def2e6!important}
+:root:root[data-theme="light"] table.rep.stk tbody tr.ws-a td:first-child{background-color:#e5ecfd!important}
+:root:root[data-theme="light"] table.rep.stk tbody tr.ws-s td:first-child{background-color:#f9e9d7!important}
+:root:root[data-theme="light"] table.rep.stk tbody tr.ws-o td:first-child{background-color:#eaebed!important}
+/* البطاقات */
+:root:root .rcard.ws-t{background:#14362c;border-inline-start:4px solid #34d399}
+:root:root .rcard.ws-a{background:#162851;border-inline-start:4px solid #60a5fa}
+:root:root .rcard.ws-s{background:#422f1e;border-inline-start:4px solid #f59e0b}
+:root:root .rcard.ws-o{background:#262c3a;border-inline-start:4px solid #9ca3af}
+:root:root[data-theme="light"] .rcard.ws-t{background:#def2e6}
+:root:root[data-theme="light"] .rcard.ws-a{background:#e5ecfd}
+:root:root[data-theme="light"] .rcard.ws-s{background:#f9e9d7}
+:root:root[data-theme="light"] .rcard.ws-o{background:#eaebed}
 </style>
 <script>try{document.documentElement.setAttribute("data-theme",localStorage.getItem("theme_v1")==="light"?"light":"dark")}catch(e){}</script>
 <meta name="theme-color" content="#0d1733">
@@ -935,7 +963,7 @@ body[data-sec] .mochip.on{background:var(--sec)!important}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v11.4</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v11.5</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -1127,34 +1155,56 @@ function secColOf(key){
 const secLabel  = k => (secCfg[k]||{}).name || k;
 const secHidden = k => !!(secCfg[k]||{}).hide;
 /* العمود المخفي بيتشال من كل التقارير: صافي العميل = إجمالي مبيعاته − اللي في الأعمدة المخفية */
-/* ===== مبيعات الجملة حسب المخزن (طنطا / اسكندرية) =====
+/* ===== مبيعات الجملة حسب المخزن =====
    عمود المخزن في الشيت (Inv_Name) بيتخزّن مع كل شهر في monthlyWh. صف «مبيعات جملة» في تقارير
-   الموزعين بيتقسّم لصف لكل مخزن — للجملة بس (الموزعين والباقي زي ما هم). الشهور اللي اترفعت
-   من غير عمود المخزن بتفضل صف واحد غير مقسّم. */
+   الموزعين بيتقسّم لتلات صفوف بس: «مبيعات جملة طنطا» و«مبيعات جملة الاسكندرية» و
+   «مبيعات جملة شتر وبلسيه» — كل صف شامل كل القطاعات اللي جواه من غير تقسيم داخلي
+   (قرار المستخدم ٢٠٢٦-١٢-٠٢). الشهور اللي اترفعت من غير عمود المخزن بتفضل صف واحد غير مقسّم.
+   لكل صف لون خلفية مميز في الجدول والبطاقات: طنطا أخضر · اسكندرية أزرق · شتر وبلسيه برتقالي. */
 const WS='مبيعات جملة';
-const WH_LABEL={t:'طنطا', a:'الاسكندرية', o:'مخزن آخر'};
-function whKeyOf(v){ const s=String(v||'').trim(); if(/طنط/.test(s)) return 't'; if(/سكندر/.test(s)) return 'a'; return 'o'; }
+const WH_LABEL={t:'طنطا', a:'الاسكندرية', s:'شتر وبلسيه', o:'مخازن تانية'};
+function whKeyOf(v){ const s=String(v||'').trim(); if(/طنط/.test(s)) return 't'; if(/سكندر/.test(s)) return 'a';
+  if(/شتر|بلسيه|بليسيه/.test(s)) return 's';   // مخازن الشتر والبلسيه صف لوحدها (قرار المستخدم ٢٠٢٦-١٢-٠٢)
+  return 'o'; }
 // الصف ← {مجموعة: قيمة} لعميل جملة في شهر (أو الصف الواحد غير المقسّم لو الشهر ملوش بيانات مخزن)
 // فيه أي شهر اترفع بعمود المخزن؟ لو أيوه، الشهور القديمة بتتسمّى «غير محدد المخزن» في كل التقارير بنفس الاسم
 const wsAnySplit = ()=> Object.keys(monthlyWh).some(mo=> Object.keys(monthlyWh[mo]||{}).length>0);
 const wsPlain = ()=> wsAnySplit() ? WS+' — غير محدد المخزن' : WS;
+// اسم الصف: «مبيعات جملة طنطا» / «مبيعات جملة الاسكندرية» / «مبيعات جملة شتر وبلسيه» — بس
+function wsRowName(wk){ return wk==='o' ? WS+' ('+WH_LABEL.o+')' : WS+' '+WH_LABEL[wk]; }
+/* كلاس لون الصف في الجدول والبطاقات حسب اسم الصف */
+function wsRowClass(nm){
+  if(typeof nm!=='string' || nm.indexOf(WS)!==0) return '';
+  if(nm.indexOf(WS+' طنطا')===0) return 'ws-t';
+  if(nm.indexOf(WS+' الاسكندرية')===0) return 'ws-a';
+  if(nm===WS+' '+WH_LABEL.s) return 'ws-s';
+  if(nm.indexOf(WH_LABEL.o)>-1) return 'ws-o';
+  return '';
+}
+// الصف ← {مجموعة: قيمة} لعميل جملة في شهر — صف واحد لكل مخزن، بيانات القطاعات بتفضل جواه
 function wholesaleSecParts(mo, cname, bySec){
   const w=(monthlyWh[mo]||{})[cname]; if(!w) return {[wsPlain()]: bySec||{}};
-  const out={}; Object.keys(w).forEach(wk=>{ out[WS+' — '+WH_LABEL[wk]]=w[wk]; }); return out;
+  const out={};
+  Object.keys(w).forEach(wk=> Object.keys(w[wk]).forEach(k=>{
+    const lab=wsRowName(wk);
+    (out[lab]=out[lab]||{})[k]=(out[lab][k]||0)+(w[wk][k]||0);
+  }));
+  return out;
 }
-// الصف ← صافي (بعد استبعاد الأعمدة المخفية، زي saleNet)
+// الصف ← صافي (بعد استبعاد الأعمدة المخفية، زي saleNet) — صف واحد لكل مخزن
 function wholesaleNet(mo, cname){
   const w=(monthlyWh[mo]||{})[cname]; if(!w) return {[wsPlain()]: saleNet(mo, cname)};
-  const out={}; Object.keys(w).forEach(wk=>{ let t=0;
+  const out={};
+  Object.keys(w).forEach(wk=>{ let t=0;
     Object.keys(w[wk]).forEach(k=>{ if(!secHidden(secColOf(k))) t+=w[wk][k]||0; });
-    out[WS+' — '+WH_LABEL[wk]]=t; });
+    out[wsRowName(wk)]=(out[wsRowName(wk)]||0)+t; });
   return out;
 }
 function p0WhNote(wi, whMap){
   if(wi<0) return `<div class="warn">الملف مفيهوش عمود المخزن (Inv_Name) — مبيعات الجملة مش هتتقسّم على المخازن للشهر ده.</div>`;
   const tot={}; Object.values(whMap||{}).forEach(byWh=> Object.keys(byWh).forEach(wk=>
     Object.values(byWh[wk]).forEach(v=>{ tot[wk]=(tot[wk]||0)+v; })));
-  const parts=['t','a','o'].filter(k=> tot[k]).map(k=> WH_LABEL[k]+': '+Math.round(tot[k]).toLocaleString('en-US'));
+  const parts=['t','a','s','o'].filter(k=> tot[k]).map(k=> WH_LABEL[k]+': '+Math.round(tot[k]).toLocaleString('en-US'));
   return parts.length? `<p style="font-size:12.5px;color:var(--muted)">المخازن في الملف — ${parts.join(' · ')}</p>` : '';
 }
 function hiddenSecAmt(mo, name){
@@ -3405,7 +3455,7 @@ function repCardsHtml(md, opt, hiLo){
     const mv = mc>0 ? r.cells[mc] : null;
     const pct = (!tot && mc>0 && mx>0 && typeof mv==='number') ? Math.max(2,Math.round(mv/mx*100)) : 0;
     const nm = `<div class="rnm${tap?' tp':''}"${tap?` onclick="${tap}"`:''}>${repCell(r.cells[0])}${tap? ' '+(exp?'▾':(md.tapIcon||'⚙️')) : ''}</div>`;
-    return `<div class="rcard${tot?' tot':''}">
+    return `<div class="rcard${tot?' tot':''}${tot?'':' '+wsRowClass(String(r.cells[0]==null?'':r.cells[0]))}">
       <div class="rch"><div class="rrk">${mdl}</div>${nm}
         ${mc>0 ? `<div class="rmain ${tot?'':cls(mv,mc)}"><small>${esc(md.header[mc]||'')}</small>${repCell(mv)}</div>` : ''}</div>
       ${pct? `<div class="rbr"><i style="width:${pct}%"></i></div>` : ''}
@@ -3434,7 +3484,7 @@ function renderRepTable(m, id, md, opt){
     const tap=(md.rowTap||[])[i];
     const exp=(md.expand||[])[i];
     const mdl = (!opt.noMedal && i<3) ? MEDALS[i]+' ' : '';   // الميدالية جنب الاسم/الكود
-    return `<tr>${r.cells.map((v,c)=>{
+    return `<tr class="${wsRowClass(String(r.cells[0]==null?'':r.cells[0]))}">${r.cells.map((v,c)=>{
       if(tap && c===md.tapCol)
         return `<td style="cursor:pointer;text-decoration:underline" onclick="${tap}">${mdl}${repCell(v)} ${exp? '▾' : (md.tapIcon||'⚙️')}</td>`;
       if(c===0) return `<td>${mdl}${repCell(v)}</td>`;
@@ -4652,7 +4702,8 @@ function shortDocBody(whId){
       .dx.sh td.grand .gt{color:#fff;background:rgba(255,255,255,.16)}
       .dx.sh td.e{background:#fff !important;border-bottom-color:transparent;border-left-color:transparent}
       .dx.sh td.gap{width:16px;min-width:16px;padding:0;background:#eef2fb !important;border:none}
-    </style><h2>طلبية نواقص ${esc(w.name)}</h2>
+    
+</style><h2>طلبية نواقص ${esc(w.name)}</h2>
     <div class="sub">بتاريخ ${getOrderDate(whId)}</div>${tables}${grandBar}</div>`;
 }
 function exportShortPdf(whId){ const w=warehouses.find(x=>x.id===whId); if(!Object.keys(whShortage[whId]||{}).length){ toast('لا يوجد نواقص'); return; } doExportDocPdf(shortDocBody(whId),'نواقص_'+w.name+'_'+getOrderDate(whId),false,true); }
