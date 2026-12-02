@@ -821,7 +821,7 @@ input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue) !i
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.16</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v10.17</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -5781,7 +5781,16 @@ function calcPay(emp, half, e){
   const net=mr5(due-ded+otAmt+mamAmt+bonus);
   return {emp,half,monthly,due,day,hour,abP:nz(e.abP),abN:nz(e.abN),late:nz(e.late),ot:nz(e.ot),otD:nz(e.otD),mam:nz(e.mam),pen:nz(e.pen),dAbP,dAbN,dLate,otAmt,mamAmt,dPen,adv,ins,bonus,ded,net,note:e.note||''};
 }
-function payEntry(month,half,id){ return ((payData[month]||{})['h'+half]||{})[id]||{}; }
+function payEntryRaw(month,half,id){ return ((payData[month]||{})['h'+half]||{})[id]||{}; }
+/* التأمينات بتندفع كل شهر: لو الخانة فاضية في الشهر ده، بتتعبّى بآخر قيمة اتكتبت
+   لنفس الموظف في نفس النصف من شهر قبله. تقدر تغيّرها، والصفر يلغيها. */
+function payEntry(month,half,id){
+  const raw=payEntryRaw(month,half,id);
+  if(raw.ins!==undefined || (half!==1 && half!==2)) return raw;
+  const ms=Object.keys(payData).filter(m=>m<month).sort().reverse();
+  for(const m of ms){ const p=payEntryRaw(m,half,id); if(p.ins!==undefined){ return Object.assign({},raw,{ins:p.ins,_insInh:true}); } }
+  return raw;
+}
 function payRows(month, half){
   if(half==='m'){
     const map={};
@@ -6431,7 +6440,7 @@ function payUpdate(id,field,val){
   if(!Object.keys(e).length) delete per[id];
   save('payData_v1',payData);
   const emp=employees.find(x=>x.id===id); if(!emp) return;
-  const r=calcPay(emp,payHalf,e), el=document.getElementById('pn_'+id); if(el) el.textContent=fmtN(r.net);
+  const r=calcPay(emp,payHalf,payEntry(payMonth,payHalf,id)), el=document.getElementById('pn_'+id); if(el) el.textContent=fmtN(r.net);
   const t=document.getElementById('payTot'); if(t) t.textContent=fmtN(payRows(payMonth,payHalf).reduce((a,x)=>a+x.net,0));
 }
 function renderPayEntry(c){
@@ -6459,7 +6468,7 @@ function renderPayEntry(c){
               <div style="font-size:11px;color:var(--muted)">${esc(e.branch||'')}${e.job? ' · '+esc(e.job) : ''} · اليوم ${fmt2(r.day)} · الساعة ${fmt2(r.hour)}</div></td>
             <td style="background:${bg};padding:6px 4px;border-bottom:1px solid var(--border);text-align:center;font-weight:700">${fmtN(r.due)}</td>
             ${PAY_FIELDS.map(([f,l])=>`<td style="background:${bg};padding:4px 3px;border-bottom:1px solid var(--border)">
-              <input type="number" inputmode="decimal" value="${ent[f]??''}" style="${cell}" title="${esc(l)}" placeholder="${esc(l.replace(/\s*\([^)]*\)/,''))}"
+              <input type="number" inputmode="decimal" value="${ent[f]??''}" style="${cell}${(f==='ins'&&ent._insInh)?';background:#fff6d6;color:#000':''}" title="${esc(l)}${(f==='ins'&&ent._insInh)?' — متكررة من الشهر اللي فات':''}" placeholder="${esc(l.replace(/\s*\([^)]*\)/,''))}"
                 onfocus="payHint(${jsArg(l)})" oninput="payUpdate('${e.id}','${f}',this.value)"></td>`).join('')}
             <td style="background:${bg};padding:4px 3px;border-bottom:1px solid var(--border)">
               <input type="text" value="${esc(ent.note||'')}" style="${cell};text-align:right" oninput="payUpdate('${e.id}','note',this.value)"></td>
