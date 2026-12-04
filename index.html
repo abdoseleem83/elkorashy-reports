@@ -467,6 +467,32 @@ table.rep td.lo{background:rgba(239,68,68,.18) !important;color:var(--lot)}
 .dbl .g .dbn,.dbl .g .dbr{width:100%;min-width:0}
 .dbl .df{display:flex;justify-content:space-between;margin-top:8px;font-size:12.5px;font-weight:800;color:var(--muted)}
 .dbl .dbed{font-size:11px;color:var(--blue);cursor:pointer}
+
+/* ═══ v11.8 — بوابات الأقسام (مقارنات/قوائم مالية) والبحث ومركز الرفع والتصدير ═══ */
+.hubg{display:grid;gap:10px;margin-top:4px}
+.hubc{display:flex;align-items:center;gap:12px;background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:14px;cursor:pointer;border-right:6px solid var(--hc,var(--sec,var(--blue)))}
+.hubc:active{background:var(--panel2)}
+.hubc .hn{font-weight:800;font-size:15px}
+.hubc .hd{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.6}
+.hubc .hg{margin-inline-start:auto;font-size:20px;color:var(--muted)}
+@media(min-width:760px){.hubg{grid-template-columns:1fr 1fr}}
+.lockbox{max-width:360px;margin:34px auto;text-align:center;background:var(--card-bg);border:1px solid var(--border);border-radius:20px;padding:26px 20px;border-top:6px solid var(--sec,var(--blue))}
+.lockbox b{display:block;font-size:17px;margin-bottom:6px}
+.lockbox p{color:var(--muted);font-size:13px;line-height:1.7;margin:0 0 14px}
+.lockbox button{width:100%;padding:13px;border-radius:14px;border:none;background:var(--sec,var(--blue));color:#fff;font-weight:800;font-size:14.5px;cursor:pointer}
+.srchchips{display:flex;gap:6px;overflow-x:auto;margin:10px 0 2px;padding-bottom:2px}
+.srchchips button{flex:none;padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:800;font-size:12px;cursor:pointer}
+.srchchips button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.srchrec{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.srchrec button{padding:6px 12px;border-radius:99px;border:1px solid var(--border);background:var(--card-bg);color:var(--text);font-size:12.5px;cursor:pointer}
+.ioc h4{margin:14px 2px 6px;font-size:12px;color:var(--muted);font-weight:800}
+.ior{display:flex;align-items:center;gap:10px;padding:11px;border:1px solid var(--border);border-radius:13px;margin-bottom:7px;background:var(--card-bg);cursor:pointer}
+.ior .t1{font-weight:800;font-size:13.5px}.ior .t2{font-size:11.5px;color:var(--muted);margin-top:2px}
+.ior .tx{flex:1;min-width:0}
+.ior .st{font-size:11px;font-weight:800;padding:2px 9px;border-radius:99px;flex:none}
+.ior .st.ok{background:#dcfce7;color:#166534}.ior .st.no{background:#fef3c7;color:#92400e}
+.ior .ex{display:flex;gap:5px;flex:none}
+.ior .ex button{padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:800;font-size:12px;cursor:pointer}
 /* بونص الموزعين */
 .dbcard{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:12px;overflow:hidden}
 .dbhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -990,7 +1016,7 @@ body[data-sec] .mochip.on{background:var(--sec)!important}
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v11.8</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v11.9</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -2220,6 +2246,7 @@ function renderNav(){
     `<div class="nav-head"><span>القايمة</span><button onclick="toggleMenu(false)">✕</button></div>`
     + `<div class="nav-theme"><button class="${curTheme()==='dark'?'on':''}" onclick="setTheme('dark')">🌙 ليلي</button><button class="${curTheme()==='light'?'on':''}" onclick="setTheme('light')">☀️ نهاري</button></div>`
     + `<button class="nav-search" onclick="toggleMenu(false);openSearch()">🔍 بحث في كل حاجة…</button>`
+    + `<button class="nav-btn" onclick="toggleMenu(false);openIOCenter()">رفع وتصدير</button>`
     + `<button class="nav-btn${module===null?' active':''}" onclick="goHome()">🏠 الرئيسية</button>`
     + modules.map(m=>`<button class="nav-btn ${m.id===module?'active':''}" onclick="${m.id===module? 'toggleMenu(false)' : `switchModule('${m.id}')`}">${m.icon} ${m.name}</button>`
       + (m.id===module ? subs(appScreens().filter(x=> x.mod===m.id)) : '')).join('');
@@ -2664,7 +2691,16 @@ function renderCompareHub(m){
   else if(v==='colors') renderWhColors(c);
   else if(v==='gvbox') renderGvCompare(c);
   else if(v==='neg') renderWhNegative(c);
-  else c.innerHTML = `<div class="empty">اختار نوع المقارنة من فوق</div>`;
+  else c.innerHTML = hubCards(CMP_VIEWS.map(x=>({go:`setCmpView('${x.id}')`, n:x.name.replace(/^\S+\s/,''), d:CMP_DESC[x.id]||'', c:CMP_COL[x.id]})));
+}
+const CMP_DESC={compare:'قارن أرصدة الأصناف بين فروعك صنف بصنف، وشوف الفرق والناقص في كل فرع.',
+  colors:'مجموع اللفات لكل لون داخل كل قطاع، بالفروع جنب بعض.',
+  gvbox:'أصناف جيفز بعدد الكراتين في كل مخزن.',
+  neg:'الأصناف اللي رصيدها بالسالب، متجمعة وجاهزة للتصدير.'};
+const CMP_COL={compare:'#0ea5e9',colors:'#f59e0b',gvbox:'#8b5cf6',neg:'#dc2626'};
+function hubCards(list){
+  return `<div class="hubg">${list.map(x=>`<div class="hubc" style="--hc:${x.c||'var(--sec)'}" onclick="${x.go}">
+    <div><div class="hn">${esc(x.n)}</div><div class="hd">${esc(x.d)}</div></div><span class="hg">‹</span></div>`).join('')}</div>`;
 }
 
 function setWhSub(n){ const cur=load('_whSub_',null); save('_whSub_', cur===n?null:n); render(true); }
@@ -6049,6 +6085,7 @@ const FIN_VIEWS=[
   {id:'bs',    name:'📊 المركز المالي'},
   {id:'seg',   name:'🏷️ توزيع القطاعات'},
 ];
+const FIN_DESC={tb:'ارفع ميزان المراجعة من إكسل وراجع الأرصدة لكل فترة.',isco:'قائمة الدخل للشركة كلها.',ispvc:'قائمة الدخل لقطاع PVC.',isfac:'قائمة الدخل للمصنع.',bs:'المركز المالي: الأصول والالتزامات وحقوق الملكية.',seg:'توزيع الحسابات على القطاعات.'};
 function setFinView(id){ const c=load('_finView_',null); save('_finView_', c===id?null:id); render(true); }
 async function finUnlock(){
   const v=($('#fin_pw').value||'').trim();
@@ -6058,11 +6095,8 @@ async function finUnlock(){
 function finLock(){ finUnlocked=false; render(true); toast('اتقفلت'); }
 function renderFinance(m){
   if(!finUnlocked){
-    m.innerHTML = `<div class="empty" style="padding:44px 18px">
-      <div style="font-size:40px;line-height:1">🔐</div>
-      القوائم المالية محمية بكلمة سر.<br>
-      <button onclick="finAskPass()" style="margin-top:12px;padding:11px 22px;border-radius:13px;border:none;
-        background:var(--blue);color:#fff;font-weight:800;font-size:13.5px;cursor:pointer">دخول</button></div>`;
+    m.innerHTML = `<div class="lockbox"><b>القوائم المالية</b><p>الشاشة دي محمية بكلمة سر.</p>
+      <button onclick="finAskPass()">دخول</button></div>`;
     return;
   }
   const v=load('_finView_',null);
@@ -6072,9 +6106,8 @@ function renderFinance(m){
   if(v==='tb') renderTrialBalance(c);
   else if(v==='seg') renderFinSegments(c);
   else if(v) renderFinStatement(c, v);
-  else c.innerHTML = `<div class="empty">اختار القائمة من فوق
-    <div style="margin-top:12px"><button onclick="finLock()" style="padding:9px 18px;border-radius:12px;
-      border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:700;cursor:pointer">🔒 اقفل</button></div></div>`;
+  else c.innerHTML = hubCards(FIN_VIEWS.map(x=>({go:`setFinView('${x.id}')`, n:x.name.replace(/^\S+\s/,''), d:FIN_DESC[x.id]||''})))
+    + `<div style="margin-top:14px;text-align:center"><button onclick="finLock()" style="padding:10px 22px;border-radius:12px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:700;cursor:pointer">قفل القوائم</button></div>`;
 }
 function finAskPass(){
   openSheet(`<h3>🔐 قوائم مالية</h3>
@@ -7978,14 +8011,40 @@ function moduleStats(id){
   return '';
 }
 /* ═══ 🔍 بحث في كل حاجة: الشاشات · الأصناف · العملاء · الموظفين · المخازن · أكواد جيفز ═══ */
-let _srchQ='';
+let _srchQ='', _srchT='all';
+function ioRow(t1,t2,ok,go,stTxt){ return `<div class="ior" onclick="closeSheet();${go}"><div class="tx"><div class="t1">${esc(t1)}</div><div class="t2">${esc(t2)}</div></div>`
+  +(stTxt? `<span class="st ${ok?'ok':'no'}">${esc(stTxt)}</span>`:'')+`</div>`; }
+function openIOCenter(){
+  const up=[], ex=[];
+  const stAt=(load('whStockAt_v1',{})||{});
+  warehouses.forEach(w=>{ const a=stAt[w.id], n=Object.keys(whStock[w.id]||{}).length;
+    up.push(ioRow('رصيد '+w.name, n? n+' صنف'+(a&&a.f?' · '+a.f:'') : 'لسه ما اترفعش', n>0, `navTo('warehouses',{_whTab_:'${w.id}'})`, n?'مرفوع':'ناقص')); });
+  const mos=moSort(Object.keys(monthlySales));
+  up.push(ioRow('شيت المبيعات الشهري', mos.length? mos.length+' شهر · آخر شهر '+moName(mos[mos.length-1]) : 'لسه ما اترفعش', mos.length>0, "navTo('sales',{_salesTab_:0})", mos.length?'مرفوع':'ناقص'));
+  const nb=BONUS_FILES.filter(f=>bonusFile(f.k)).length, nd=DB_FILES.filter(f=>(distBonus.files||{})[f.k]).length;
+  up.push(ioRow('ملفات بونص اكسا', nb+' من '+BONUS_FILES.length+' ملفات', nb===BONUS_FILES.length, "navTo('bonus',{_bonusTab_:'files'})", nb===BONUS_FILES.length?'كامل':'ناقص'));
+  up.push(ioRow('ملفات بونص الموزعين', nd+' من '+DB_FILES.length+' ملفات', nd===DB_FILES.length, "navTo('dbonus',{_dbTab_:'shibl'})", nd===DB_FILES.length?'كامل':'ناقص'));
+  const tbp=Object.keys(trialBal||{}).length;
+  up.push(ioRow('ميزان المراجعة', tbp? tbp+' فترة' : 'لسه ما اترفعش (محمي بكلمة سر)', tbp>0, "navTo('fin',{_finView_:'tb'})", tbp?'مرفوع':'ناقص'));
+  up.push(ioRow('استيراد الأصناف', items.length+' صنف حالياً', items.length>0, "navTo('items',{_itemsTab_:0})"));
+  warehouses.forEach(w=>{ const n=Object.keys(whShortage[w.id]||{}).length;
+    ex.push(`<div class="ior"><div class="tx"><div class="t1">طلبية نواقص ${esc(w.name)}</div><div class="t2">${n? n+' صنف' : 'مفيش نواقص'}</div></div>`
+      +(n? `<div class="ex"><button onclick="exportShortPdf('${w.id}')">PDF</button><button onclick="exportShortImage('${w.id}')">صورة</button><button onclick="exportShortExcel('${w.id}')">Excel</button></div>`:'')+`</div>`); });
+  ex.push(ioRow('تقارير المبيعات','PDF وصورة وExcel من أعلى كل تقرير',true,"navTo('sales',{_salesTab_:2})"));
+  ex.push(ioRow('بونص اكسا','تقرير + صورة وPDF وExcel',true,"navTo('bonus',{_bonusTab_:'rep'})"));
+  ex.push(ioRow('بونص الموزعين','تجميع الكل + صورة وPDF وExcel',true,"navTo('dbonus',{_dbTab_:'all'})"));
+  ex.push(ioRow('كشف المرتبات','النواتج: PDF وصورة وExcel',true,"navTo('payroll',{_payTab_:2})"));
+  ex.push(`<div class="ior"><div class="tx"><div class="t1">قايمة الأصناف</div><div class="t2">ملف Excel بنفس شكل الاستيراد</div></div><div class="ex"><button onclick="exportItemsXlsx()">Excel</button></div></div>`);
+  openSheet(`<h3>رفع وتصدير</h3><div class="ioc"><h4>الرفع — الحالة دلوقتي</h4>${up.join('')}<h4>التصدير</h4>${ex.join('')}</div>
+    <div class="f-actions"><button class="btn-cancel" onclick="closeSheet()">إغلاق</button></div>`);
+}
 function openSearch(){
   openSheet(`<h3>🔍 بحث في كل حاجة</h3>
     <input id="srch" class="srch-in" placeholder="اسم صنف، عميل، موظف، تقرير…" autocomplete="off" value="${esc(_srchQ)}">
     <div id="srch_r"></div>
     <div class="f-actions"><button class="btn-cancel" onclick="closeSheet()">إغلاق</button></div>`);
   const el=$('#srch');
-  el.oninput=()=>{ _srchQ=el.value; searchRender(); };
+  el.oninput=()=>{ _srchQ=el.value; _srchT='all'; searchRender(); };
   setTimeout(()=>{ try{ el.focus(); }catch(e){} }, 60);
   searchRender();
 }
@@ -8007,17 +8066,30 @@ function searchResults(qs){
     go:`navTo('warehouses',{_whTab_:'${w.id}'})`})));
   grp('أكواد جيفز', gvcodes.filter(g=> hit(g.name) || hit(g.code||'')).map(g=>({ic:'🔖', t1:g.name, t2:g.code||'',
     go:`navTo('items',{_itemsTab_:1},null,${jsArg(g.name)})`})));
+  grp('طلبيات جيفز', gvOrders.filter(o=> hit(o.name||'')).map(o=>({ic:'📋', t1:o.name, t2:(o.rows||[]).length+' صنف',
+    go:`gvCur=${jsArg(o.id)};navTo('gv',{},0)`})));
   return out;
 }
+function srchRecent(){ try{ return JSON.parse(localStorage.getItem('_srchRecent_')||'[]'); }catch(e){ return []; } }
+function srchRemember(){ const v=(_srchQ||'').trim(); if(!v) return; const r=srchRecent().filter(x=>x!==v); r.unshift(v);
+  try{ localStorage.setItem('_srchRecent_', JSON.stringify(r.slice(0,6))); }catch(e){} }
+function srchSetT(t){ _srchT=t; searchRender(); }
+function srchUse(i){ const el=$('#srch'); if(!el) return; el.value=srchRecent()[i]||''; _srchQ=el.value; _srchT='all'; searchRender(); }
 function searchRender(){
   const box=$('#srch_r'); if(!box) return;
   const qs=($('#srch')||{}).value||'';
-  if(!qs.trim()){ box.innerHTML=`<div class="srch-h">اكتب أي حاجة — بيدوّر في الشاشات والأصناف والعملاء والموظفين والمخازن</div>`; return; }
-  const R=searchResults(qs);
-  box.innerHTML = R.length ? R.map(g=>`<div class="srch-h">${g.title}${g.more?` <span style="font-weight:700">(+${g.more})</span>`:''}</div>`
-    + g.list.map(r=>`<div class="srch-r" onclick="${r.go}"><span class="ic">${r.ic}</span>
+  if(!qs.trim()){ const rc=srchRecent();
+    box.innerHTML=(rc.length? `<div class="srch-h">آخر بحث</div><div class="srchrec">${rc.map((x,i)=>`<button onclick="srchUse(${i})">${esc(x)}</button>`).join('')}</div>` : '')
+      +`<div class="srch-h">اكتب أي حاجة — بيدوّر في الشاشات والأصناف والعملاء والموظفين والمخازن وأكواد جيفز وطلبيات جيفز</div>`; return; }
+  const R0=searchResults(qs);
+  if(_srchT!=='all' && !R0.some(g=>g.title===_srchT)) _srchT='all';
+  const chips=R0.length>1 ? `<div class="srchchips"><button class="${_srchT==='all'?'on':''}" onclick="srchSetT('all')">الكل</button>`
+    + R0.map(g=>`<button class="${_srchT===g.title?'on':''}" onclick="srchSetT(${jsArg(g.title)})">${g.title} (${g.list.length+g.more})</button>`).join('')+`</div>` : '';
+  const R=_srchT==='all' ? R0 : R0.filter(g=>g.title===_srchT);
+  box.innerHTML = chips + (R.length ? R.map(g=>`<div class="srch-h">${g.title}${g.more?` <span style="font-weight:700">(+${g.more})</span>`:''}</div>`
+    + g.list.map(r=>`<div class="srch-r" onclick="srchRemember();${r.go}"><span class="ic">${r.ic}</span>
         <div class="tx"><div class="t1">${esc(r.t1)}</div>${r.t2?`<div class="t2">${esc(r.t2)}</div>`:''}</div></div>`).join('')).join('')
-    : `<div class="empty" style="margin-top:10px">مفيش نتايج لـ«${esc(qs)}»</div>`;
+    : `<div class="empty" style="margin-top:10px">مفيش نتايج لـ«${esc(qs)}»</div>`);
 }
 /* ═══ الصفحة الرئيسية: نظرة سريعة وأيقونات الأقسام ═══ */
 const HOME_AC={items:'#f59e0b', warehouses:'#0ea5e9', sales:'#16a34a', gv:'#8b5cf6', payroll:'#ec4899', fin:'#14b8a6', bonus:'#d97706', dbonus:'#0891b2'};
