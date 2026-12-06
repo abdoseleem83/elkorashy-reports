@@ -1014,9 +1014,75 @@ body[data-sec] .mochip.on{background:var(--sec)!important}
 <meta name="theme-color" content="#0d1733">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+/* A quiet workspace, report-first hierarchy. Existing theme preference is preserved. */
+:root:root {--blue:#357de0;--radius:14px;--shadow:0 6px 22px #0000000a;--sec:#357de0}
+:root:root[data-theme="dark"]{--bg:#0b1220;--panel:#121e31;--panel2:#1a2940;--text:#edf3ff;--muted:#a0b1ca;--border:#293a52;--card-bg:#121e31;--nav-bg:#101b2c}
+:root:root[data-theme="light"]{--bg:#f3f6fb;--panel:#fff;--panel2:#edf2f9;--text:#172b49;--muted:#61728c;--border:#dce4ef;--card-bg:#fff;--nav-bg:#fff}
+:root:root header{background:var(--nav-bg)!important;color:var(--text)!important;border-bottom:1px solid var(--border)!important;box-shadow:none!important;min-height:66px;padding:12px 22px!important}
+:root:root header h1 .ttl{font-size:17px!important;letter-spacing:0}
+:root:root .hdr-btn{color:var(--text)!important;background:var(--panel2)!important;border:1px solid var(--border)!important;box-shadow:none!important}
+:root:root header .ver{font-size:10px;color:var(--muted);opacity:1}
+:root:root #syncPill{color:var(--muted);background:var(--panel2)!important}
+:root:root nav{background:var(--nav-bg)!important;border-left:1px solid var(--border)!important;padding:22px 14px!important}
+:root:root nav .nav-head{font-size:14px;color:var(--muted);padding:0 8px 14px}
+:root:root .nav-btn{font-size:13px;padding:11px 12px;margin:2px 0;box-shadow:none!important}
+:root:root .nav-btn.active{background:#357de019!important;color:#68a8ff!important;border:1px solid #357de040}
+:root:root[data-theme="light"] .nav-btn.active{color:#1959b4!important}
+:root:root .nav-sub{font-size:11.5px;padding-top:6px;padding-bottom:6px}
+:root:root .nav-theme{margin-bottom:14px}
+:root:root main{padding:24px 28px 90px!important;scroll-behavior:auto}
+:root:root #bnav{background:var(--nav-bg)!important;border-color:var(--border)!important;box-shadow:none!important}
+:root:root .v12-home{max-width:1120px;margin:0 auto}
+.v12-eyebrow{display:block;color:var(--muted);font-size:11px;font-weight:600;letter-spacing:.2px}
+.v12-welcome{padding:22px 0 30px;max-width:760px}
+.v12-welcome h2{font-size:32px;line-height:1.6;letter-spacing:-.6px;margin:6px 0;color:var(--text)}
+.v12-welcome p{color:var(--muted);font-size:12px;margin:4px 0 22px}
+.v12-search{display:flex;width:100%;gap:12px;align-items:center;text-align:right;border:1px solid var(--border);border-radius:14px;background:var(--panel);color:var(--muted);padding:17px 20px;cursor:pointer;font-size:14px}
+.v12-search .ico{width:22px;height:22px;color:#5c9df6}.v12-search small{margin-inline-start:auto;font-size:10px;background:var(--panel2);border-radius:6px;padding:4px 8px}
+.v12-section-label{display:flex;align-items:center;justify-content:space-between;margin:0 0 14px}.v12-section-label h3{margin:0;font-size:15px}.v12-section-label>span{font-size:11px;color:var(--muted)}
+.v12-library{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.v12-module{border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:16px;min-height:112px;display:flex;align-items:center;text-align:right;padding:22px;gap:16px;cursor:pointer;box-shadow:0 3px 9px #00000003;transition:transform .15s,border-color .15s}
+.v12-module:hover{transform:translateY(-2px);border-color:#5088d0}.v12-module:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+.v12-module-icon{display:flex;align-items:center;justify-content:center;width:50px;height:50px;flex:none;border-radius:15px;background:color-mix(in srgb,var(--accent,#357de0) 14%,transparent);color:var(--accent,#357de0)}
+.v12-module-icon .ico{width:25px;height:25px}.v12-module-text{display:flex;flex-direction:column;gap:5px;min-width:0}.v12-module b{font-size:16px}.v12-module small{font-size:11px;color:var(--muted);line-height:1.8}.v12-arrow{margin-inline-start:auto;color:var(--muted);font-size:20px}
+.v12-home-footer{display:flex;justify-content:space-between;align-items:center;padding:24px 2px;color:var(--muted);font-size:11px}.v12-home-footer button{background:none;border:0;color:var(--muted);font-size:11px;cursor:pointer}
+.v12-heading{display:flex;justify-content:space-between;align-items:center;margin:0 0 20px;gap:12px}.v12-heading h2{font-size:24px;margin:4px 0 0}.v12-heading>button{display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:9px 13px;color:var(--text);font-size:11px;cursor:pointer}.v12-heading .ico{width:16px;height:16px}
+.v12-controls{display:flex;align-items:end;gap:12px;flex-wrap:wrap;background:var(--panel);border:1px solid var(--border);padding:14px 16px;border-radius:14px;margin-bottom:18px}
+.v12-select{display:flex;flex-direction:column;gap:5px;flex:1;min-width:180px;font-size:10px;color:var(--muted);font-weight:700}
+.v12-select select{width:100%;background:var(--panel2);border:1px solid var(--border);border-radius:9px;padding:9px 12px;color:var(--text);font-size:13px;font-weight:700;min-height:44px}
+.v12-period{position:relative;align-self:end;flex:1;min-width:180px;font-size:12px}.v12-period summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;padding:12px;border:1px solid var(--border);border-radius:9px}.v12-period summary span{font-size:10px;color:#6aa6f7}.v12-period>div{padding-top:12px}.v12-period[open]{flex-basis:100%}
+.v12-extra{margin:14px 0;border:1px solid var(--border);border-radius:12px;padding:0 14px;background:var(--panel)}.v12-extra>summary{cursor:pointer;color:var(--muted);font-size:11.5px;padding:12px 0}.v12-extra[open]>summary{margin-bottom:10px;border-bottom:1px solid var(--border)}
+.v12-intro h2{font-size:23px;margin:0}.v12-intro p{font-size:12px;color:var(--muted);margin-bottom:24px}
+.v12-lock{max-width:500px;padding:48px 32px;margin:40px auto;background:var(--panel);border:1px solid var(--border);border-radius:22px;text-align:center}.v12-lock>.ico{width:48px;height:48px;color:#5c9df6;margin-bottom:20px}.v12-lock h2{font-size:25px;margin:8px 0}.v12-lock p{font-size:13px;line-height:2;color:var(--muted);margin-bottom:24px}.v12-lock .btn-save{padding:12px 24px;border-radius:12px;border:0;background:#357de0;color:white;font-weight:700;cursor:pointer}
+.v12-lock-btn{border:1px solid var(--border);border-radius:8px;background:var(--panel2);padding:9px 15px;color:var(--muted);cursor:pointer;margin-top:12px}
+:root:root .stopbar,:root:root .stabs{gap:4px;padding:5px;border-radius:12px;border:1px solid var(--border);background:var(--panel);margin-bottom:16px}
+:root:root .stopbar button,:root:root .stab{box-shadow:none!important;border:0!important;border-radius:8px!important;font-size:12px!important;background:transparent!important;color:var(--muted)!important;padding:9px 12px!important}
+:root:root .stopbar button.on,:root:root .stab.on{background:var(--panel2)!important;color:var(--text)!important}
+:root:root .sumcard,:root:root .whcard,:root:root .card,:root:root .rcard{box-shadow:none!important;background:var(--panel)!important;border-color:var(--border)!important}
+:root:root .whtot{background:var(--panel)!important;color:var(--text)!important;border:1px solid var(--border);box-shadow:none!important;text-align:right;padding:20px 24px}.whtot b{color:#5c9df6}.whcards{gap:14px}
+:root:root .fbar{box-shadow:none!important;padding:9px 16px!important;background:var(--nav-bg)!important;border-top:1px solid var(--border)}
+:root:root .fbar button{border:1px solid var(--border)!important;background:var(--panel2)!important;color:var(--text)!important;border-radius:9px!important;font-size:12px!important}
+:root:root .rvbar{margin-top:8px;margin-bottom:12px}:root:root .rvseg button{font-size:11px;padding:7px 15px}:root:root .rep th{background:var(--panel2)!important;color:var(--muted)!important;border-color:var(--border)!important;font-size:11px}:root:root .rep td{border-color:var(--border)!important;font-variant-numeric:tabular-nums}
+:root:root .rep tr.m td{background:var(--panel2)!important;color:var(--text)!important}
+@media(min-width:1000px){:root:root nav{width:232px!important;top:66px!important;visibility:visible!important;transform:none!important;box-shadow:none!important}:root:root main{margin-right:232px!important}:root:root #bnav{display:none!important}:root:root .fbar{right:232px!important;bottom:0!important}:root:root #menuBtn{display:none}:root:root .fab,:root:root .rsbtn{left:30px!important}:root:root .v12-home{padding:0 16px}:root:root #main:has(.v12-home){padding-top:16px!important}}
+@media(min-width:760px) and (max-width:999px){:root:root nav{visibility:hidden;transform:translateX(110%)}:root:root body.menu-open nav{visibility:visible;transform:none}:root:root main{margin-right:0!important}:root:root #bnav{display:flex!important}:root:root .fbar{right:0!important}}
+@media(max-width:759px){:root:root header{min-height:60px;padding:10px 14px!important}:root:root header h1 .ttl{font-size:14px!important}:root:root main{padding:18px 14px calc(var(--bn-h) + 80px)!important}:root:root .v12-library{grid-template-columns:1fr;gap:10px}.v12-module{min-height:90px;padding:16px;gap:13px}.v12-module b{font-size:15px}.v12-module small{font-size:10.5px}.v12-module-icon{width:44px;height:44px;border-radius:13px}.v12-welcome{padding:8px 0 24px}.v12-welcome h2{font-size:25px}.v12-search{padding:14px;font-size:12px}.v12-search small{display:none}.v12-heading{margin-bottom:16px}.v12-heading h2{font-size:22px}.v12-heading>button{font-size:10px;padding:8px}.v12-select{min-width:0;flex-basis:100%}.v12-controls{padding:12px;gap:10px;margin-bottom:12px}.v12-period{flex-basis:100%}.v12-lock{margin:16px 0;padding:32px 20px}.v12-home-footer{gap:15px}.v12-home-footer span{white-space:nowrap}:root:root .stopbar button{font-size:11px!important;padding:8px 6px!important}:root:root .fbar{padding:8px 10px!important}:root:root #bnav button .i{padding:3px 12px!important}.v12-extra{margin:10px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+:root:root .nav-btn.active{box-shadow:none!important;filter:none!important}
+:root:root[data-theme="dark"] body,:root:root[data-theme="light"] body{background:var(--bg)!important;background-image:none!important}
+.v12-period>summary:empty::before{content:'الفترة'}
+:root:root header h1,:root:root header h1 .ttl,:root:root #syncPill{color:var(--text)!important}
+:root:root nav{right:0!important;left:auto!important}
+:root:root #syncPill{min-height:30px;display:flex;align-items:center;justify-content:center;border:1px solid var(--border)}
+@media(min-width:1000px){:root:root nav{right:0!important;width:232px!important;max-width:232px!important;box-sizing:border-box!important;transform:translateX(0)!important}:root:root .nav-head button{display:none}}
+@media(max-width:759px){body[data-sec="fin"] .v12-controls{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:8px}body[data-sec="fin"] .v12-select{min-width:0}body[data-sec="fin"] .v12-select select{padding:8px 5px;font-size:11px}body[data-sec="fin"] .v12-controls>.v12-lock-btn{grid-column:1 / -1;justify-self:end;padding:3px 14px;margin-top:0;font-size:10px;min-height:25px}}
+@media(min-width:1000px){:root:root nav{transition:none!important}}
+
+</style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v11.10</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.0</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -8365,6 +8431,92 @@ function renderPayroll(m){
   else renderPayOutput(c);
 }
 try{ render(true); }catch(e){ console.error(e); }
+</script>
+<script>
+/* v12 preview: presentation and navigation only. */
+function reportName(s){ return String(s||'').replace(/^[^\p{L}\p{N}]+/u,'').trim(); }
+function viewSelect(label, list, value, action){
+  return `<label class="v12-select"><span>${esc(label)}</span><select aria-label="${esc(label)}" onchange="${action}">${list.map(x=>`<option value="${esc(x.id)}" ${x.id===value?'selected':''}>${esc(reportName(x.name))}</option>`).join('')}</select></label>`;
+}
+function renderHome(m){
+  const date=new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  const descriptions={items:'الأصناف والوحدات وأكواد جيفز',warehouses:'الأرصدة والمقارنات وطلب النواقص',sales:'الموزعون والأبواب وعملاء الجملة',gv:'الطلبيات والاستلام والتسعير',payroll:'العاملون والحضور وكشف المرتبات',fin:'الدخل والمركز المالي وموازين المراجعة',bonus:'ملفات اكسا والبونص والأرشيف',dbonus:'شبل ومطروح وتجميع البونص'};
+  m.innerHTML=`<div class="v12-home"><div class="v12-welcome"><span class="v12-eyebrow">مساحة العمل</span><h2>كل تقاريرك، في مكانها.</h2><p>${date}</p><button class="v12-search" onclick="openSearch()">${ico('search')} <span>ابحث عن تقرير أو صنف أو عميل</span><small>بحث موحّد</small></button></div><div class="v12-section-label"><h3>اختر القسم</h3><span>التقارير والبيانات</span></div><div class="v12-library">${modules.map((x,i)=>`<button class="v12-module" style="--accent:${SEC_COL[x.id]}" onclick="navTo('${x.id}',{})"><span class="v12-module-icon">${x.icon}</span><span class="v12-module-text"><b>${esc(x.name)}</b><small>${descriptions[x.id]}</small></span><span class="v12-arrow">←</span></button>`).join('')}</div><div class="v12-home-footer"><span>القرشي · التقارير</span><button onclick="openIOCenter()">مركز الرفع والتصدير ←</button></div></div>`;
+}
+function renderSalesReportsHub(m){
+  let v=load('_salesRep_','dist');
+  if(!SALES_REPORTS.some(x=>x.id===v)) v='dist';
+  m.innerHTML=`<div class="v12-controls">${viewSelect('التقرير',SALES_REPORTS,v,'setSalesReport2(this.value)')}<details class="v12-period" ${moOpen||qOpen?'open':''}><summary>${esc(periodLabel())} <span>تغيير الفترة</span></summary><div>${periodBar()||'<p>الشهور المتاحة حسب الملفات المرفوعة</p>'}</div></details></div><div id="srep_c"></div><details class="v12-extra"><summary>ملخص مبيعات القطاعات</summary>${salesSummaryCard()}</details>`;
+  const c=$('#srep_c');
+  if(v==='dist') renderSalesReport(c);
+  else if(v==='distsec') renderRepDistSectors(c);
+  else if(v==='distblk') renderRepDistBlocks(c);
+  else if(v==='doorcode') renderRepDoorsByCode(c);
+  else if(v==='distdoor') renderRepDistDoors(c);
+  else if(v==='buys') renderRepBuys(c);
+  if(v==='dist'){
+    const filters=document.createElement('details');filters.className='v12-extra';filters.innerHTML='<summary>إظهار وإخفاء القطاعات</summary>'+hiddenSecBar();m.append(filters);
+  }
+}
+function renderFinance(m){
+  if(!finUnlocked){
+    m.innerHTML=`<div class="v12-lock">${ico('wallet')}<span class="v12-eyebrow">مساحة محمية</span><h2>القوائم المالية</h2><p>قائمة الدخل والمركز المالي وموازين المراجعة.<br>أدخل كلمة السر لعرض بياناتك.</p><button class="btn-save" onclick="finAskPass()">فتح القوائم المالية</button></div>`;return;
+  }
+  const v=load('_finView_',null), per=finCur(), ps=finPeriods();
+  if(!v){
+    m.innerHTML=`<div class="v12-intro"><h2>مكتبة القوائم المالية</h2><p>اختر القائمة لعرضها مباشرة</p></div><div class="v12-library">${FIN_VIEWS.map(x=>`<button class="v12-module" onclick="setFinView('${x.id}')"><span class="v12-module-text"><b>${esc(reportName(x.name))}</b><small>${esc(FIN_DESC[x.id])}</small></span><span class="v12-arrow">←</span></button>`).join('')}</div><button class="v12-lock-btn" onclick="finLock()">قفل القوائم</button>`;return;
+  }
+  m.innerHTML=`<div class="v12-controls">${viewSelect('القائمة',FIN_VIEWS,v,'setFinView(this.value)')}${ps.length?`<label class="v12-select"><span>الفترة</span><select aria-label="الفترة المالية" onchange="setFinPeriod(this.value)">${ps.map(p=>`<option value="${p}" ${p===per?'selected':''}>${esc(moName(p))}</option>`).join('')}</select></label>`:''}<button class="v12-lock-btn" onclick="finLock()" title="قفل القوائم المالية">قفل</button></div><div id="fin_c"></div>`;
+  const c=$('#fin_c');
+  if(v==='tb') renderTrialBalance(c);else if(v==='seg') renderFinSegments(c);else renderFinStatement(c,v);
+}
+const v12OriginalTabStrip=tabStrip;
+tabStrip=function(list,active,onc,opt){
+  if(list.length<=3) return v12OriginalTabStrip(list,active,onc,opt);
+  const change='switch(this.value){'+list.map(x=>'case '+JSON.stringify(String(x.k))+':'+onc(x.k)+';break;').join('')+'}';
+  return `<div class="v12-controls"><label class="v12-select"><span>اختيار العرض</span><select aria-label="اختيار العرض" onchange="${esc(change)}"><option value="" ${active===null?'selected':''} disabled>اختر العرض</option>${list.map(x=>`<option value="${esc(x.k)}" ${String(x.k)===String(active)?'selected':''}>${esc(reportName(x.name))}</option>`).join('')}</select></label></div>`;
+};
+function renderWhDetail(m,whId){
+  const w=warehouses.find(x=>x.id===whId);if(!w){m.innerHTML='<div class="empty">المخزن غير موجود</div>';return;}
+  const v=load('_whSub_',null)??0;
+  const choices=[{id:'0',name:'الأرصدة'},{id:'1',name:'طلب النواقص'},{id:'2',name:'الجرد'}];
+  const isOrd=String(w.name||'').trim()===ORD_STORE;if(isOrd)choices.push({id:'3',name:'الموزعين'});
+  m.innerHTML=`<div class="v12-controls">${viewSelect('تقرير المخزن',choices,String(v),"save('_whSub_',+this.value);render(true)")}</div><div id="wh_sub"></div>`;
+  const c=$('#wh_sub');if(v===0)renderWhStock(c,whId);else if(v===1)renderWhShortage(c,whId);else if(v===2)renderWhInventory(c,whId);else if(v===3&&isOrd)renderWhOrders(c);
+}
+function renderCompareHub(m){
+  const v=load('_cmpView_',null);
+  if(!v){m.innerHTML=`<div class="v12-library">${CMP_VIEWS.map(x=>`<button class="v12-module" onclick="setCmpView('${x.id}')"><span class="v12-module-text"><b>${esc(reportName(x.name))}</b><small>${esc(CMP_DESC[x.id])}</small></span><span class="v12-arrow">←</span></button>`).join('')}</div>`;return;}
+  m.innerHTML=`<div class="v12-controls">${viewSelect('المقارنة',CMP_VIEWS,v,"save('_cmpView_',this.value);render(true)")}</div><div id="cmp_c"></div>`;
+  const c=$('#cmp_c');if(v==='compare')renderWhCompare(c);else if(v==='colors')renderWhColors(c);else if(v==='gvbox')renderGvCompare(c);else if(v==='neg')renderWhNegative(c);
+}
+const v12OriginalRepTable=renderRepTable;
+renderRepTable=function(m,id,md,opt){
+  const next=Object.assign({},opt||{});
+  if(next.boxes && !id.startsWith('fin_')) next.boxes=`<details class="v12-extra v12-report-options"><summary>ملخص التقرير وخيارات العرض</summary>${next.boxes}</details>`;
+  return v12OriginalRepTable(m,id,md,next);
+};
+const v12OriginalInner=renderInner;
+renderInner=function(){
+  v12OriginalInner();
+  const m=$('#main');
+  m.querySelectorAll(':scope > .stats,:scope > .kpis').forEach(el=>{
+    const d=document.createElement('details');d.className='v12-extra';d.innerHTML='<summary>ملخص القسم</summary>';el.before(d);d.append(el);
+  });
+  if(module){
+    const mo=modules.find(x=>x.id===module);
+    const h=document.createElement('div');h.className='v12-heading';
+    h.innerHTML=`<div><span class="v12-eyebrow">تقارير القرشي / مساحة العمل</span><h2>${esc(mo?mo.name:'')}</h2></div><button onclick="openIOCenter()">${ico('clipboard')}<span>رفع وتصدير</span></button>`;
+    m.prepend(h);
+  }
+};
+renderBottomNav=function(){
+  const b=$('#bnav');if(!b)return;
+  const entries=[['home','home','الرئيسية','goHome()'],['warehouses','warehouse','المخازن',"bnGo('warehouses')"],['sales','receipt','المبيعات',"bnGo('sales')"],['search','search','بحث','openSearch()'],['more','menu','المزيد','toggleMenu()']];
+  b.innerHTML=entries.map(([id,ic,t,go])=>`<button class="${(id==='home'?module===null:id==='more'?module&&!['warehouses','sales'].includes(module):id===module)?'on':''}" style="--bc:#4388ed" onclick="${go}"><span class="i">${ico(ic)}</span>${t}</button>`).join('');applySec();
+};
+render(true);
+
 </script>
 </body>
 </html>
