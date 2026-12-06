@@ -1080,9 +1080,76 @@ body[data-sec] .mochip.on{background:var(--sec)!important}
 @media(min-width:1000px){:root:root nav{transition:none!important}}
 
 </style>
+<style id="tap422">
+/* v12.2 — «اضغط هنا» بادج أحمر + سهم صغير بيتحرك لتحت + البادج ناحية الشمال، على كل قائمة اختيار أو منسدلة. عرض بس: مفيش أي لمس للحسابات أو الداتا أو الربط. */
+:root{--tap422-a:#C93A16;--tap422-b:#9C2205;--tap422-fg:#fff;--tap422-bd:#B12704;--tap422-tint:#FFF3EE;--tap422-ring:rgba(177,39,4,.28);--tap422-ring0:rgba(177,39,4,0)}
+:root[data-theme="dark"]{--tap422-a:#E5482A;--tap422-b:#C2321A;--tap422-fg:#fff;--tap422-bd:#F0613F;--tap422-tint:#2A1713;--tap422-ring:rgba(240,97,63,.34);--tap422-ring0:rgba(240,97,63,0)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tap422-a:#E5482A;--tap422-b:#C2321A;--tap422-fg:#fff;--tap422-bd:#F0613F;--tap422-tint:#2A1713;--tap422-ring:rgba(240,97,63,.34);--tap422-ring0:rgba(240,97,63,0)}}
+
+/* العناوين اللي فوق القوائم: flex عشان البادج يروح ناحية الشمال */
+.v12-select>span,.dd summary .ddl,span:has(+select),label:has(+select),div:has(+select),b:has(+select){display:flex;align-items:center}
+.impbar label:has(input[type=file]){display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+details.v12-extra>summary,details.v12-period>summary{display:flex;align-items:center}
+
+/* البادج الأحمر + السهم النازل (سهم SVG أبيض داخل البادج بيتحرك) */
+.v12-select>span::after,
+.dd summary .ddl::after,
+span:has(+select)::after,
+label:has(+select)::after,
+div:has(+select)::after,
+b:has(+select)::after,
+.impbar label:has(input[type=file])::after,
+details.v12-period>summary::after,
+details.v12-extra>summary::after{
+  content:"اضغط هنا";display:inline-block;flex:0 0 auto;
+  background-color:var(--tap422-a);
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 4v15M5 13l7 7 7-7'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:left 7px top 50%;background-size:12px 12px;
+  color:var(--tap422-fg);font-size:10.5px;font-weight:800;line-height:1.75;
+  padding:0 9px 0 24px;border-radius:999px;white-space:nowrap;vertical-align:middle;
+  margin-inline-start:auto;margin-inline-end:0;
+  box-shadow:0 1px 3px rgba(177,39,4,.3);
+  animation:tap422pulse 2.6s ease-in-out infinite,tap422arrow 1.3s ease-in-out infinite}
+.impbar label:has(input[type=file])::after{margin-inline-start:0}
+.v12-select>span::after,.dd summary .ddl::after,span:has(+select)::after,label:has(+select)::after,div:has(+select)::after,b:has(+select)::after{margin-inline-start:auto;margin-inline-end:6px}
+details.v12-period>summary::after,details.v12-extra>summary::after{margin-inline-start:auto}
+
+/* شكل الـselect والقوائم: إطار أحمر خفيف وسهم */
+:root:root select{
+  -webkit-appearance:none!important;appearance:none!important;
+  border:2px solid var(--tap422-bd)!important;background-color:var(--tap422-tint)!important;
+  color:var(--text)!important;font-weight:800!important;min-height:46px;
+  background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23B12704' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important;
+  background-repeat:no-repeat!important;background-position:left 12px center!important;background-size:16px 16px!important;
+  padding-left:38px!important}
+:root[data-theme="dark"] select{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F0613F' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) select{background-image:url("data:image/svg+xml;charset=utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23F0613F' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E")!important}}
+.dd summary{border:2px solid var(--tap422-bd)!important;background:var(--tap422-tint)!important;min-height:48px;padding-left:34px}
+.dd summary::after{color:var(--tap422-bd)!important;font-size:18px!important;opacity:1!important;font-weight:900!important;left:11px!important;animation:tap422nudgeAbs 2.6s ease-in-out infinite}
+.dd .ddoff{border:1.5px dashed var(--border)!important;background:transparent!important}
+details.v12-period>summary{border:2px solid var(--tap422-bd)!important;background:var(--tap422-tint)!important;border-radius:12px!important;min-height:46px}
+details.v12-extra{border-color:var(--tap422-bd)!important}
+details.v12-extra>summary{color:var(--text)!important;font-weight:800!important}
+.impbar label:has(input[type=file]){border:2px solid var(--tap422-bd)!important;background:var(--tap422-tint)!important}
+
+/* ضيق: ما نكسرش سطر العنوان */
+.dd summary .ddl{white-space:nowrap;gap:4px 8px;flex-wrap:wrap}
+.dd summary .ddl::after{margin-inline-start:0!important;margin-inline-end:0!important;padding:0 8px 0 22px;font-size:10px;background-position:left 6px top 50%}
+
+/* الحركة */
+@keyframes tap422pulse{0%,100%{box-shadow:0 0 0 0 var(--tap422-ring)}55%{box-shadow:0 0 0 5px var(--tap422-ring0)}}
+@keyframes tap422arrow{0%,100%{background-position:left 7px top 38%}50%{background-position:left 7px top 66%}}
+@keyframes tap422nudgeAbs{0%,60%,100%{transform:translateY(-50%)}70%{transform:translateY(calc(-50% + 3px))}82%{transform:translateY(-50%)}}
+@media (prefers-reduced-motion:reduce){
+  .v12-select>span::after,.dd summary .ddl::after,span:has(+select)::after,label:has(+select)::after,
+  div:has(+select)::after,b:has(+select)::after,
+  .impbar label:has(input[type=file])::after,details.v12-period>summary::after,
+  details.v12-extra>summary::after,.dd summary::after{animation:none!important;background-position:left 7px top 50%!important}
+}
+</style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.0</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.2</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
