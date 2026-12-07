@@ -1149,7 +1149,7 @@ details.v12-extra>summary{color:var(--text)!important;font-weight:800!important}
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.4</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.5</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -1786,7 +1786,9 @@ async function syncApi(payload, isGet){
             ? 'السيرفر قفل المحاولات ١٠ دقايق بعد محاولات مفتاح غلط كتير'
             : d.error === 'guard_not_wired'
               ? 'السيرفر لسه ما اتظبطش — الدالتين doGetOld_ و doPostOld_ مش موجودين'
-              : 'المفتاح غلط — اتأكد إنه نفس المفتاح اللي في Apps Script');
+              : (c.key || c.token)
+                  ? 'المفتاح غلط — اتأكد إنه نفس المفتاح اللي في Apps Script'
+                  : 'الجهاز ده لسه ما اتسجلش على المزامنة — اكتب المفتاح هنا، أو افتح لينك التسجيل اللي جالك');
         ke.needKey = true; throw ke;
       }
       // «unknown action» = الـPOST اتحوّل GET وضاع جسمه · «busy» = كتابة شغّالة
@@ -1858,7 +1860,7 @@ function openKeySheet(msg){
     <div class="f-actions"><button class="btn-cancel" onclick="closeSheet()">إغلاق</button>
       <button class="btn-save" onclick="saveSyncKey()">ربط الجهاز</button></div>
     <div id="k_msg" style="margin-top:8px;font-size:12.5px;line-height:1.9"></div>
-    <hr style="border-color:var(--border);margin:14px 0">
+    ${c.key ? `<hr style="border-color:var(--border);margin:14px 0">
     <div style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-bottom:6px">
       <b>أسهل طريقة للأجهزة التانية:</b> ابعت اللينك ده لنفسك وافتحه مرة واحدة على كل جهاز —
       المفتاح هيتسجل لوحده وهيتشال من الرابط بعد كده.
@@ -1867,7 +1869,7 @@ function openKeySheet(msg){
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
       <button onclick="copyKeyLink()" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--fg);font-weight:700;cursor:pointer">📋 انسخ اللينك</button>
       <button onclick="genSyncKey()" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--fg);font-weight:700;cursor:pointer">✨ مفتاح جديد</button>
-    </div>
+    </div>` : ''}
     <div style="font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:8px">
       «مفتاح جديد» بيعمل مفتاح للسيرفر — لازم يتحط في Apps Script (الدالة setSyncKey) قبل ما الأجهزة تشتغل بيه.
     </div>`);
