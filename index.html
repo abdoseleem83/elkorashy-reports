@@ -1149,7 +1149,7 @@ details.v12-extra>summary{color:var(--text)!important;font-weight:800!important}
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.3</span><span id="syncPill" title="حالة المزامنة" onclick="syncNow(false)" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.4</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -1699,12 +1699,14 @@ function autoDeviceName(){
 const syncCfg = ()=>{
   const c = load('_sync_', {});
   return { url: c.off ? '' : (c.url || SYNC_DEFAULT_URL),
-           token: c.token || '', device: c.device || autoDeviceName(), off: !!c.off };
+           key: c.key || c.token || '', token: c.token || '',
+           device: c.device || autoDeviceName(), off: !!c.off };
 };
 const syncCfgSave = (c)=> save('_sync_', c);
 let syncRevs = load('_syncRevs_', {});      // ختم كل مفتاح عندنا
 let syncPulled = load('_syncPulled_', {});  // آخر ختم نزّلناه من السيرفر
 let syncBusy = false, syncTimer = null, syncAgain = false;
+let syncNeedKey = load('_syncNeedKey_', false);   // السيرفر طلب مفتاح والجهاز لسه ما اتسجلش
 
 // المفتاح ده فيه بيانات فعلًا؟ (مش فاضي ومش null)
 function syncHasData(k){
@@ -1760,8 +1762,9 @@ function syncSoon(){
 async function syncApi(payload, isGet){
   const c = syncCfg();
   if(location.origin!=='https://abdoseleem83.github.io' && c.url===SYNC_DEFAULT_URL) throw new Error('المزامنة الحقيقية مقفولة في نسخة المعاينة');
-  const url = c.url + (isGet ? ('?' + new URLSearchParams(Object.assign({token:c.token}, payload))) : '');
-  const body = isGet ? '' : JSON.stringify(Object.assign({token:c.token}, payload));
+  const tk = c.key || c.token || '';
+  const url = c.url + (isGet ? ('?' + new URLSearchParams(Object.assign({token:tk}, payload))) : '');
+  const body = isGet ? '' : JSON.stringify(Object.assign({token:tk}, payload));
   const opt = isGet ? {} : {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body};
   const timeoutMs = Math.min(240000, 45000 + Math.round(body.length / 1024) * 60);
   let last;
@@ -1774,10 +1777,23 @@ async function syncApi(payload, isGet){
       if(r.status === 404) throw new Error('HTTP 404 — رابط السكربت مش شغال أو النشر اتغيّر');
       if(!r.ok) throw new Error('HTTP ' + r.status);
       const d = await r.json();
+      /* السيرفر بقى بيطلب مفتاح: ده مش عطل شبكة، فمفيش فايدة من إعادة المحاولة —
+         والجهاز لازم يبان «مش متسجل» بدل ما يفضل صامت وهو فاكر إن شغله مرفوع. */
+      if(d && d.ok === false && (d.needKey || d.error === 'unauthorized' || d.error === 'no_key_set')){
+        const ke = new Error(d.error === 'no_key_set'
+          ? 'السيرفر لسه ما اتظبطش عليه مفتاح — راجع خطوات التفعيل'
+          : d.error === 'locked'
+            ? 'السيرفر قفل المحاولات ١٠ دقايق بعد محاولات مفتاح غلط كتير'
+            : d.error === 'guard_not_wired'
+              ? 'السيرفر لسه ما اتظبطش — الدالتين doGetOld_ و doPostOld_ مش موجودين'
+              : 'المفتاح غلط — اتأكد إنه نفس المفتاح اللي في Apps Script');
+        ke.needKey = true; throw ke;
+      }
       // «unknown action» = الـPOST اتحوّل GET وضاع جسمه · «busy» = كتابة شغّالة
       if(d && d.ok === false) throw new Error(d.error || 'السيرفر رفض العملية');
       return d;
     }catch(e){
+      if(e && e.needKey) throw e;
       last = (e && e.name === 'AbortError')
         ? new Error('الطلب عدّى ' + Math.round(timeoutMs/1000) + ' ثانية من غير رد')
         : e;
@@ -1799,11 +1815,107 @@ function syncStatus(txt, cls){
     el.style.background = cls === 'err' ? 'rgba(220,38,38,.9)' : (cls === 'ok' ? 'rgba(22,163,74,.9)' : 'rgba(255,255,255,.18)');
   }
   if(failedLocalWrites.size) saveStateStatus('فشل الحفظ على الجهاز · المزامنة متوقفة لحماية التعديل', 'error');
+  else if(syncNeedKey) saveStateStatus('الجهاز مش مسجل على المزامنة — اكتب مفتاح المزامنة من ⚙️', 'error');
   else if(cls==='err') saveStateStatus('لم تكتمل المزامنة · راجع الاتصال وأعد المحاولة', 'error');
   else if(cls==='ok') saveStateStatus('محفوظ على الجهاز · تم تأكيد المزامنة مع السيرفر', 'synced');
   else if(!syncCfg().url) saveStateStatus('المزامنة مقفولة · الحفظ على الجهاز فقط', 'local');
   else saveStateStatus('جاري المزامنة · ما تقفلش التطبيق لحد ما تكتمل', 'pending');
 }
+
+
+/* ═══════════ مفتاح المزامنة ═══════════
+   السيرفر بقى بيرفض أي قراءة أو كتابة من غير مفتاح صحيح. كل جهاز بيسجّل نفسه
+   بالمفتاح مرة واحدة بس، والجهاز اللي مش متسجل بيبان له فورًا «مش متزامن»
+   بدل ما يفضل صامت وهو فاكر إن شغله مرفوع. */
+let _keySheetShown = false;
+function syncSetNeedKey(on, msg){
+  const was = syncNeedKey;
+  syncNeedKey = !!on;
+  save('_syncNeedKey_', syncNeedKey);
+  if(syncNeedKey){
+    syncStatus('🔑 مفتاح', 'err');
+    const pill = $('#syncPill'); if(pill) pill.title = 'الجهاز مش مسجل على المزامنة — اضغط لكتابة المفتاح';
+    saveStateStatus('الجهاز مش مسجل على المزامنة — اكتب مفتاح المزامنة من ⚙️', 'error');
+    // شاشة المفتاح بتظهر مرة واحدة في كل فتحة للتطبيق — مش مع كل محاولة
+    if(!was && !_keySheetShown){ _keySheetShown = true; setTimeout(()=> openKeySheet(msg || ''), 500); }
+  }
+}
+function syncPillClick(){ if(syncNeedKey) return openKeySheet(); syncNow(false); }
+function syncKeyLink(){
+  const k = syncCfg().key || '';
+  return location.origin + location.pathname + (k ? ('#k=' + encodeURIComponent(k)) : '');
+}
+function openKeySheet(msg){
+  const c = syncCfg();
+  openSheet(`<h3>🔑 مفتاح المزامنة</h3>
+    <div style="font-size:12.5px;line-height:1.9;background:var(--card2,rgba(22,49,122,.06));border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px">
+      السيرفر بيرفض أي جهاز من غير مفتاح صحيح، عشان بيانات المخازن ما تبقاش مفتوحة لأي حد معاه الرابط.<br>
+      اكتب المفتاح هنا <b>مرة واحدة على كل جهاز</b> وخلاص.
+      ${msg? '<br><b style="color:var(--danger)">'+esc(msg)+'</b>':''}
+    </div>
+    <div class="f-row"><label>المفتاح</label>
+      <input id="k_key" value="${esc(c.key||'')}" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left"></div>
+    <div class="f-actions"><button class="btn-cancel" onclick="closeSheet()">إغلاق</button>
+      <button class="btn-save" onclick="saveSyncKey()">ربط الجهاز</button></div>
+    <div id="k_msg" style="margin-top:8px;font-size:12.5px;line-height:1.9"></div>
+    <hr style="border-color:var(--border);margin:14px 0">
+    <div style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-bottom:6px">
+      <b>أسهل طريقة للأجهزة التانية:</b> ابعت اللينك ده لنفسك وافتحه مرة واحدة على كل جهاز —
+      المفتاح هيتسجل لوحده وهيتشال من الرابط بعد كده.
+    </div>
+    <input id="k_link" readonly value="${esc(syncKeyLink())}" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--text);direction:ltr;text-align:left;font-size:11.5px">
+    <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
+      <button onclick="copyKeyLink()" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--fg);font-weight:700;cursor:pointer">📋 انسخ اللينك</button>
+      <button onclick="genSyncKey()" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--fg);font-weight:700;cursor:pointer">✨ مفتاح جديد</button>
+    </div>
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:8px">
+      «مفتاح جديد» بيعمل مفتاح للسيرفر — لازم يتحط في Apps Script (الدالة setSyncKey) قبل ما الأجهزة تشتغل بيه.
+    </div>`);
+}
+async function saveSyncKey(){
+  const box = $('#k_msg');
+  const v = (($('#k_key')||{}).value || '').trim();
+  if(!v){ box.innerHTML = '<b style="color:var(--danger)">اكتب المفتاح الأول.</b>'; return; }
+  box.textContent = 'بيجرّب المفتاح مع السيرفر...';
+  const cur = load('_sync_', {});
+  syncCfgSave(Object.assign({}, cur, {key: v, token: v}));
+  try{
+    const r = await syncApi({action:'list', prefix:SYNC_PREFIX}, true);
+    if(!r || !r.ok) throw new Error('السيرفر رفض المفتاح');
+    syncSetNeedKey(false);
+    box.innerHTML = '<b style="color:var(--ok)">اتسجل ✓ — بيزامن دلوقتي.</b>';
+    setTimeout(()=>{ closeSheet(); syncNow(false); }, 700);
+  }catch(e){
+    box.innerHTML = '<b style="color:var(--danger)">' + esc((e && e.message) || 'المفتاح مش مقبول') + '</b>';
+    if(e && e.needKey) syncSetNeedKey(true);
+  }
+}
+function genSyncKey(){
+  const a = new Uint8Array(16);
+  if(window.crypto && crypto.getRandomValues) crypto.getRandomValues(a);
+  else for(let i=0;i<16;i++) a[i] = Math.floor(Math.random()*256);
+  const k = Array.from(a).map(b=> b.toString(16).padStart(2,'0')).join('');
+  const el = $('#k_key'); if(el) el.value = k;
+  const lk = $('#k_link'); if(lk) lk.value = location.origin + location.pathname + '#k=' + k;
+  toast('مفتاح جديد جاهز — حطه في Apps Script بـ setSyncKey');
+}
+function copyKeyLink(){
+  const el = $('#k_link'); if(!el) return;
+  el.select(); try{ el.setSelectionRange(0, 9999); }catch(e){}
+  try{ document.execCommand('copy'); toast('اتنسخ'); }catch(e){ toast('انسخه يدوي من الخانة'); }
+}
+/* لينك تسجيل الجهاز: https://.../#k=المفتاح — بيتسجل ويتشال من الرابط فورًا */
+(function syncKeyFromLink(){
+  try{
+    const pick = (s, re)=>{ const m = re.exec(s || ''); return m ? decodeURIComponent(m[1]) : ''; };
+    const k = pick(location.hash, /[#&]k=([^&]+)/) || pick(location.search, /[?&]k=([^&]+)/);
+    if(!k) return;
+    const cur = load('_sync_', {});
+    syncCfgSave(Object.assign({}, cur, {key: k, token: k}));
+    syncNeedKey = false; save('_syncNeedKey_', false);
+    history.replaceState(null, '', location.pathname + location.search.replace(/[?&]k=[^&]+/, ''));
+  }catch(e){}
+})();
 
 const SYNC_VARS = {
   items_v1: v=>{ items = v; reindexItems(); },
@@ -1949,6 +2061,7 @@ async function syncNow(quiet){
   try{ recoverLocalPreview(); }catch(e){ syncStatus('مطلوب مراجعة بيانات التجربة','err'); saveStateStatus(e.message,'error'); return; }
   const c = syncCfg();
   if(!c.url){ if(!quiet) toast('اظبط رابط المزامنة من ⚙️ الأول'); return; }
+  if(syncNeedKey && !c.key){ syncSetNeedKey(true); if(!quiet) openKeySheet(); return; }
   // لو فيه مزامنة شغّالة دلوقتي، ما نرميش الطلب — نعيده بعدها على طول
   if(syncBusy){ syncAgain = true; return; }
   syncBusy = true; syncAgain = false; syncStatus('☁️ بيزامن...');
@@ -2057,6 +2170,11 @@ async function syncNow(quiet){
       toast('اتدمج الشغل من الجهازين · ' + clash.length + ' بند اتاخد الأحدث فيه');
     }
   }catch(e){
+    if(e && e.needKey){
+      syncSetNeedKey(true, e.message);
+      save('_syncErr_', e.message);
+      return;
+    }
     syncStatus('☁️ مش متزامن', 'err');
     save('_syncErr_', (e && e.message) || String(e));
     if(!quiet) toast('المزامنة فشلت: ' + ((e && e.message) || ''));
@@ -2098,15 +2216,18 @@ function openSyncSheet(){
   try{ for(const k of Object.keys(localStorage)) if(isOldAppKey(k)) oldBytes += lsBytes(k); }catch(e){}
   openSheet(`<h3>⚙️ المزامنة بين الأجهزة</h3>
     <div style="font-size:12.5px;line-height:1.85;background:var(--card2,rgba(22,49,122,.06));border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px">
-      المزامنة <b>${c.url ? 'شغّالة تلقائي' : 'مقفولة'}</b> — مش محتاج تظبط أي حاجة على أي جهاز.
-      افتح التطبيق على الموبايل أو أي كمبيوتر وهو هيزامن لوحده.<br>
+      المزامنة <b>${c.url ? 'شغّالة' : 'مقفولة'}</b> — كل جهاز بيتسجل بمفتاح المزامنة مرة واحدة بس.
+      ${syncNeedKey? '<br><b style="color:var(--danger)">الجهاز ده مش متسجل — اضغط «ربط الأجهزة بالمفتاح».</b>':''}<br>
       <span style="color:var(--muted)">الخانات اللي تحت للمتقدّمين بس.</span>
       <div style="margin-top:8px"><button onclick="toggleSync()" style="padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);cursor:pointer;font-weight:700">${c.url ? '⏸️ اقفل المزامنة' : '▶️ شغّل المزامنة'}</button></div>
     </div>
     <div class="f-row"><label>رابط المزامنة (Apps Script /exec)</label>
       <input id="s_url" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/.../exec"></div>
-    <div class="f-row"><label>الكود السري (لو السيرفر بيطلبه)</label>
-      <input id="s_tok" value="${esc(c.token)}" placeholder="اختياري"></div>
+    <div class="f-row"><label>مفتاح المزامنة (مطلوب)</label>
+      <input id="s_key" value="${esc(c.key)}" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left"></div>
+    <div style="margin:-4px 0 10px;display:flex;gap:6px;flex-wrap:wrap">
+      <button onclick="openKeySheet()" style="padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);cursor:pointer;font-weight:700">🔑 ربط الأجهزة بالمفتاح</button>
+    </div>
     <div class="f-row"><label>اسم الجهاز</label>
       <input id="s_dev" value="${esc(c.device)}" placeholder="موبايل عبده / كمبيوتر المكتب"></div>
     <div style="font-size:12.5px;color:var(--muted);line-height:1.8;margin:6px 0 10px">
@@ -2198,8 +2319,10 @@ function backupRestoreRun(){
 }
 function saveSyncCfg(){
   const cur = load('_sync_', {});
-  syncCfgSave({url: $('#s_url').value.trim(), token: $('#s_tok').value.trim(),
+  const k = ($('#s_key') ? $('#s_key').value.trim() : (syncCfg().key || ''));
+  syncCfgSave({url: $('#s_url').value.trim(), key: k, token: k,
                device: $('#s_dev').value.trim(), off: !!cur.off});
+  if(k) syncSetNeedKey(false);
   closeSheet(); toast('اتحفظ'); syncNow(false);
 }
 function toggleSync(){
@@ -5498,8 +5621,27 @@ function exportInvExcel(whId){
 const ORD_URL = 'https://script.google.com/macros/s/AKfycbwRMd_ZIrXC_UQL1zc_YM8gV3zCfB9nWx8kehDN6QzYBW1OnrhDLdoWx42WWiNWVnEX/exec';
 const ORD_STORE = 'طنطا';                 // برنامج الموزعين بيشتغل على رصيد طنطا
 function ordWh(){ return warehouses.find(w=> String(w.name||'').trim() === ORD_STORE) || null; }
-function ordPin(kind){ try{ return localStorage.getItem('_ordPin_' + kind) || ''; }catch(e){ return ''; } }
-function ordSetPin(kind, v){ try{ v ? localStorage.setItem('_ordPin_'+kind, v) : localStorage.removeItem('_ordPin_'+kind); }catch(e){} }
+const ordMemPins = {};          // في الذاكرة بس — مش على الجهاز
+function ordPin(kind){ return ordMemPins[kind] || ''; }
+function ordSetPin(kind, v){ if(v) ordMemPins[kind] = String(v); }
+function ordTokGet(kind){
+  const t = load('_ordTok_', {})[kind];
+  return (t && t.tk && Number(t.exp) > Date.now()) ? t : null;
+}
+function ordTokSet(kind, tk){ const all = load('_ordTok_', {}); all[kind] = {tk, exp: Date.now() + 12*3600*1000}; save('_ordTok_', all); }
+function ordTokClear(kind){ const all = load('_ordTok_', {}); if(all[kind]){ delete all[kind]; save('_ordTok_', all); } }
+/* ترحيل: أي رقم كان متخزن نص صريح بيتشال من المتصفح فورًا — بيفضل في الذاكرة
+   للجلسة دي بس، ولو الجهاز اتقفل قبل ما تستخدمه بتكتبه من جديد. */
+(function migrateOrdPins(){
+  let moved = 0;
+  ['manage','admin'].forEach(k=>{
+    let v = ''; try{ v = localStorage.getItem('_ordPin_'+k) || ''; }catch(e){}
+    if(!v) return;
+    ordMemPins[k] = v; moved++;
+    try{ localStorage.removeItem('_ordPin_'+k); }catch(e){}
+  });
+  if(moved) save('_ordPinMigrated_', Date.now());
+})();
 
 // بصمة الاسم: من غير مسافات ولا رموز ولا تشكيل — عشان «باب 80 سم» = «باب ٨٠سم»
 function ordNorm(n){
@@ -5526,12 +5668,14 @@ async function ordApi(path){
 }
 async function ordLogin(kind, pin){
   const act = kind === 'admin' ? 'adminLogin' : 'manageLogin';
+  const cached = ordTokGet(kind);
+  if(!pin && cached) return cached.tk;   // الجلسة لسه شغّالة — مش محتاج الرقم تاني
   // 🔒 POST مش GET: برنامج الطلبات (من v319) بيقبل الرقم السري في الـbody بس — الـGET اتشال عشان الرقم ما يظهرش في الرابط
   const r = await fetch(ORD_URL, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
     body: JSON.stringify({action: act, pin: String(pin)})});
   if(!r.ok) throw new Error('HTTP ' + r.status);
   const d = await r.json();
-  if(d && d.ok && d.token) return d.token;
+  if(d && d.ok && d.token){ ordTokSet(kind, d.token); return d.token; }
   const why = d && d.reason;
   throw new Error(
     why === 'wrong_pin' ? 'الرقم السري غلط.'
@@ -5591,7 +5735,7 @@ async function ordSendStock(){
   const pin = ($('#ord_mpin') && $('#ord_mpin').value || '').trim();
   const rows = ordRows();
   if(!rows.length) return ordMsg('<b style="color:var(--danger)">مفيش رصيد مرفوع لطنطا.</b>');
-  if(!pin) return ordMsg('<b style="color:var(--danger)">اكتب رقم «شاشة الإدارة» بتاع برنامج الطلبات.</b>');
+  if(!pin && !ordTokGet('manage')) return ordMsg('<b style="color:var(--danger)">اكتب رقم «شاشة الإدارة» بتاع برنامج الطلبات — بيتكتب هنا بس ومش بيتخزن على الجهاز.</b>');
   if(!confirm('هيتحدّث رصيد ' + rows.length + ' صنف من «طنطا» في برنامج الطلبات، والصنف اللي مش موجود هناك هيتضاف، وأي صنف هناك مش في رصيد طنطا هيبقى صفر. تكمل؟')) return;
   ordSetPin('manage', pin);
   ordMsg('بيسجّل دخول...');
@@ -5647,7 +5791,7 @@ async function ordSendStock(){
 
 async function ordGetOrders(){
   const pin = ($('#ord_apin') && $('#ord_apin').value || '').trim();
-  if(!pin) return ordMsg('<b style="color:var(--danger)">اكتب رقم «الأدمن» بتاع برنامج الطلبات.</b>');
+  if(!pin && !ordTokGet('admin')) return ordMsg('<b style="color:var(--danger)">اكتب رقم «الأدمن» بتاع برنامج الطلبات — بيتكتب هنا بس ومش بيتخزن على الجهاز.</b>');
   ordSetPin('admin', pin);
   ordMsg('بيسجّل دخول...');
   try{
@@ -5742,7 +5886,7 @@ function renderWhOrders(box){
     <div style="color:var(--muted);font-size:12.5px;margin:4px 0 8px">
       ${rows.length} صنف هيتبعت: الموجود بيتحدّث رصيده، واللي مش موجود هناك بيتضاف.
     </div>
-    <input id="ord_mpin" type="password" value="${esc(ordPin('manage'))}" placeholder="رقم شاشة الإدارة"
+    <input id="ord_mpin" type="password" value="" autocomplete="off" placeholder="رقم شاشة الإدارة — بيتكتب ومش بيتخزن"
       style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--text);margin-bottom:8px">
     <button onclick="ordSendStock()" style="width:100%;padding:11px;border-radius:10px;border:0;background:var(--blue);color:#fff;font-weight:700;cursor:pointer">🚚 ابعت الرصيد</button>
   </div>
@@ -5752,7 +5896,7 @@ function renderWhOrders(box){
     <div style="color:var(--muted);font-size:12.5px;margin:4px 0 8px">
       ${orders.length ? orders.length + ' طلب · <b>' + openN + '</b> لسه مفتوح' : 'لسه ما جبناش حاجة.'}
     </div>
-    <input id="ord_apin" type="password" value="${esc(ordPin('admin'))}" placeholder="رقم الأدمن"
+    <input id="ord_apin" type="password" value="" autocomplete="off" placeholder="رقم الأدمن — بيتكتب ومش بيتخزن"
       style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--text);margin-bottom:8px">
     <button onclick="ordGetOrders()" style="width:100%;padding:11px;border-radius:10px;border:0;background:#0ea5e9;color:#fff;font-weight:700;cursor:pointer">📥 هات الطلبات</button>
   </div>
@@ -8321,6 +8465,10 @@ function render(top){
 $('#refreshBtn').addEventListener('click', ()=>{ location.reload(); });
 try{ recoverLocalPreview(); }catch(e){ saveStateStatus(e.message,'error'); }
 render();
+/* الأرقام اللي كانت متخزنة نص صريح اتشالت من المتصفح في أول تحميل — نقول له مرة واحدة */
+if(load('_ordPinMigrated_', 0) && Date.now() - load('_ordPinMigrated_', 0) < 120000){
+  setTimeout(()=> toast('أرقام برنامج الطلبات مبقتش تتخزن على الجهاز — بتتكتب وقت الحاجة بس'), 1600);
+}
 
 /* ═══════════ رقم سري لكل حذف ═══════════
    أيقونات الحذف 🗑 بس بتطلب نفس الرقم السري بتاع القوائم المالية (مش مسح الملفات ولا التصفير).
