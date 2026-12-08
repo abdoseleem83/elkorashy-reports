@@ -2835,19 +2835,6 @@ function whHasData(id){
   const nz=o=> o && Object.keys(o).length>0;
   return !!(nz(whStock[id]) || nz(whShortage[id]) || nz(invCounts[id]) || (typeof invDraft!=='undefined' && nz(invDraft[id])));
 }
-function autoCleanDupWarehouses(){
-  let changed=false;
-  dupWarehouses().forEach(g=>{
-    const withData=g.list.filter(w=>whHasData(w.id));
-    const drop = withData.length ? g.list.filter(w=>!whHasData(w.id)) : g.list.slice(1);
-    if(!drop.length) return;
-    const ids=new Set(drop.map(w=>w.id));
-    warehouses=warehouses.filter(w=>!ids.has(w.id)); changed=true;
-    if(ids.has(load('_whTab_',null))) save('_whTab_', (withData[0]||g.list[0]).id);
-  });
-  if(changed) save('warehouses_v1',warehouses);
-  return changed;
-}
 function dupWarehouses(){
   const by={}; warehouses.forEach(w=>{ const k=String(w.name||'').trim(); (by[k]=by[k]||[]).push(w); });
   return Object.keys(by).filter(k=> by[k].length>1).map(k=>({name:k, list:by[k]}));
@@ -5624,14 +5611,12 @@ const ORD_URL = 'https://script.google.com/macros/s/AKfycbwRMd_ZIrXC_UQL1zc_YM8g
 const ORD_STORE = 'طنطا';                 // برنامج الموزعين بيشتغل على رصيد طنطا
 function ordWh(){ return warehouses.find(w=> String(w.name||'').trim() === ORD_STORE) || null; }
 const ordMemPins = {};          // في الذاكرة بس — مش على الجهاز
-function ordPin(kind){ return ordMemPins[kind] || ''; }
 function ordSetPin(kind, v){ if(v) ordMemPins[kind] = String(v); }
 function ordTokGet(kind){
   const t = load('_ordTok_', {})[kind];
   return (t && t.tk && Number(t.exp) > Date.now()) ? t : null;
 }
 function ordTokSet(kind, tk){ const all = load('_ordTok_', {}); all[kind] = {tk, exp: Date.now() + 12*3600*1000}; save('_ordTok_', all); }
-function ordTokClear(kind){ const all = load('_ordTok_', {}); if(all[kind]){ delete all[kind]; save('_ordTok_', all); } }
 /* ترحيل: أي رقم كان متخزن نص صريح بيتشال من المتصفح فورًا — بيفضل في الذاكرة
    للجلسة دي بس، ولو الجهاز اتقفل قبل ما تستخدمه بتكتبه من جديد. */
 (function migrateOrdPins(){
