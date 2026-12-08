@@ -1856,7 +1856,7 @@ function openKeySheet(msg){
       ${msg? '<br><b style="color:var(--danger)">'+esc(msg)+'</b>':''}
     </div>
     <div class="f-row"><label>المفتاح</label>
-      <input id="k_key" value="${esc(c.key||'')}" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left"></div>
+      <input id="k_key" type="password" value="${esc(c.key||'')}" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left"></div>
     <div class="f-actions"><button class="btn-cancel" onclick="closeSheet()">إغلاق</button>
       <button class="btn-save" onclick="saveSyncKey()">ربط الجهاز</button></div>
     <div id="k_msg" style="margin-top:8px;font-size:12.5px;line-height:1.9"></div>
@@ -1864,8 +1864,9 @@ function openKeySheet(msg){
     <div style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-bottom:6px">
       <b>أسهل طريقة للأجهزة التانية:</b> ابعت اللينك ده لنفسك وافتحه مرة واحدة على كل جهاز —
       المفتاح هيتسجل لوحده وهيتشال من الرابط بعد كده.
+      <b style="color:var(--danger)">اللينك ده فيه المفتاح — ما تبعتهوش لحد غيرك ولا تنشره في أي مكان.</b>
     </div>
-    <input id="k_link" readonly value="${esc(syncKeyLink())}" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--text);direction:ltr;text-align:left;font-size:11.5px">
+    <input id="k_link" type="password" readonly value="${esc(syncKeyLink())}" style="width:100%;padding:9px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--text);direction:ltr;text-align:left;font-size:11.5px">
     <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">
       <button onclick="copyKeyLink()" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--fg);font-weight:700;cursor:pointer">📋 انسخ اللينك</button>
       <button onclick="genSyncKey()" style="flex:1;padding:9px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--fg);font-weight:700;cursor:pointer">✨ مفتاح جديد</button>
@@ -1903,8 +1904,17 @@ function genSyncKey(){
 }
 function copyKeyLink(){
   const el = $('#k_link'); if(!el) return;
-  el.select(); try{ el.setSelectionRange(0, 9999); }catch(e){}
-  try{ document.execCommand('copy'); toast('اتنسخ'); }catch(e){ toast('انسخه يدوي من الخانة'); }
+  const txt = el.value || '';
+  const fallback = ()=>{
+    const t = document.createElement('textarea');
+    t.value = txt; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    let ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+    t.remove();
+    toast(ok ? 'اتنسخ' : 'ما اتنسخش، حاول تاني');
+  };
+  if(navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(()=> toast('اتنسخ'), fallback);
+  else fallback();
 }
 /* لينك تسجيل الجهاز: https://.../#k=المفتاح — بيتسجل ويتشال من الرابط فورًا */
 (function syncKeyFromLink(){
@@ -2226,7 +2236,7 @@ function openSyncSheet(){
     <div class="f-row"><label>رابط المزامنة (Apps Script /exec)</label>
       <input id="s_url" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/.../exec"></div>
     <div class="f-row"><label>مفتاح المزامنة (مطلوب)</label>
-      <input id="s_key" value="${esc(c.key)}" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left"></div>
+      <input id="s_key" type="password" value="${esc(c.key)}" placeholder="الصق المفتاح هنا" autocomplete="off" spellcheck="false" style="direction:ltr;text-align:left"></div>
     <div style="margin:-4px 0 10px;display:flex;gap:6px;flex-wrap:wrap">
       <button onclick="openKeySheet()" style="padding:7px 12px;border-radius:8px;border:1px solid var(--border);background:transparent;color:var(--fg);cursor:pointer;font-weight:700">🔑 ربط الأجهزة بالمفتاح</button>
     </div>
@@ -6332,7 +6342,9 @@ function payBar(allowMonth){
 /* ═══════════ سر القسم المالي ═══════════
    قبل كده كان النص الصريح متخزّن هنا، والملف ده عام على GitHub فأي حد كان يقدر يقراه.
    دلوقتي المتخزّن هو hash مملّح (PBKDF2-SHA256 بعدد لفات كبير) — مفيش نص صريح في الملف خالص.
-   المقارنة بتحصل في المتصفح، وده قفل شاشة مش حماية سيرفر. */
+   المقارنة بتحصل في المتصفح، وده قفل شاشة مش حماية سيرفر.
+   ملحوظة: الـhash ده لسه نفس الكلمة القديمة (ما اتغيّرش عشان الدخول يفضل شغّال)،
+   ولأن الملف عام، أي حد يقدر يجرّب كلمات سر على جهازه. كلمة سر أطول وأقوى هي الحل المتاح هنا. */
 const FIN_SALT='28322e79244fcd9253e5d0bd67ff07ae';
 const FIN_HASH='ddc27eb1ef31c7715d0e43c5b38789bb2bc83139962c6d3c6a874a49a365faf3';
 const FIN_ITER=210000;
@@ -6392,6 +6404,7 @@ function finAskPass(){
   openSheet(`<h3>🔐 قوائم مالية</h3>
     <div class="f-row"><label>كلمة السر</label>
       <input id="fin_pw" type="password" inputmode="numeric" autocomplete="off"></div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:8px">القفل ده لشاشة الجهاز بس، ومش حماية حقيقية للبيانات.</div>
     <div class="f-actions"><button class="btn-cancel" onclick="closeSheet()">إلغاء</button>
       <button class="btn-save" onclick="finUnlock()">دخول</button></div>`);
   setTimeout(()=>{ const el=$('#fin_pw'); if(el){ el.focus();
@@ -8674,7 +8687,7 @@ function renderSalesReportsHub(m){
 }
 function renderFinance(m){
   if(!finUnlocked){
-    m.innerHTML=`<div class="v12-lock">${ico('wallet')}<span class="v12-eyebrow">مساحة محمية</span><h2>القوائم المالية</h2><p>قائمة الدخل والمركز المالي وموازين المراجعة.<br>أدخل كلمة السر لعرض بياناتك.</p><button class="btn-save" onclick="finAskPass()">فتح القوائم المالية</button></div>`;return;
+    m.innerHTML=`<div class="v12-lock">${ico('wallet')}<span class="v12-eyebrow">مساحة محمية</span><h2>القوائم المالية</h2><p>قائمة الدخل والمركز المالي وموازين المراجعة.<br>أدخل كلمة السر لعرض بياناتك.</p><p style="font-size:12px;color:var(--muted)">القفل ده لشاشة الجهاز بس، ومش حماية حقيقية للبيانات.</p><button class="btn-save" onclick="finAskPass()">فتح القوائم المالية</button></div>`;return;
   }
   const v=load('_finView_',null), per=finCur(), ps=finPeriods();
   if(!v){

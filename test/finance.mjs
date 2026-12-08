@@ -19,9 +19,16 @@ await pg.evaluate(()=> finAskPass()); await pg.waitForTimeout(250);
 await pg.fill('#fin_pw','1111');
 await pg.evaluate(()=> finUnlock()); await pg.waitForTimeout(300);
 ck('كلمة سر غلط مش بتفتح', (await pg.evaluate(()=>finUnlocked))===false);
-await pg.fill('#fin_pw','2372010');
-await pg.evaluate(()=> finUnlock()); await pg.waitForTimeout(350);
-ck('كلمة السر الصح بتفتح', (await pg.evaluate(()=>finUnlocked))===true);
+// كلمة السر الصح بتتقري من متغير بيئة بس — ما بتتكتبش في الملف (الريبو عام)
+const FIN_TEST_PW = process.env.FIN_TEST_PW || '';
+if(FIN_TEST_PW){
+  await pg.fill('#fin_pw', FIN_TEST_PW);
+  await pg.evaluate(()=> finUnlock()); await pg.waitForTimeout(350);
+  ck('كلمة السر الصح بتفتح', (await pg.evaluate(()=>finUnlocked))===true);
+} else {
+  console.log('… كلمة السر الصح ما اتجربتش (مفيش FIN_TEST_PW)');
+  await pg.evaluate(()=>{ finUnlocked=true; render(true); }); await pg.waitForTimeout(300);
+}
 ck("٦ أيقونات جواها", (await pg.locator("#main > .stabs .stab").count())===6);
 const names=await pg.locator('#main > .stabs .stab').allInnerTexts();
 ck('الأسماء صح',
