@@ -6375,6 +6375,7 @@ function renderFinance(m){
 }
 function finAskPass(){
   openSheet(`<h3>🔐 قوائم مالية</h3>
+    <div style="font-size:12px;color:var(--muted);line-height:1.7;margin-bottom:10px">القفل ده لشاشة الجهاز بس، مش حماية للبيانات نفسها.</div>
     <div class="f-row"><label>كلمة السر</label>
       <input id="fin_pw" type="password" inputmode="numeric" autocomplete="off"></div>
     <div class="f-actions"><button class="btn-cancel" onclick="closeSheet()">إلغاء</button>
@@ -8659,7 +8660,7 @@ function renderSalesReportsHub(m){
 }
 function renderFinance(m){
   if(!finUnlocked){
-    m.innerHTML=`<div class="v12-lock">${ico('wallet')}<span class="v12-eyebrow">مساحة محمية</span><h2>القوائم المالية</h2><p>قائمة الدخل والمركز المالي وموازين المراجعة.<br>أدخل كلمة السر لعرض بياناتك.</p><button class="btn-save" onclick="finAskPass()">فتح القوائم المالية</button></div>`;return;
+    m.innerHTML=`<div class="v12-lock">${ico('wallet')}<span class="v12-eyebrow">مساحة محمية</span><h2>القوائم المالية</h2><p>قائمة الدخل والمركز المالي وموازين المراجعة.<br>أدخل كلمة السر لعرض بياناتك.</p><p style="font-size:12px;opacity:.75">القفل ده لشاشة الجهاز بس، مش حماية للبيانات نفسها.</p><button class="btn-save" onclick="finAskPass()">فتح القوائم المالية</button></div>`;return;
   }
   const v=load('_finView_',null), per=finCur(), ps=finPeriods();
   if(!v){
