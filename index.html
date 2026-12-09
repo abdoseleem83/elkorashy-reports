@@ -1149,7 +1149,7 @@ details.v12-extra>summary{color:var(--text)!important;font-weight:800!important}
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.7</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.8</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4985,10 +4985,11 @@ function shortSubColor(label){
   const ks=Object.keys(COLOR_HEX).sort((a,b)=>b.length-a.length);
   const k=ks.find(c=>String(label).split(/\s+/).includes(c)); if(!k) return null;
   const hex=COLOR_HEX[k], white=(hex==='#ffffff'), [r,g,b]=hexRgb(hex), lum=0.299*r+0.587*g+0.114*b;
-  return {bg: white?'#eceff4':hex, fg: lum<140?'#ffffff':'#1b1b1b', bd: white?'#9aa3b5':hex};
+  if(white) return {bg:'#a9553f', fg:'#ffffff', bd:'#e6d2c8'};
+  return {bg:'#a9553f', fg:'#ffffff', bd:hex};
 }
 /* كلمات بيج / كاوتش بلونها في الـPDF والصورة (ألوان مقروءة على الورق الأبيض) */
-const nmPdf=n=>esc(n).replace(/(^|\s)(بيج)(?=\s|$)/g,'$1<span style="color:#9a5b0c;font-weight:900">$2</span>').replace(/(^|\s)(ب?كاوتش)(?=\s|$)/g,'$1<span style="color:#c81e1e;font-weight:900">$2</span>');
+const nmPdf=n=>esc(n).replace(/(^|\s)(بيج)(?=\s|$)/g,'$1<span style="color:#9a5b0c;font-weight:700">$2</span>').replace(/(^|\s)(ب?كاوتش)(?=\s|$)/g,'$1<span style="color:#c81e1e;font-weight:700">$2</span>');
 function shortDocBody(whId){
   const w=warehouses.find(x=>x.id===whId), allCols=shortUnitCols(whId);
   const {blocks,grand}=shortBlocks(whId);
@@ -4996,7 +4997,7 @@ function shortDocBody(whId){
     if(!r) return `<td class="n e"></td>${cols.map(()=>'<td class="e"></td>').join('')}`;
     if(r.t==='sub'){ const ci=shortSubColor(r.label), st=ci?` style="background:${ci.bg} !important;color:${ci.fg} !important;border-right-color:${ci.bd} !important"`:''; return `<td class="gs" colspan="${span}"${st}>${esc(r.label)}</td>`; }
     const c=r.t==='item'?'':r.t, tc=c?` class="${c}"`:'';
-    const cs=(r.t==='subtot'&&shortSubColor(r.label.replace(/^إجمالي\s*/,'')))||null, cst=cs?` style="background:${cs.bg} !important;color:${cs.fg} !important"`:'';
+    const cs=(r.t==='subtot'&&shortSubColor(r.label.replace(/^إجمالي\s*/,'')))||null, cst=(r.t==='subtot')?` style="background:#f7f1ee !important;color:#334155 !important"`:'';
     if(cs) return `<td class="n${c?' '+c:''}"${cst}>${esc(r.label)}</td>${cols.map(u=>`<td${tc}${cst}>${esc(r.q[u]||'')}</td>`).join('')}`;
     return `<td class="n${c?' '+c:''}">${r.t==='item'?nmPdf(r.label):esc(r.label)}</td>${cols.map(u=>`<td${tc}>${esc(r.q[u]||'')}</td>`).join('')}`;
   };
@@ -5012,27 +5013,25 @@ function shortDocBody(whId){
   const grandBar = blocks.length>1
     ? `<table><tr><td class="grand"><span class="gt">${esc(shortQtyTxt(grand,allCols))}</span>الإجمالي العام</td></tr></table>` : '';
   return `<div class="dx sh"><style>
-      .dx.sh{font-size:22px;font-weight:700;color:#14213d}
-      .dx.sh h2{font-size:34px;font-weight:900;color:#0f2468;margin:6px 0 4px}
-      .dx.sh h2{text-align:center}
-      .dx.sh .sub{display:block;width:fit-content;font-size:19px;font-weight:700;color:#1e3a8a;background:#e8efff;border-radius:999px;padding:5px 18px;margin:0 auto 22px}
-      .dx.sh table.one{width:calc(50% - 8px)}
+      .dx.sh{font-size:16px;font-weight:600;color:#1f2937;font-variant-numeric:tabular-nums}
+      .dx.sh h2{font-size:26px;font-weight:800;color:#111827;margin:2px 0 4px;text-align:center;letter-spacing:-.2px}
+      .dx.sh .sub{display:block;width:fit-content;font-size:14px;font-weight:600;color:#6b7280;background:none;border:none;border-radius:0;padding:0;margin:0 auto 16px}
+      .dx.sh table.one{width:calc(50% - 7px)}
       .dx.sh table.one td.n{width:68%}
-      .dx.sh table{width:100%;margin:0 0 28px;border-collapse:separate;border-spacing:0;border:1px solid #cfdaf3;border-radius:14px;overflow:hidden}
-      .dx.sh td{font-size:22px;font-weight:800;padding:11px 10px;text-align:center;white-space:normal;line-height:1.45;color:#0f2468;border:none;border-bottom:1px solid #e6ecf8;background:#fff}
-      .dx.sh tr:nth-child(odd) td{background:#fbfcff}
-      .dx.sh td.n{text-align:right;width:36%;color:#14213d;padding-right:14px;border-left:1px solid #edf1fa}
-      .dx.sh td.hd{background:#e8efff !important;color:#1e3a8a;font-size:19px;font-weight:800;border-bottom:2px solid #2f5fd6;padding:9px 10px}
+      .dx.sh table{width:100%;margin:0 0 16px;border-collapse:separate;border-spacing:0;border:1px solid #e5e7eb;border-radius:10px;overflow:hidden;background:#fff}
+      .dx.sh td{font-size:15.5px;font-weight:600;padding:7px 10px;text-align:center;white-space:normal;line-height:1.5;color:#1f2937;border:none;border-bottom:1px solid #eef0f3;background:#fff}
+      .dx.sh td.n{text-align:right;width:36%;color:#111827;padding-right:14px;border-left:1px solid #f1f3f6}
+      .dx.sh td.hd{background:#f8fafc !important;color:#6b7280;font-size:12.5px;font-weight:700;border-bottom:1px solid #e5e7eb;padding:8px 10px;letter-spacing:.2px}
       .dx.sh td.hd:first-child{text-align:right;padding-right:14px}
-      .dx.sh td.gm{background:linear-gradient(90deg,#2f5fd6,#1e3a8a) !important;color:#fff;font-size:27px;font-weight:900;text-align:right;padding:14px 16px;border:none}
-      .dx.sh .gt{float:left;font-size:21px;font-weight:800;color:#0f2468;background:#dbe7ff;border-radius:999px;padding:3px 14px;margin-top:2px}
-      .dx.sh td.gs{background:#f0f5ff !important;color:#1e3a8a;font-size:22px;font-weight:900;text-align:right;padding:10px 14px;border-right:7px solid #2563eb;border-bottom:1px solid #d6e2fb}
-      .dx.sh td.subtot{background:#eaf1ff !important;color:#1e3a8a;font-weight:900;border-top:1px solid #c9d9f7}
-      .dx.sh td.n.subtot{color:#1e3a8a}
-      .dx.sh td.grand{background:linear-gradient(90deg,#14213d,#0f172a) !important;color:#fff;font-size:27px;font-weight:900;text-align:right;padding:15px 16px}
-      .dx.sh td.grand .gt{color:#fff;background:rgba(255,255,255,.16)}
+      .dx.sh td.gm{background:#f8fafc !important;color:#111827;font-size:18px;font-weight:800;text-align:right;padding:10px 14px;border:none;border-bottom:1px solid #e5e7eb;border-right:4px solid #cbd5e1}
+      .dx.sh .gt{float:left;font-size:12.5px;font-weight:700;color:#475569;background:#fff;border:1px solid #e2e8f0;border-radius:6px;padding:2px 10px;margin-top:3px}
+      .dx.sh td.gs{background:#a9553f !important;color:#fff;font-size:15.5px;font-weight:700;text-align:right;padding:9px 14px;border-right:4px solid #8c4433;border-bottom:1px solid #a9553f}
+      .dx.sh td.subtot{background:#f8fafc !important;color:#334155;font-weight:700;border-top:1px solid #e5e7eb}
+      .dx.sh td.subtot{color:#334155}
+      .dx.sh td.grand{background:#f1f5f9 !important;color:#0f172a;font-size:18px;font-weight:800;text-align:right;padding:11px 14px;border-top:2px solid #94a3b8}
+      .dx.sh td.grand .gt{color:#475569;background:#fff}
       .dx.sh td.e{background:#fff !important;border-bottom-color:transparent;border-left-color:transparent}
-      .dx.sh td.gap{width:16px;min-width:16px;padding:0;background:#eef2fb !important;border:none}
+      .dx.sh td.gap{width:14px;min-width:14px;padding:0;background:#fff !important;border:none;border-right:1px solid #e5e7eb;border-left:1px solid #e5e7eb}
     
 </style><h2>طلبية نواقص ${esc(w.name)}</h2>
     <div class="sub">بتاريخ ${getOrderDate(whId)}</div>${tables}${grandBar}</div>`;
