@@ -1149,7 +1149,7 @@ details.v12-extra>summary{color:var(--text)!important;font-weight:800!important}
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.7</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v12.6</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -6346,7 +6346,7 @@ function payBar(allowMonth){
    ملحوظة: الـhash ده لسه نفس الكلمة القديمة (ما اتغيّرش عشان الدخول يفضل شغّال)،
    ولأن الملف عام، أي حد يقدر يجرّب كلمات سر على جهازه. كلمة سر أطول وأقوى هي الحل المتاح هنا. */
 const FIN_SALT='28322e79244fcd9253e5d0bd67ff07ae';
-const FIN_HASH='75c631db54af7084021ec67771643f721646cffdbec9b8c1ec24dd3e0e26bacc';
+const FIN_HASH='ddc27eb1ef31c7715d0e43c5b38789bb2bc83139962c6d3c6a874a49a365faf3';
 const FIN_ITER=210000;
 let _finBusy=false;
 async function finHashPass(pw){
