@@ -1161,7 +1161,7 @@ details.v12-extra>summary{color:var(--text)!important;font-weight:800!important}
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v13.1</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v13.2</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -8872,11 +8872,14 @@ render(true);
     sn.style.width='54px'; sn.style.height='74px';
     sn.style.left='18px'; sn.style.top='18px';
    }else{
-    if(sn.parentElement!==document.body) document.body.appendChild(sn);
-    var nav=document.querySelector('nav.tabs'), nb=nav?nav.getBoundingClientRect():null;
-    var bottom=(nb&&nb.height)?Math.round(window.innerHeight-nb.top)+(CONFIG.santaBottomGap||10):96;
-    sn.style.position='fixed'; sn.style.top='auto';
-    sn.style.left=(CONFIG.santaLeft||14)+'px'; sn.style.bottom=bottom+'px';
+    /* بره الرئيسية: بابا نويل بيقعد آخر المحتوى نفسه (مش ثابت فوق الشاشة) عشان مايغطّيش أي كارت أو زرار. */
+    var endHost_=document.querySelector('#main')||document.body;
+    if(sn.parentElement!==endHost_) endHost_.appendChild(sn);
+    sn.style.position='relative'; sn.style.top='auto'; sn.style.bottom='auto';
+    sn.style.left='auto'; sn.style.right='auto';
+    sn.style.display='block';
+    sn.style.width='54px'; sn.style.height='74px';
+    sn.style.margin='12px auto calc(var(--bn-h,64px) + 22px) 12px';
    }
   }
   var sw=document.querySelector('#xm-settings .xm-sw');
@@ -8935,9 +8938,7 @@ html[data-theme="light"] .xm-row-t span{color:#6B6B72}
       الإضافة (+) وزرار البحث عن صف اللي واخدين الشمال.
    ٣) على الكمبيوتر: القايمة على اليمين، فيرجع على الشمال فوق الزرارين.
    ٤) كارت الإعدادات ياخد ألوان كروت التطبيق. */
-body>.xm-santa{left:auto!important;right:8px!important;top:auto!important;bottom:calc(var(--bn-h,64px) + 18px)!important;width:44px;height:44px}
 .xm-set{--v5-card:var(--panel);--v5-ink:var(--text);--v5-mut:var(--muted)}
-@media(min-width:1000px){body>.xm-santa{right:auto!important;left:20px!important;bottom:150px!important;width:44px;height:44px}}
 </style>
 
 </body>
