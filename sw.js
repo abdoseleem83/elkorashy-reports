@@ -1,7 +1,7 @@
 /* Cache only successful responses. Fall back to the app shell for navigation only. */
-const CACHE = 'elkorashy-reports-v13-2';
+const CACHE = 'elkorashy-reports-v13-3';
 const OWN_CACHE_PREFIX = 'elkorashy-reports-';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png',
+const CORE = ['./', './index.html', './manifest.webmanifest?v=20261212', './icons/icon-192.png?v=20261212', './icons/icon-512.png?v=20261212',
   './lib/xlsx.bundle.js', './lib/html2canvas.min.js', './lib/jspdf.umd.min.js', './lib/exceljs.min.js',
   './lib/fonts/cairo-arabic-wght-normal.woff2', './lib/fonts/cairo-latin-wght-normal.woff2'];
 self.addEventListener('install', e=>{
