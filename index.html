@@ -13,6 +13,7 @@
 <link rel="apple-touch-icon" href="icons/icon-192.png?v=20261212">
 <!-- المكتبة محلية (lib/) عشان الإكسل يشتغل من غير نت. اتشال الرجوع للـCDN الخارجي: سكريبت من برّه من غير integrity ممكن ينفّذ كود على بيانات الشركة -->
 <script src="lib/xlsx.bundle.js"></script>
+<script src="lib/pdf-import.js" defer></script>
 <style>
 /* خط Cairo (عربي + لاتيني) محفوظ جوه المشروع — بيشتغل بدون نت */
 @font-face{font-family:'Cairo';font-style:normal;font-weight:200 1000;font-display:swap;
@@ -1161,7 +1162,7 @@ details.v12-extra>summary{color:var(--text)!important;font-weight:800!important}
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v13.2</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v13.3</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4362,13 +4363,16 @@ function renderSalesImport(m){
     <div class="act"><button title="${on?'أرشفة':'رجوع'}" onclick="toggleArchiveMonth('${mo}')">${on?'🗄️':'↩️'}</button>
       <button title="حذف" onclick="delSalesMonth('${mo}')">🗑️</button></div></div>`;
   m.innerHTML = `
-    <div class="warn">رفع ملف مبيعات شهر واحد (كل المخازن مع بعض). الصيغة: vout-vin لكل عميل.</div>
-    <div class="impbar"><label>📥 رفع مبيعات شهر<input type="file" id="impSales" accept=".xlsx,.xls" style="display:none"></label></div>
+    <div class="warn">رفع ملف مبيعات شهر واحد (كل المخازن مع بعض). الصيغة: vout-vin لكل عميل.<br>
+      أو ارفع تقرير <b>«حركة مبيعات - تفصيلي أصناف»</b> PDF — بيقرا الشهور اللي فيه كلها مرة واحدة.</div>
+    <div class="impbar"><label>📥 رفع مبيعات شهر<input type="file" id="impSales" accept=".xlsx,.xls" style="display:none"></label>
+      <label>📄 رفع تقرير PDF<input type="file" id="impSalesPdf" accept=".pdf,application/pdf" style="display:none"></label></div>
     ${live.length? `<div class="t3lbl">الشهور الشغّالة (داخلة في التقارير)</div>${live.map(mo=>row(mo,true)).join('')}`
                  : `<div class="empty">لسه لا توجد بيانات</div>`}
     ${arch.length? `<div class="t3lbl">🗄️ الأرشيف (برّه التقارير)</div>${arch.map(mo=>row(mo,false)).join('')}`:''}
   `;
   $('#impSales').onchange=e=>{ if(e.target.files[0]) importSales(e.target.files[0]); };
+  $('#impSalesPdf').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; if(f) importSalesPdf(f); };
 }
 function delSalesMonth(mo){
   if(!confirm('حذف بيانات '+moName(mo)+' نهائياً؟')) return;
@@ -4586,7 +4590,9 @@ function commitImport(){
 const LIB_URLS={       // المكتبات محلية بس (من غير CDN خارجي: سكريبت من برّه من غير integrity ممكن ينفّذ كود على بيانات الشركة)
   html2canvas:['lib/html2canvas.min.js'],
   jspdf:['lib/jspdf.umd.min.js'],
-  exceljs:['lib/exceljs.min.js']
+  exceljs:['lib/exceljs.min.js'],
+  pdfjs:['lib/pdf.min.js'],
+  pdfsales:['lib/pdf-sales.js']
 };
 function loadLib(key, test){
   return new Promise((res,rej)=>{
