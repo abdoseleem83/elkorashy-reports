@@ -1159,6 +1159,19 @@ details.v12-extra>summary{color:var(--text)!important;font-weight:800!important}
   .impbar label:has(input[type=file])::after,details.v12-period>summary::after,
   details.v12-extra>summary::after,.dd summary::after{animation:none!important;background-position:left 7px top 50%!important}
 }
+
+/* v14-6: نفس تنسيق الأبواب — كروت بحدود وظل وحواف 16، ومقياس خطوط موحّد */
+.card,.panelbox,.stat,.kpi,.v12-module{border-radius:16px!important}
+html[data-theme="light"] .v12-module{border:1px solid #E5E9F0!important;box-shadow:0 2px 8px rgba(16,32,64,.07)!important;background:#fff!important}
+html[data-theme="dark"] .v12-module{border:1px solid rgba(255,255,255,.10)!important;box-shadow:0 2px 10px rgba(0,0,0,.30)!important}
+html[data-theme="light"] .v12-module .t,.v12-module h2,.v12-module h3{color:#0B1630!important}
+.v12-module h2{font-size:20px!important;font-weight:800!important}
+.v12-module h3,.v12-module .t{font-size:15px!important;font-weight:800!important}
+html[data-theme="light"] .card,html[data-theme="light"] .panelbox{border:1px solid #E5E9F0!important;box-shadow:0 2px 8px rgba(16,32,64,.07)!important;background:#fff!important}
+html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid rgba(255,255,255,.10)!important;box-shadow:0 2px 10px rgba(0,0,0,.28)!important}
+.card h2,.panelbox h2{font-size:20px!important;font-weight:800!important}
+.card h3,.panelbox h3{font-size:14px!important;font-weight:800!important}
+.card .lbl,.panelbox .lbl,.card label>span,.panelbox label>span{font-size:13px!important;font-weight:700!important}
 </style>
 </head>
 <body>
