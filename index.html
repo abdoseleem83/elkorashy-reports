@@ -1778,6 +1778,9 @@ async function syncApi(payload, isGet){
   const url = c.url + (isGet ? ('?' + new URLSearchParams(Object.assign({token:tk}, payload))) : '');
   const body = isGet ? '' : JSON.stringify(Object.assign({token:tk}, payload));
   const opt = isGet ? {} : {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body};
+  /* v14-3: keepalive بيخلّي الرفع يكمّل لو المستخدم قفل الصفحة أو خرج من التطبيق وهو بيرفع.
+     الحد 64 كيلو في المتصفح، فبنفعّله بس للطلبات الصغيرة. */
+  if(!isGet && body && body.length < 60000) opt.keepalive = true;
   const timeoutMs = Math.min(240000, 45000 + Math.round(body.length / 1024) * 60);
   let last;
   for(let a = 0; a < 3; a++){                 // الشبكة بتقطع — بنعيد المحاولة
@@ -1811,7 +1814,8 @@ async function syncApi(payload, isGet){
       last = (e && e.name === 'AbortError')
         ? new Error('الطلب عدّى ' + Math.round(timeoutMs/1000) + ' ثانية من غير رد')
         : e;
-      if(a < 2) await new Promise(z=> setTimeout(z, 800 * (a + 1)));
+      /* v14-3: انتظار متضاعف بين المحاولات (0.8s ثم 1.6s) */
+      if(a < 2) await new Promise(z=> setTimeout(z, 800 * Math.pow(2, a)));
     }finally{ clearTimeout(timer); }
   }
   throw last;
