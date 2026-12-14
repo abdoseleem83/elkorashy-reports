@@ -1,5 +1,5 @@
 /* Cache only successful responses. Fall back to the app shell for navigation only. */
-const CACHE = 'elkorashy-reports-v13-9';
+const CACHE = 'elkorashy-reports-v14-1';
 const OWN_CACHE_PREFIX = 'elkorashy-reports-';
 const CORE = ['./', './index.html', './manifest.webmanifest?v=20261214', './icons/icon-192.png?v=20261214', './icons/icon-512.png?v=20261214',
   './lib/xlsx.bundle.js', './lib/html2canvas.min.js', './lib/jspdf.umd.min.js', './lib/exceljs.min.js',

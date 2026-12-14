@@ -8555,6 +8555,28 @@ async function delPinOk(){
     window[n]=function(){ const a=arguments, self=this; askDelPin(()=>o.apply(self,a), LBL[n]); };
   });
 })();
+/* v14-1: طلب حفظ دائم للبيانات + تنبيه تثبيت التطبيق على آيفون */
+(function(){
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function(){}); }catch(e){}
+  try{
+    var standalone = window.matchMedia('(display-mode: standalone)').matches || navigator.standalone===true;
+    if(standalone) return;
+    var ua=navigator.userAgent||'';
+    var ios=/iPad|iPhone|iPod/.test(ua) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+    if(!ios) return;
+    if(localStorage.getItem('_iosHint_v141')==='1') return;
+    var el=document.createElement('div');
+    el.id='iosHint141';
+    el.setAttribute('dir','rtl');
+    el.style.cssText='position:fixed;left:10px;right:10px;top:8px;z-index:99999;display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:var(--panel,#fff);border:1px solid var(--border,#cbd5e1);color:var(--text,#111);font-size:12px;line-height:1.6;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+    el.innerHTML='<span style="flex:1;min-width:0">ضيف التطبيق على الشاشة الرئيسية عشان بياناتك تفضل محفوظة على الجهاز: زرار المشاركة تحت ← «إضافة إلى الشاشة الرئيسية».</span><button type="button" id="iosHintClose141" aria-label="إغلاق" style="flex:0 0 auto;background:transparent;border:0;color:inherit;font-size:18px;line-height:1;padding:0 4px;cursor:pointer">×</button>';
+    document.body.appendChild(el);
+    el.querySelector('#iosHintClose141').onclick=function(){
+      try{ localStorage.setItem('_iosHint_v141','1'); }catch(e){}
+      el.remove();
+    };
+  }catch(e){}
+})();
 /* تشغيل من غير نت: الصفحة والمكتبات بتتحفظ بعد أول فتح (بيشتغل على https أو localhost بس) */
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
