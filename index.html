@@ -1244,6 +1244,91 @@ function retryLocalWrites(notify){
   return failedLocalWrites.size === 0;
 }
 window.addEventListener('beforeunload', e=>{ if(failedLocalWrites.size){ e.preventDefault(); e.returnValue=''; } });
+/* ===== v14-5: نسخة من البيانات في IndexedDB =====
+   localStorage لوحده بيضيع لو المتصفح اتمسح أو المساحة اتنظفت، فبنحتفط نفس البيانات في IndexedDB كمان. */
+const IDB145_NAME='elkorashy-reports-store', IDB145_STORE='kv';
+function idb145Open(){
+  return new Promise(function(res,rej){
+    try{
+      const r=indexedDB.open(IDB145_NAME,1);
+      r.onupgradeneeded=function(){ const db=r.result; if(!db.objectStoreNames.contains(IDB145_STORE)) db.createObjectStore(IDB145_STORE); };
+      r.onsuccess=function(){ res(r.result); };
+      r.onerror=function(){ rej(r.error); };
+    }catch(e){ rej(e); }
+  });
+}
+async function idb145Put(k,v){
+  const db=await idb145Open();
+  return new Promise(function(res,rej){
+    try{
+      const tx=db.transaction(IDB145_STORE,'readwrite',{durability:'strict'});
+      tx.objectStore(IDB145_STORE).put(v,k);
+      tx.oncomplete=function(){ res(true); };
+      tx.onerror=function(){ rej(tx.error); };
+      tx.onabort=function(){ rej(tx.error); };
+    }catch(e){ rej(e); }
+  });
+}
+async function idb145GetAll(){
+  const db=await idb145Open();
+  return new Promise(function(res,rej){
+    try{
+      const out={};
+      const tx=db.transaction(IDB145_STORE,'readonly');
+      const rq=tx.objectStore(IDB145_STORE).openCursor();
+      rq.onsuccess=function(){
+        const c=rq.result;
+        if(c){ out[c.key]=c.value; c.continue(); } else res(out);
+      };
+      rq.onerror=function(){ rej(rq.error); };
+    }catch(e){ rej(e); }
+  });
+}
+let _mirrorTimer145=null, _mirrorQueue145={};
+function mirrorKey145_(k,str){ try{ _mirrorQueue145[k]=str; scheduleMirror145_(); }catch(e){} }
+function scheduleMirror145_(){
+  try{ clearTimeout(_mirrorTimer145); }catch(e){}
+  _mirrorTimer145=setTimeout(function(){
+    const q=_mirrorQueue145; _mirrorQueue145={};
+    Object.keys(q).forEach(function(k){ try{ idb145Put(k,q[k]).catch(function(){}); }catch(e){} });
+  },1200);
+}
+function showRestoreBar145_(found){
+  try{
+    let el=document.getElementById('restoreBar145');
+    if(el){ el.style.display='flex'; return; }
+    el=document.createElement('div');
+    el.id='restoreBar145';
+    el.setAttribute('dir','rtl');
+    el.style.cssText='position:fixed;left:10px;right:10px;top:8px;z-index:99997;display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:var(--panel,#fff);border:1px solid #d9a53a;color:var(--text,#111);font-size:12px;line-height:1.6;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+    el.innerHTML='<span style="flex:1;min-width:0">لقينا نسخة محفوظة من بياناتك على الجهاز ('+found.length+' قسم). تحب نرجّعها؟</span><button type="button" id="restoreBtn145" style="flex:0 0 auto;background:#d9a53a;border:0;color:#20160a;border-radius:9px;font:inherit;font-weight:700;padding:5px 10px;cursor:pointer">رجّعها</button><button type="button" id="restoreClose145" aria-label="إغلاق" style="flex:0 0 auto;background:transparent;border:0;color:inherit;font-size:18px;line-height:1;padding:0 4px;cursor:pointer">×</button>';
+    document.body.appendChild(el);
+    el.querySelector('#restoreBtn145').onclick=function(){
+      try{
+        let n=0;
+        found.forEach(function(k){ try{ localStorage.setItem(k, _idbFound145[k]); n++; }catch(e){} });
+        if(!n){ try{ toast('تعذّر استرجاع البيانات؛ مساحة الجهاز مش كفاية'); }catch(e){} return; }
+        try{ toast('رجّعنا '+n+' قسم — بيعيد التحميل'); }catch(e){}
+        setTimeout(function(){ location.reload(); },900);
+      }catch(e){}
+    };
+    el.querySelector('#restoreClose145').onclick=function(){ el.style.display='none'; };
+  }catch(e){}
+}
+let _idbFound145={};
+async function checkRestore145(){
+  try{
+    const all=await idb145GetAll();
+    const missing=[];
+    SYNC_KEYS.forEach(function(k){
+      if(localStorage.getItem(k)==null && all[k]!=null){ missing.push(k); }
+      else if(localStorage.getItem(k)!=null && all[k]==null){ try{ idb145Put(k, localStorage.getItem(k)).catch(function(){}); }catch(e){} }
+    });
+    if(!missing.length) return;
+    missing.forEach(function(k){ _idbFound145[k]=all[k]; });
+    showRestoreBar145_(missing);
+  }catch(e){}
+}
 function save(k,v){
   const str = JSON.stringify(v);
   let saved = false, freed = {n:0,bytes:0};
@@ -1260,6 +1345,7 @@ function save(k,v){
     return false;
   }
   if(failedLocalWrites.delete(k)) localWriteWarning();
+  try{ if(SYNC_KEYS.indexOf(k)>=0) mirrorKey145_(k,str); }catch(e){}
   if(freed.n) toast('اتحفظ · اتفضى ' + fmtKB(freed.bytes) + ' من التطبيق القديم');
   try{ if(typeof bumpRev === 'function' && SYNC_KEYS.indexOf(k) >= 0) bumpRev(k); }catch(e){}
   return true;
@@ -8597,6 +8683,7 @@ async function delPinOk(){
   }catch(e){}
 })();
 /* تشغيل من غير نت: الصفحة والمكتبات بتتحفظ بعد أول فتح (بيشتغل على https أو localhost بس) */
+setTimeout(function(){ try{ checkRestore145(); }catch(e){} }, 1500);
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
   /* v14-2: لما ينزل إصدار جديد، شريط يقول للمستخدم ويستنى ضغطته.
