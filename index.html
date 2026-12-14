@@ -1161,7 +1161,7 @@ details.v12-extra>summary{color:var(--text)!important;font-weight:800!important}
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v13.2</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v13.3</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -2021,7 +2021,29 @@ function merge3(mine, theirs, base, mineWins){
 
 const baseKey = k=> '_base_' + k;
 function readBase(k){ try{ const v = localStorage.getItem(baseKey(k)); return v ? JSON.parse(v) : undefined; }catch(e){ return undefined; } }
-function writeBase(k, v){ try{ localStorage.setItem(baseKey(k), JSON.stringify(v)); }catch(e){} }
+function writeBase(k, v){
+  const str = JSON.stringify(v);
+  try{ localStorage.setItem(baseKey(k), str); return true; }
+  catch(e){
+    /* المساحة ضيقت: نسخة الأساس نسخة مكررة من نفس الملف، فهي أول حاجة تتشال
+       قبل ما الحفظ يفشل. الأساس مش بيانات — بيتعاد بناؤه في أول مزامنة ناجحة. */
+    dropBases(k);
+    try{ localStorage.setItem(baseKey(k), str); return true; }
+    catch(e2){ try{ localStorage.removeItem(baseKey(k)); }catch(e3){} return false; }
+  }
+}
+/* بتشيل نسخ الأساس (المكررة) وبترجّع عددها والمساحة اللي اتفضت */
+function dropBases(exceptKey){
+  let n = 0, bytes = 0;
+  try{
+    for(const k of Object.keys(localStorage)){
+      if(k.indexOf('_base_') !== 0) continue;
+      if(exceptKey && k === baseKey(exceptKey)) continue;
+      bytes += lsBytes(k); localStorage.removeItem(k); n++;
+    }
+  }catch(e){}
+  return {n, bytes};
+}
 
 /* Scoped recovery of the Nov 23 preview incident. Exact object fingerprints only. */
 const PREVIEW_RECOVERY = {"warehouses_v1": [{"id": "t", "name": "طنطا"}, {"id": "a", "name": "الاسكندرية"}], "whStock_v1": {"t": {"حلق مفصلي بدون بار كرافت": {"balance": 1400}, "حلق مفصلي بدون بار كرافت بيج": {"balance": 2010}, "حلق مفصلي بدون بار كرافت خشبي": {"balance": 40}, "حلق مفصلي بار 5 كرافت": {"balance": 8400}, "حلق مفصلي بار 5 كرافت بيج": {"balance": 130}, "ضلفه شباك كرافت": {"balance": 11660}, "ضلفه شباك كرافت بيج": {"balance": 3870}, "صنف بدون تعبئة": {"balance": 900}}, "a": {"حلق مفصلي بدون بار كرافت": {"balance": 740}, "حلق مفصلي بدون بار كرافت بيج": {"balance": 760}, "حلق مفصلي بدون بار كرافت خشبي": {"balance": 49}, "حلق مفصلي بار 5 كرافت": {"balance": 3700}, "حلق مفصلي بار 5 كرافت بيج": {"balance": 175}, "ضلفه شباك كرافت": {"balance": 10640}, "ضلفه شباك كرافت بيج": {"balance": 3000}, "صنف بدون تعبئة": {"balance": 300}}}, "items_v1": [{"id": "0", "name": "حلق مفصلي بدون بار كرافت", "mainGroup": "قطاعات كرافت لاين", "subGroup": "", "baseName": "حلق مفصلي بدون بار", "color": "ابيض", "rollQty": "50", "unit": "لفة"}, {"id": "1", "name": "حلق مفصلي بدون بار كرافت بيج", "mainGroup": "قطاعات كرافت لاين", "subGroup": "", "baseName": "حلق مفصلي بدون بار", "color": "بيج", "rollQty": "50", "unit": "لفة"}, {"id": "2", "name": "حلق مفصلي بدون بار كرافت خشبي", "mainGroup": "قطاعات كرافت لاين", "subGroup": "", "baseName": "حلق مفصلي بدون بار", "color": "خشبي", "rollQty": "50", "unit": "لفة"}, {"id": "3", "name": "حلق مفصلي بار 5 كرافت", "mainGroup": "قطاعات كرافت لاين", "subGroup": "", "baseName": "حلق مفصلي بار 5", "color": "ابيض", "rollQty": "30", "unit": "لفة"}, {"id": "4", "name": "حلق مفصلي بار 5 كرافت بيج", "mainGroup": "قطاعات كرافت لاين", "subGroup": "", "baseName": "حلق مفصلي بار 5", "color": "بيج", "rollQty": "60", "unit": "لفة"}, {"id": "5", "name": "ضلفه شباك كرافت", "mainGroup": "قطاعات كرافت لاين", "subGroup": "", "baseName": "ضلفه شباك", "color": "ابيض", "rollQty": "40", "unit": "لفة"}, {"id": "6", "name": "ضلفه شباك كرافت بيج", "mainGroup": "قطاعات كرافت لاين", "subGroup": "", "baseName": "ضلفه شباك", "color": "بيج", "rollQty": "40", "unit": "لفة"}, {"id": "7", "name": "صنف بدون تعبئة", "mainGroup": "قطاعات كرافت لاين", "subGroup": "", "baseName": "حلق مقلوب", "color": "ابيض", "rollQty": "", "unit": "لفة"}]};
@@ -2119,7 +2141,18 @@ async function syncNow(quiet){
       const iChanged = mine > base, theyChanged = theirs > base;
       // بنكتب من غير save() عشان ما يبقاش «تعديل جديد» يترفع تاني
       const setLocal = (val)=>{
-        try{ localStorage.setItem(k, JSON.stringify(val)); }catch(e){ throw new Error('تعذّر حفظ البيانات المنزّلة على الجهاز؛ المزامنة لم تكتمل'); }
+        const str = JSON.stringify(val);
+        try{ localStorage.setItem(k, str); }
+        catch(e){
+          /* مفيش مساحة. بنشيل الأول الحاجات اللي مش بيانات: نسخ الأساس (نسخة
+             مكررة من كل ملف) والنسخ الاحتياطية القديمة، وبعدها نحاول تاني. */
+          dropBases(k);
+          try{ pruneBackups(2); }catch(e2){}
+          try{ localStorage.setItem(k, str); }
+          catch(e3){
+            throw new Error('المساحة مش كفاية لحفظ البيانات الجاية من السيرفر — افتح ⚙️ ← «🧽 نضّف مساحة الجهاز» وبعدها «🔄 زامن دلوقتي» تاني');
+          }
+        }
         if(SYNC_VARS[k]) SYNC_VARS[k](val);
         writeBase(k, val);                    // لقطة الأساس للدمج الجاي
       };
