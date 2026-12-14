@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<style>html,body{overscroll-behavior-y:none}</style>
 <meta charset="UTF-8">
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -2547,8 +2548,22 @@ function syncRender(){
   _pendRender = false; render(false);
 }
 setInterval(()=>{ if(_pendRender) syncRender(); }, 3000);
-document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncAuto(); });
+document.addEventListener('visibilitychange', ()=>{ if(!document.hidden) syncAuto(); else flushLocalOnHide144_(); });
 window.addEventListener('online', syncAuto);
+window.addEventListener('pagehide', flushLocalOnHide144_);
+window.addEventListener('freeze', flushLocalOnHide144_);
+/* v14-4: لو فيه مفاتيح ماتحفظوش لأن المساحة كانت ممتلية، بنحاول تاني وقت الخفاء أو الإغلاق قبل ما الجلسة تخلص. */
+function flushLocalOnHide144_(){
+  try{
+    if(!failedLocalWrites || !failedLocalWrites.size) return;
+    failedLocalWrites.forEach(function(str, k){
+      try{
+        localStorage.setItem(k, str);
+        if(localStorage.getItem(k) === str) failedLocalWrites.delete(k);
+      }catch(e){}
+    });
+  }catch(e){}
+}
 window.addEventListener('pagehide', ()=>{
   try{
     const c = syncCfg(); if(!c.url) return;
