@@ -8580,6 +8580,42 @@ async function delPinOk(){
 /* تشغيل من غير نت: الصفحة والمكتبات بتتحفظ بعد أول فتح (بيشتغل على https أو localhost بس) */
 if('serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost')){
   window.addEventListener('load', ()=>{ navigator.serviceWorker.register('sw.js').catch(()=>{}); });
+  /* v14-2: لما ينزل إصدار جديد، شريط يقول للمستخدم ويستنى ضغطته.
+     مفيش أي تحديث لوحده، ومفيش تحديث وفيه شيت مفتوح أو خانة بتتكتب. */
+  navigator.serviceWorker.addEventListener('controllerchange', function(){
+    try{
+      if(sessionStorage.getItem('_swReload_v142')) return;
+      showUpdBar142_();
+    }catch(e){}
+  });
+}
+function updBlocked142_(){
+  try{
+    var ov=document.getElementById('ov');
+    if(ov && getComputedStyle(ov).display!=='none') return 'فيه نافذة مفتوحة. اقفلها وبعدين اضغط تحديث';
+    var a=document.activeElement;
+    if(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return 'انت بتكتب دلوقتي. خلّص وبعدين اضغط تحديث';
+  }catch(e){}
+  return '';
+}
+function showUpdBar142_(){
+  try{
+    var el=document.getElementById('updBar142');
+    if(el){ el.style.display='flex'; return; }
+    el=document.createElement('div');
+    el.id='updBar142';
+    el.setAttribute('dir','rtl');
+    el.style.cssText='position:fixed;left:10px;right:10px;top:8px;z-index:99998;display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:12px;background:var(--panel,#fff);border:1px solid var(--blue,#1d4ed8);color:var(--text,#111);font-size:12px;line-height:1.6;box-shadow:0 6px 24px rgba(0,0,0,.25)';
+    el.innerHTML='<span style="flex:1;min-width:0">فيه تحديث جديد للتطبيق جاهز</span><button type="button" id="updBtn142" style="flex:0 0 auto;background:var(--blue,#1d4ed8);border:0;color:#fff;border-radius:9px;font:inherit;font-weight:700;padding:5px 10px;cursor:pointer">حدّث دلوقتي</button><button type="button" id="updClose142" aria-label="إغلاق" style="flex:0 0 auto;background:transparent;border:0;color:inherit;font-size:18px;line-height:1;padding:0 4px;cursor:pointer">×</button>';
+    document.body.appendChild(el);
+    el.querySelector('#updBtn142').onclick=function(){
+      var why=updBlocked142_();
+      if(why){ try{ toast(why); }catch(e){} return; }
+      try{ sessionStorage.setItem('_swReload_v142','1'); }catch(e){}
+      location.reload();
+    };
+    el.querySelector('#updClose142').onclick=function(){ el.style.display='none'; };
+  }catch(e){}
 }
 (function(){ const m=document.querySelector('main'), b=document.getElementById('rsBtn'); if(!m||!b) return; let t;
   m.addEventListener('scroll',()=>{ b.classList.add('away'); clearTimeout(t); t=setTimeout(()=>b.classList.remove('away'),700); },{passive:true}); })();
