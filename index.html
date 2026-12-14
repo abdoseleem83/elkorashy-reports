@@ -1175,7 +1175,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v15.1</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v15.2</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -9342,6 +9342,34 @@ details.v12-extra[open]{display:block}
         + '<div class="hd">' + esc(CMP_DESC[x.id]||'') + '</div></div><span class="hg">‹</span></div>';
     }).join('') + '</div>';
   };
+
+  /* ══════════ v15.2: تنضيف قايمة العملاء مرة واحدة — بنسخة محفوظة قبل المسح ══════════ */
+  window.custCleanupV152_ = function(){
+    var FLAG = '_custCleared_v152_';
+    try{ if(localStorage.getItem(FLAG)) return; }catch(e){ return; }
+    var raw = null, alias = null;
+    try{ raw = localStorage.getItem('customers_v1'); }catch(e){}
+    try{ alias = localStorage.getItem('custAlias_v1'); }catch(e){}
+    var n = 0;
+    try{ n = (JSON.parse(raw || '[]') || []).length; }catch(e){ n = 0; }
+    if(!n){ try{ localStorage.setItem(FLAG, '1'); }catch(e){} return; }
+    var stamp = new Date().toISOString().slice(0, 10);
+    var backupKey = 'customers_backup_v152_' + stamp;
+    var ok = false;
+    try{
+      localStorage.setItem(backupKey, JSON.stringify({ at: Date.now(), count: n, customers: raw, custAlias: alias }));
+      ok = (localStorage.getItem(backupKey) || '').length > 10;
+    }catch(e){ ok = false; }
+    if(!ok){ try{ toast('مساحة الجهاز مش كفاية لحفظ نسخة العملاء — المسح اتوقف'); }catch(e){} return; }
+    try{
+      customers = [];
+      custPend = {};
+      save('customers_v1', []);
+      localStorage.setItem(FLAG, '1');
+      toast('اتمسح ' + n + ' عميل — النسخة الكاملة محفوظة في ' + backupKey);
+    }catch(e){}
+  };
+  try{ window.custCleanupV152_(); }catch(e){}
 
   /* أول رسم بعد التحميل يستخدم الشكل الجديد فورًا (الرسم الأول بيحصل قبل هذا البلوك) */
   try{ render(true); }catch(e){}
