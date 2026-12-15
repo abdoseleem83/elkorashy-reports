@@ -1173,9 +1173,24 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 .card h3,.panelbox h3{font-size:14px!important;font-weight:800!important}
 .card .lbl,.panelbox .lbl,.card label>span,.panelbox label>span{font-size:13px!important;font-weight:700!important}
 </style>
+
+<style id="v162-css">
+.v16-card{margin-bottom:8px}
+.v162-chart{padding-top:2px}
+.v162-bars{display:flex;align-items:flex-end;gap:8px;height:126px;padding:0}
+.v162-bars .b{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.v162-bars .b b{font-size:9.5px;color:var(--muted);font-weight:800;white-space:nowrap;letter-spacing:0}
+.v162-bars .b i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#3b82f6,#1d4ed8);opacity:.6}
+.v162-bars .b.last i{background:linear-gradient(180deg,#34d399,#059669);opacity:1}
+.v162-base{height:1px;background:var(--border);margin:0 0 6px}
+.v162-labels{display:flex;gap:8px;direction:rtl}
+.v162-labels span{flex:1 1 0;min-width:0;text-align:center;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.v162-labels span.last{color:#34d399}
+.v162-note{margin-top:8px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--accent, #db2777) 10%, transparent);border:1px solid color-mix(in srgb,var(--accent, #db2777) 26%, transparent);font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.6}
+</style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v15.4</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.2</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -2568,7 +2583,7 @@ const ICO_PATHS={
   wallet:'<path d="M4 7a2 2 0 0 1 2-2h11v4"/><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M16 13.5h2.5"/>',
   chart:'<path d="M4 20V4M4 20h16"/><path d="m8 15 3.5-4 3 2.5L19 8"/>',
   gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M5 12v8h14v-8M12 8v12M12 8S10.5 4 8.5 4a2 2 0 0 0 0 4H12Zm0 0s1.500-4 3.500-4a2 2 0 0 1 0 4H12Z"/>',
-  handshake:'<path d="m3 11 4-4 4 1 3-2 4 3 3 3-6 6-2-1.500-2 1.500-3-3-3 1.500"/><path d="m3 11 1 5M21 11l-1 5"/>',
+  handshake:'<path d="M3 10.4 5.4 4h13.2L21 10.4"/><path d="M4.4 10.4V20h15.2v-9.6" fill="currentColor" opacity=".12" stroke="none"/><path d="M4.4 10.4V20h15.2v-9.6"/><circle cx="12" cy="15" r="2.8"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/>',
   home:'<path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10M10 20v-6h4v6"/>',
   menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
@@ -2605,6 +2620,18 @@ const ICO_PATHS={
   trend:'<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
   sync:'<path d="M20 11a8 8 0 0 0-14.500-4M4 5v4h4"/><path d="M4 13a8 8 0 0 0 14.500 4M20 19v-4h-4"/>'
 };
+
+/* v16.2 — مجموعة أيقونات جديدة: أشكال أوسع وخط 1.65 ولمسة مصمتة خفيفة */
+Object.assign(ICO_PATHS,{
+  box:'<path d="M3.6 8.4 12 4l8.4 4.4v7.2L12 20l-8.4-4.4V8.4Z" fill="currentColor" opacity=".14" stroke="none"/><path d="M3.6 8.4 12 4l8.4 4.4v7.2L12 20l-8.4-4.4V8.4Z"/><path d="M7.6 6.3v7.2M12 8.6V20M16.4 6.3v7.2"/>',
+  warehouse:'<path d="M3.2 20V7.2L12 3.6l8.8 3.6V20" fill="currentColor" opacity=".12" stroke="none"/><path d="M3.2 20V7.2L12 3.6l8.8 3.6V20"/><path d="M6.2 20v-5.4h5.2V20M12.6 20v-5.4h5.2V20M6.2 10.6h11.6"/>',
+  receipt:'<path d="M5.4 4.6h13.2v15.2l-3.3-1.9-3.3 1.9-3.3-1.9-3.3 1.9V4.6Z" fill="currentColor" opacity=".12" stroke="none"/><path d="M5.4 4.6h13.2v15.2l-3.3-1.9-3.3 1.9-3.3-1.9-3.3 1.9V4.6Z"/><path d="M9 8.6v5.2M12 8.6v7M15 8.6v5.2"/>',
+  clipboard:'<path d="M4.6 5.6h14.8V21H4.6V5.6Z" fill="currentColor" opacity=".12" stroke="none"/><rect x="4.6" y="5.6" width="14.8" height="15.4" rx="2.6"/><path d="M9.2 5.6V3.4h5.6v2.2"/><path d="m8.6 13.4 2.6 2.6 4.6-5.2"/>',
+  wallet:'<rect x="3.6" y="3.6" width="11.6" height="16.8" rx="2.2" fill="currentColor" opacity=".12" stroke="none"/><rect x="3.6" y="3.6" width="11.6" height="16.8" rx="2.2"/><path d="M6.8 8h5.2M6.8 11.4h5.2M6.8 14.8h3"/><circle cx="17.4" cy="17.4" r="3.6"/><path d="M17.4 15.6v3.6"/>',
+  chart:'<path d="M4 20h16"/><rect x="4.8" y="12.4" width="3.8" height="5.6" rx="1.2" fill="currentColor" opacity=".14" stroke="none"/><rect x="10.1" y="8.6" width="3.8" height="9.4" rx="1.2"/><rect x="15.4" y="4.8" width="3.8" height="13.2" rx="1.2" fill="currentColor" opacity=".14" stroke="none"/><rect x="4.8" y="12.4" width="3.8" height="5.6" rx="1.2"/><rect x="15.4" y="4.8" width="3.8" height="13.2" rx="1.2"/>',
+  gift:'<path d="M3.6 8.6h16.8V20H3.6V8.6Z" fill="currentColor" opacity=".12" stroke="none"/><rect x="3.6" y="8.6" width="16.8" height="11.4" rx="2.2"/><path d="M3.6 12.6h16.8M12 8.6V20"/><path d="M8.6 8.6C6 8.6 5.4 5 8 5s4 3.6 4 3.6S13.4 5 16 5s2 3.6-.6 3.6"/>',
+  handshake:'<path d="M3 10.4 5.4 4h13.2L21 10.4"/><path d="M4.4 10.4V20h15.2v-9.6" fill="currentColor" opacity=".12" stroke="none"/><path d="M4.4 10.4V20h15.2v-9.6"/><circle cx="12" cy="15" r="2.8"/>'
+});
 const ico=n=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${ICO_PATHS[n]||''}</svg>`;
 [['menuBtn','menu'],['hdrSearch','search'],['syncBtn','sliders'],['refreshBtn','sync']].forEach(([id,n])=>{ const e=document.getElementById(id); if(e) e.innerHTML=ico(n); });
 /* بيحوّل إيموجي الأزرار والعناوين لأيقونات SVG وقت العرض (من غير ما نلمس نصوص الكود).
@@ -9497,6 +9524,7 @@ details.v12-extra[open]{display:block}
   if(typeof renderHome!=='function' || typeof modules==='undefined') return;
 
   /* ---------- أدوات رسم ---------- */
+  /* v16.2 — أعمدة أوضح: اسم الشهر في سطر لوحده تحت العمود، الرقم فوق العمود، وخط أساس */
   function bars(list){
     if(!list || !list.length) return '';
     var vals=list.map(function(x){ return +x.v||0; });
@@ -9504,14 +9532,18 @@ details.v12-extra[open]{display:block}
     var mn=Math.min.apply(null, vals);
     var base=Math.min(0, mn)*0.85;
     var span=(mx-base)||1;
-    return '<div class="v16-bars">'+list.map(function(x,i){
+    var body=list.map(function(x,i){
       var v=+x.v||0;
-      var h=Math.max(6, Math.round((v-base)/span*100));
+      var h=Math.max(8, Math.round((v-base)/span*100));
       return '<div class="b'+(i===list.length-1?' last':'')+'">'
         + '<b>'+(typeof shortNum==='function'? shortNum(v) : v)+'</b>'
-        + '<i style="height:'+h+'%"></i>'
-        + '<span>'+esc(x.l)+'</span></div>';
-    }).join('')+'</div>';
+        + '<i style="height:'+h+'%"></i></div>';
+    }).join('');
+    var labels=list.map(function(x,i){
+      return '<span'+(i===list.length-1?' class="last"':'')+'>'+esc(x.l)+'</span>';
+    }).join('');
+    return '<div class="v162-chart"><div class="v162-bars">'+body+'</div>'
+      + '<div class="v162-base"></div><div class="v162-labels">'+labels+'</div></div>';
   }
   function row(label, val, pct, color){
     var w=Math.max(2, Math.min(100, Math.round(pct||0)));
@@ -9604,17 +9636,18 @@ details.v12-extra[open]{display:block}
         out += card('المرتبات آخر '+ms.length+' شهور','صافي بالجنيه', bars(ms.map(function(mo){
           var t=payTotals(payRows(mo,'m'));
           var mnum=+String(mo).split('-')[1]||1;
-          return { l:(MONTHS_AR[mnum-1]||'').slice(0,3), v:t.net };
+          return { l:(MONTHS_AR[mnum-1]||''), v:t.net };
         })));
       }
     }catch(e){}
     var extras=T.otAmt+T.mamAmt+T.bonus;
     var mx=Math.max(1, T.monthly, extras, T.ins, T.ded);
-    out += card('تفصيل الشهر', fmtN(T.n)+' موظف · صافي '+fmtN(Math.round(T.net))+' جنيه',
+    out += card('تفصيل الشهر', fmtN(T.n)+' من '+fmtN(employees.length)+' موظف · صافي '+fmtN(Math.round(T.net))+' جنيه',
         row('مرتب أساسي', fmtN(Math.round(T.monthly)), T.monthly/mx*100, 'linear-gradient(90deg,#f472b6,#db2777)')
       + row('إضافي وحوافز', fmtN(Math.round(extras)), extras/mx*100, 'linear-gradient(90deg,#fbbf24,#d97706)')
       + row('تأمينات', fmtN(Math.round(T.ins)), T.ins/mx*100, 'linear-gradient(90deg,#5eead4,#0d9488)')
-      + row('خصومات', fmtN(Math.round(T.ded)), T.ded/mx*100, 'linear-gradient(90deg,#f87171,#dc2626)'));
+      + row('خصومات', fmtN(Math.round(T.ded)), T.ded/mx*100, 'linear-gradient(90deg,#f87171,#dc2626)')
+      + ((employees.length-T.n)>0? '<div class="v162-note">'+fmtN(T.n)+' موظف ليهم مرتب في الشهر ده من إجمالي '+fmtN(employees.length)+' مسجلين — '+fmtN(employees.length-T.n)+' موقوفين ومش داخلين في مرتب الشهر.</div>' : ''));
     return out;
   }
 
@@ -9756,7 +9789,7 @@ details.v12-extra[open]{display:block}
     }
   }catch(e){}
 
-  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.1'; }catch(e){}
+  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.2'; }catch(e){}
 
   try{ render(true); }catch(e){}
 })();
