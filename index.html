@@ -273,6 +273,25 @@ table.rep td.lo{background:rgba(192,32,47,.16) !important}
 .undobar .utxt.muted{font-weight:600;color:var(--muted)}
 .undobar .ubtn{padding:10px 15px;border-radius:12px;border:none;background:var(--blue);color:#fff;
   font-size:13px;font-weight:800;cursor:pointer;flex:none}
+/* v16.8 — شيت «بيشتري إيه؟» */
+.cihead{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.cicl{font-size:12.5px;font-weight:800;color:var(--muted)}
+.cipick{margin:0 0 12px}
+.cikpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.cikpi{background:var(--panel2);border:1px solid var(--border);border-radius:12px;padding:9px 11px}
+.cikpi b{display:block;font-size:15px;font-weight:800}
+.cikpi span{font-size:11px;color:var(--muted);font-weight:700}
+.cisub{font-size:12px;font-weight:800;color:var(--muted);margin:12px 0 6px}
+.cirow{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.ciname{flex:0 0 40%;font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cib{flex:1;height:9px;border-radius:99px;background:var(--panel2);overflow:hidden}
+.cib i{display:block;height:100%;border-radius:99px}
+.cival{flex:0 0 auto;font-size:11.5px;font-weight:800;color:var(--muted);min-width:78px;text-align:left}
+.cinote{font-size:11.5px;color:var(--muted);line-height:1.7;margin-top:10px}
+.cimons{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.cimon{font-size:11px;font-weight:800;background:var(--panel2);border:1px solid var(--border);
+  border-radius:8px;padding:4px 8px;color:var(--muted)}
+.cimon b{color:var(--text)}
 .okmsg{background:rgba(21,128,61,.1);color:#15803d;border:1px solid rgba(21,128,61,.3);
   border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;margin-bottom:10px}
 
@@ -1228,7 +1247,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.7</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.8</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4592,10 +4611,87 @@ function custBrChips(c){
 function custCardHtml(c, showTag){
   return `<div class="card custcard" id="cc_${c.id}">
     <div class="ctop"><div class="name">${esc(c.name)}</div>
-      <div class="act"><button title="دمج في اسم تاني" onclick="mergeCustomerSheet('${c.id}')">🔗</button>
+      <div class="act"><button title="بيشتري إيه؟" onclick="openCustInfo('${c.id}')">${ico('chart')}</button><button title="دمج في اسم تاني" onclick="mergeCustomerSheet('${c.id}')">🔗</button>
       <button title="تعديل" onclick="editCustomer('${c.id}')">✏️</button><button title="حذف" onclick="delCustomer('${c.id}')">🗑️</button></div></div>
     <div class="cbot">${showTag? `<span class="gtag">${custIcon(custOf(c))} ${custName(custOf(c))}${custBrOf(c)? ' · '+brName(custBrOf(c)):''}</span>`:''}
       ${custChips(c)}${custBrChips(c)}</div></div>`;
+}
+/* ═══ v16.8 — «بيشتري إيه؟»: تفاصيل مشتريات العميل من الشيت المستورد ═══ */
+const CUST_CAT_COL={'كرافت لاين':'#2563eb','نيو لاين':'#0ea5e9','كومبن':'#7c3aed','اكسسوارات':'#f59e0b',
+  'جيفز':'#ec4899','ابواب':'#16a34a','أخرى':'#64748b','غير معروف':'#94a3b8'};
+function custSalesByName(name){
+  const out=[];
+  salesMonths().forEach(mo=>{ const v=(monthlySales[mo]||{})[name]; if(v) out.push({mo:mo, val:v}); });
+  return out.sort((a,b)=> a.mo<b.mo? -1 : (a.mo>b.mo? 1 : 0));
+}
+function custCats(name){
+  const tot={};
+  salesMonths().forEach(mo=>{
+    const bs=(monthlySector[mo]||{})[name]; if(!bs) return;
+    Object.keys(bs).forEach(k=>{ const col=secColOf(k); tot[col]=(tot[col]||0)+(bs[k]||0); });
+  });
+  return Object.keys(tot).map(k=>({k:k, v:tot[k]})).sort((a,b)=> b.v-a.v);
+}
+function custDoorItems(name){
+  const tot={};
+  salesMonths().forEach(mo=>{
+    const d=(monthlyDoors[mo]||{})[name]; if(!d) return;
+    Object.keys(d).forEach(it=>{ const o=d[it]||{}; if(!isDoorItem(it,o.sub)) return;
+      const r=tot[it]=tot[it]||{qty:0,val:0}; r.qty+=(o.qty||0); r.val+=(o.val||0); });
+  });
+  return Object.keys(tot).map(k=>({name:k, qty:tot[k].qty, val:tot[k].val})).sort((a,b)=> b.val-a.val);
+}
+function ciBar(pct, color){
+  return `<div class="cib"><i style="width:${Math.max(3,Math.min(100,pct))}%;background:${color}"></i></div>`;
+}
+function ciRow(name, val, pct, color){
+  return `<div class="cirow"><div class="ciname">${esc(name)}</div>${ciBar(pct,color)}
+    <div class="cival">${repFmt(Math.round(val))} · ${Math.round(pct)}%</div></div>`;
+}
+function custInfoHtml(id){
+  const c=customers.find(x=>x.id===id); if(!c) return '';
+  const months=custSalesByName(c.name);
+  const total=months.reduce((a,b)=>a+b.val,0);
+  const cats=custCats(c.name), catTot=cats.reduce((a,b)=>a+b.v,0)||1;
+  const wh=custWhTotals(c.name), whTot=Object.keys(wh).reduce((a,k)=>a+(wh[k]||0),0)||1;
+  const doors=custDoorItems(c.name);
+  const last=months.length? months[months.length-1] : null;
+  const cls=custOf(c);
+  const pick=`<div class="clsrow cipick">${CLS_OPTS.map(o=>{
+    const on=(o===cls);
+    return `<button class="clschip${on?' on':''}" onclick="sheetPickCls('${c.id}','${o}')">${on?'✓ ':''}${CLS_LABEL[o]||CLS_SHORT[o]||o}</button>`;
+  }).join('')}</div>`;
+  const head=`<div class="cihead"><span class="cicl">التصنيف الحالي:
+    <b>${cls? custName(cls) : 'غير مصنف'}</b>${cls==='مبيعات جملة'? ' · فرع '+brName(custBrEff(c)) : ''}</span></div>`;
+  if(!months.length){
+    return `<h3>بيشتري إيه؟ — ${esc(c.name)}</h3>${head}${pick}
+      <div class="warn">مفيش مبيعات مسجّلة للعميل ده في الشهور المرفوعة — ارفع شيت فيه مبيعاته وارجع بص.</div>`;
+  }
+  const kpis=`<div class="cikpis">
+    <div class="cikpi"><b>${repFmt(Math.round(total))}</b><span>إجمالي مشترياته</span></div>
+    <div class="cikpi"><b>${months.length} شهر</b><span>آخرها ${esc(moName(last.mo))} · ${repFmt(Math.round(last.val))}</span></div></div>`;
+  const catRows=cats.map(x=> ciRow(x.k, x.v, (x.v/catTot)*100, CUST_CAT_COL[x.k]||'#64748b')).join('');
+  const whKeys=Object.keys(wh).filter(k=> (wh[k]||0)>0).sort((a,b)=> wh[b]-wh[a]);
+  const whRows=(cls==='مبيعات جملة' || whKeys.length>1)
+    ? whKeys.map(k=> ciRow(BR_LABEL[k]||k, wh[k], (wh[k]/whTot)*100, '#0ea5e9')).join('') : '';
+  const doorRows=doors.slice(0,6).map((d,i)=> `<div class="cirow"><div class="ciname">${esc(d.name)}</div>
+    <div class="cival" style="min-width:0;flex:1;text-align:left">${fmtN(d.qty)} وحدة · ${repFmt(Math.round(d.val))}</div></div>`).join('');
+  const monRows=months.slice(-6).map(m=> `<span class="cimon">${esc(moName(m.mo))} <b>${shortNum(m.val)}</b></span>`).join('');
+  return `<h3>بيشتري إيه؟ — ${esc(c.name)}</h3>${head}${pick}${kpis}
+    <div class="cisub">توزيع مشترياته على الفئات</div>${catRows}
+    ${whRows? `<div class="cisub">المخزن اللي بياخد منه</div>${whRows}`:''}
+    ${doorRows? `<div class="cisub">أصناف الأبواب اللي بياخدها</div>${doorRows}`:''}
+    <div class="cisub">آخر الشهور</div><div class="cimons">${monRows}</div>
+    <p class="cinote">الأرقام دي من شيت المبيعات اللي اترفع — صافي بعد المردود. تفاصيل الأصناف متسجّلة للأبواب بس، باقي الفئات بتتجمع على مستوى الفئة.</p>
+    <div class="f-actions"><button class="btn-cancel" onclick="closeSheet()">تمام</button></div>`;
+}
+function openCustInfo(id){
+  const html=custInfoHtml(id); if(!html) return;
+  openSheet(html);
+}
+function sheetPickCls(id, cls){
+  moveCust(id, cls);
+  const html=custInfoHtml(id); if(html) openSheet(html);
 }
 function custTabsHtml(){
   return `<div class="stabs custabs">${custGroups().map(g=>{
@@ -10331,7 +10427,7 @@ details.v12-extra[open]{display:block}
     }
   }catch(e){}
 
-  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.7'; }catch(e){}
+  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.8'; }catch(e){}
 
   try{ render(true); }catch(e){}
 })();
