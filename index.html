@@ -1228,7 +1228,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.6</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.7</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -9839,9 +9839,12 @@ details.v12-extra[open]{display:block}
   };
 
   /* ══════════ المبيعات: ملخص أرقام واضح من أول الشاشة ══════════ */
+  /* v16.7 — الكروت والداشبورد في تاب «التقارير» بس */
+  window.salesOnReports = function(){ var s = load('_salesTab_', null); return s===null || s===2; };
   var _v15sales = renderSales;
   renderSales = function(m){
     _v15sales(m);
+    if(!salesOnReports()) return;
     try{
       var ds = m.querySelectorAll('details.v12-extra');
       for(var i=0;i<ds.length;i++){ ds[i].remove(); }
@@ -9852,7 +9855,7 @@ details.v12-extra[open]{display:block}
         {v: fmtN(S.months), l:'شهر مرفوع', c:'#8B5CF6'},
         {v: S.unc ? fmtN(S.unc) : '✓', l: S.unc ? 'عميل غير مصنّف' : 'كله مصنّف', c: S.unc ? '#D97706' : '#0F9D58'}
       ];
-      m.insertAdjacentHTML('afterbegin', '<div class="stats">' + cards.map(function(c){
+      (m.querySelector('#st_content')||m).insertAdjacentHTML('afterbegin', '<div class="stats">' + cards.map(function(c){
         return '<div class="stat" style="--c:' + c.c + '"><b>' + c.v + '</b><span>' + esc(c.l) + '</span></div>';
       }).join('') + '</div>');
     }catch(e){}
@@ -10213,7 +10216,8 @@ details.v12-extra[open]{display:block}
   var _sales=renderSales;
   renderSales=function(m){
     _sales(m);
-    try{ var s0=m.querySelector('.stats'); if(s0) s0.insertAdjacentHTML('afterend', salesDash()); else m.insertAdjacentHTML('afterbegin', salesDash()); }
+    if(!salesOnReports()) return;
+    try{ var host=m.querySelector('#st_content')||m; var s0=host.querySelector('.stats'); if(s0) s0.insertAdjacentHTML('afterend', salesDash()); else host.insertAdjacentHTML('afterbegin', salesDash()); }
     catch(e){ console.error('v16 sales', e); }
   };
   var _pay=renderPayroll;
@@ -10327,7 +10331,7 @@ details.v12-extra[open]{display:block}
     }
   }catch(e){}
 
-  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.6'; }catch(e){}
+  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.7'; }catch(e){}
 
   try{ render(true); }catch(e){}
 })();
