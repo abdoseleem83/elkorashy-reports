@@ -1247,7 +1247,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.10</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.11</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -1502,6 +1502,7 @@ let custAlias = load('custAlias_v1', {});            // اسم قديم ← ال
 let secCfg = load('secCfg_v1', {});                  // القطاع ← {name: اسم بديل, hide: مخفي}
 let bktMove = load('bktMove_v1', {});                // صنف ← عمود/بند مخصص في ملخص الأوردر
 let secMove = load('secMove_v1', {});                // مجموعة رئيسية ← العمود اللي تروحه
+let unkMoves = load('unkMoves_v1', []);              // سجل نقل أصناف «غير معروف» (للرجوع)
 let secMerge = load('secMerge_v1', {});              // عمود ← العمود اللي اتدمج فيه (دمج أعمدة بالاسم الموحّد)
 let doorCodeMap = load('doorCodeMap_v1', {});        // اسم صنف الباب ← كود بالإيد
 let doorHide = load('doorHide_v1', []);              // أصناف اتشالت من تقارير الأبواب
@@ -1641,7 +1642,7 @@ function secDelCol(k){
   if(!confirm('حذف عمود «'+secLabel(k)+'»؟ البنود اللي فيه هترجع لأعمدتها الأصلية.')) return;
   Object.keys(secMove).forEach(g=>{ if(secMove[g]===k) delete secMove[g]; });
   delete secCfg[k]; save('secMove_v1',secMove); save('secCfg_v1',secCfg);
-  closeSheet(); render(true); toast('اتحذف العمود');
+  closeSheet(); render(); toast('اتحذف العمود');
 }
 /* الصنف بالاسم بالظبط، ولو مفيش بالبصمة (مسافة، أ/ا، ة/ه) */
 let _itNorm=null, _itNormFor=null;
@@ -1658,9 +1659,36 @@ function itemFind(n){
    البند ممكن يكون مجموعة رئيسية (شهور اترفعت من v6.4) أو اسم قطاع
    متجمّع زي «أخرى» (شهور اترفعت قبل كده — ساعتها كل المجموعات اللي
    مش ليها عمود كانت بتتحط فيه). بنحسب بس الشهور اللي البند موجود فيها. */
+/* v16.11 — أصناف «غير معروف» باسمها ومبلغها، عشان تظهر وتتنقل لعمودها.
+   المصدر بالترتيب: (١) أصناف الشيت المرفوعة من v16.11 وطالع وعليها علامة unk،
+   (٢) أصناف مش مسجّلة في «الأصناف» أو من غير قطاع،
+   (٣) الشهور القديمة: مطابقة بالمبلغ — صنف واحد قيمته الشهرية = مبلغ «غير معروف» في الشهر ده. */
+function secUnkItems(){
+  const agg={}, mos=[], noDetail=[], src={};
+  salesMonths().forEach(mo=>{
+    const byC=monthlySector[mo]||{};
+    let unk=0; Object.keys(byC).forEach(c=>{ unk += (byC[c]||{})['غير معروف']||0; });
+    if(!unk) return;
+    mos.push(mo);
+    const its=monthlyItems[mo];
+    if(!its){ noDetail.push(mo); return; }
+    let flagged=false;
+    Object.keys(its).forEach(n=>{
+      const d=its[n]||{}, it=itemFind(n);
+      if(d.unk || !it || !it.mainGroup){ agg[n]=(agg[n]||0)+(d.val||0); src[n]='شيت'; flagged=true; }
+    });
+    if(flagged) return;
+    const cand=Object.keys(its).filter(n=> Math.abs((its[n].val||0)-unk) < 1);
+    if(cand.length===1){ agg[cand[0]]=(agg[cand[0]]||0)+(its[cand[0]].val||0); src[cand[0]]='مطابقة'; }
+  });
+  return { list:Object.keys(agg).map(n=>({name:n, val:agg[n], grp:src[n]||''}))
+             .filter(r=> Math.round(r.val)).sort((a,b)=> b.val-a.val),
+           mos, noDetail, legacy:false };
+}
 function secGroupItems(key){
+  if(key==='غير معروف') return secUnkItems();
   const isMG = items.some(i=> i.mainGroup===key);
-  const match = it=> key==='غير معروف' ? !it
+  const match = it=> key==='غير معروف' ? (!it || !it.mainGroup || it.mainGroup===key)
     : !!it && (isMG ? it.mainGroup===key : (SECTOR_MAP[it.mainGroup]||'أخرى')===key);
   const agg={}, mos=[], noDetail=[];
   salesMonths().forEach(mo=>{
@@ -1682,18 +1710,98 @@ function secItemsHtml(key, back){
     ? `<div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin:4px 0 6px">البند ده متجمّع من شهور اترفعت بنسخة قديمة
         (${r.mos.map(moName).join('، ')}). عشان يتفصل لمجموعاته وتقدر تنقل كل مجموعة لعمود لوحدها — ارفع شيت الشهور دي تاني.</div>` : '';
   const nod = r.noDetail.length ? `<div style="font-size:11.5px;color:var(--muted)">شهور مفيهاش تفصيل أصناف: ${r.noDetail.map(moName).join('، ')}</div>` : '';
-  if(!r.list.length) return nod || `<div class="empty" style="padding:10px">مفيش تفصيل أصناف للبند ده</div>`;
-  return note + `<div style="max-height:40vh;overflow:auto">${r.list.slice(0,150).map(x=>
-    `<div onclick="itemGroupSheet(${jsArg(x.name)},${jsArg(back||'')})" style="display:flex;gap:8px;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--border);font-size:12px;cursor:pointer">
-      <span style="min-width:0">✏️ ${esc(x.name)}${r.legacy&&x.grp?`<span style="color:var(--muted);font-size:11px"> · ${esc(x.grp)}</span>`:''}</span>
+  if(!r.list.length){
+    if(key==='غير معروف') return (nod? nod+'<br>':'') + `<div class="empty" style="padding:10px;line-height:1.75">مفيش تفصيل أصناف للبند ده.
+      السبب: مبيعات البند ده أصنافها مكتوب لها «غير معروف» في عمود القطاع بالشيت${r.mos.length? ' ('+r.mos.map(moName).join('، ')+')':''}،
+      والأصناف نفسها مسجّلة في «الأصناف» تحت قطاع تاني. الشيت مفيهوش عمود قطاع لكل صنف، فمش ممكن نعرف كل صنف لوحده من المرفوع.
+      عايز التفصيل؟ كمّل عمود القطاع في الشيت وارفع الشهور دي تاني.</div>`;
+    return nod || `<div class="empty" style="padding:10px">مفيش تفصيل أصناف للبند ده</div>`;
+  }
+  const unkNote = key==='غير معروف'
+    ? `<div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin:4px 0 6px">دوس على الصنف تنقله لعموده، والمبلغ يتحرك معاه في كل الشهور.</div>` : '';
+  return note + unkNote + `<div style="max-height:40vh;overflow:auto">${r.list.slice(0,150).map(x=>
+    `<div onclick="${key==='غير معروف'? `unkItemMoveSheet(${jsArg(x.name)},${jsArg(back||'')})` : `itemGroupSheet(${jsArg(x.name)},${jsArg(back||'')})`}" style="display:flex;gap:8px;justify-content:space-between;padding:7px 2px;border-bottom:1px solid var(--border);font-size:12px;cursor:pointer">
+      <span style="min-width:0">${key==='غير معروف'?'↗️':'✏️'} ${esc(x.name)}${x.grp&&key==='غير معروف'?`<span style="color:var(--muted);font-size:11px"> · ${esc(x.grp)}</span>`:(r.legacy&&x.grp?`<span style="color:var(--muted);font-size:11px"> · ${esc(x.grp)}</span>`:'')}</span>
       <b style="color:var(--blue);white-space:nowrap;font-variant-numeric:tabular-nums">${repFmt(x.val)}</b></div>`).join('')}
     ${r.list.length>150?`<div style="font-size:11.5px;color:var(--muted);padding:6px">+${r.list.length-150} صنف تاني</div>`:''}</div>` + nod;
+}
+/* نقل صنف من «غير معروف» لعموده: بيحرّك مبلغه في الشهور اللي هو فيها
+   من مفتاح «غير معروف» لمفتاح العمود، في البيانات المخزّنة نفسها،
+   فكل التقارير والأرقام بتتحدّث. وكل عملية بتتسجل عشان تقدر ترجعها. */
+function unkItemMonths(name){
+  const out=[];
+  salesMonths().forEach(mo=>{
+    const byC=monthlySector[mo]||{};
+    let unk=0; Object.keys(byC).forEach(c=>{ unk += (byC[c]||{})['غير معروف']||0; });
+    const d=(monthlyItems[mo]||{})[name];
+    if(unk>0 && d && Math.round(d.val||0)) out.push({mo, val:d.val||0, unk});
+  });
+  return out;
+}
+function unkItemMoveSheet(name, back){
+  const ms=unkItemMonths(name);
+  const tot=ms.reduce((a,x)=> a+Math.min(x.val, x.unk), 0);
+  const cols=secAllCols().filter(c=> c!=='غير معروف' && !secHidden(c));
+  openSheet(`<h3>نقل «${esc(name)}»</h3>
+    <div style="font-size:12px;color:var(--muted);line-height:1.7;margin:0 0 8px">
+      المبلغ اللي هيتنقل: <b style="color:var(--blue)">${repFmt(tot)}</b><br>
+      الشهور: ${ms.map(x=> moName(x.mo)).join('، ') || '—'}<br>
+      اختار العمود اللي الصنف رايح له.</div>
+    <div class="clsrow" style="flex-wrap:wrap">${cols.map(c=>
+      `<button class="clschip" onclick="unkItemMove(${jsArg(name)},${jsArg(c)},${jsArg(back||'')})">${esc(secLabel(c))}</button>`).join('')}</div>
+    <div class="f-actions"><button class="btn-cancel" onclick="${back? `secSheet(${jsArg(back)})` : 'closeSheet()'}">رجوع</button></div>`);
+}
+function unkItemMove(name, toCol, back){
+  const log=[]; let moved=0;
+  salesMonths().forEach(mo=>{
+    const byC=monthlySector[mo]||{};
+    const d=(monthlyItems[mo]||{})[name]; if(!d) return;
+    let unk=0; Object.keys(byC).forEach(c=>{ unk += (byC[c]||{})['غير معروف']||0; });
+    if(unk<=0.005) return;
+    let left=Math.min(Math.abs(d.val||0), unk); if(left<=0.005) return;
+    const custs=Object.keys(byC).filter(c=> (byC[c]||{})['غير معروف'])
+      .map(c=>[c, byC[c]['غير معروف']]).sort((a,b)=> b[1]-a[1]);
+    custs.forEach(pr=>{
+      if(left<=0.005) return;
+      const take=Math.min(pr[1], left);
+      byC[pr[0]]['غير معروف'] -= take;
+      if(Math.abs(byC[pr[0]]['غير معروف'])<0.005) delete byC[pr[0]]['غير معروف'];
+      byC[pr[0]][toCol]=(byC[pr[0]][toCol]||0)+take;
+      const w=(monthlyWh[mo]||{})[pr[0]];
+      if(w){ Object.keys(w).forEach(wk=>{ const b=w[wk]||{}; if(!b['غير معروف']) return;
+        const t2=Math.min(b['غير معروف'], take); b['غير معروف']-=t2; b[toCol]=(b[toCol]||0)+t2;
+        if(Math.abs(b['غير معروف'])<0.005) delete b['غير معروف']; }); }
+      log.push({mo, c:pr[0], v:take});
+      moved+=take; left-=take;
+    });
+  });
+  save('monthlySector_v1', monthlySector); save('monthlyWh_v1', monthlyWh);
+  unkMoves.unshift({item:name, to:toCol, at:Date.now(), moved:moved, log:log});
+  save('unkMoves_v1', unkMoves);
+  toast(moved? ('اتنقل «'+name+'» لعمود «'+secLabel(toCol)+'» — '+repFmt(moved)) : 'مفيش مبلغ اتنقل');
+  if(back) secSheet(back); else { closeSheet(); render(); }
+}
+function unkUndoLast(){
+  const m=unkMoves[0]; if(!m) return;
+  m.log.forEach(x=>{
+    const byC=(monthlySector[x.mo]||{})[x.c]; if(!byC) return;
+    byC['غير معروف']=(byC['غير معروف']||0)+x.v;
+    if(byC[m.to]){ byC[m.to]-=x.v; if(Math.abs(byC[m.to])<0.005) delete byC[m.to]; }
+    const w=(monthlyWh[x.mo]||{})[x.c];
+    if(w){ Object.keys(w).forEach(wk=>{ const b=w[wk]||{}; if(!b[m.to]) return;
+      const t2=Math.min(b[m.to], x.v); b[m.to]-=t2; b['غير معروف']=(b['غير معروف']||0)+t2;
+      if(Math.abs(b[m.to])<0.005) delete b[m.to]; }); }
+  });
+  save('monthlySector_v1', monthlySector); save('monthlyWh_v1', monthlyWh);
+  unkMoves.shift(); save('unkMoves_v1', unkMoves);
+  toast('اترجّع النقل'); closeSheet(); render();
 }
 function secSheet(k){
   const gs=secGroups(k), cols=secAllCols(), unk = k==='غير معروف' ? unknownItems() : [];
   const cfg=secCfg[k]||{};
   const cntOf = g=> secGroupItems(g).list.length;
   openSheet(`<h3>عمود «${esc(secLabel(k))}»</h3>
+    <div style="font-size:11.5px;color:var(--muted);line-height:1.6;margin:0 0 6px">أرقام البنود هنا لكل العملاء (موزعين + جملة + خاصة/أبواب/مستبعد). عمود التقرير اللي فتحت منه الشيت ممكن يكون أقل، لأنه بيحسب الموزعين والجملة بس.</div>
     <div class="f-row"><label>اسم العمود</label>
       <input id="sc_name" value="${esc(cfg.name||k)}" placeholder="${esc(k)}"></div>
     ${gs.length? `<div class="t3lbl">البنود اللي تحته — دوس على البند تشوف أصنافه، ودوس على عمود تنقله له</div>
@@ -1727,16 +1835,16 @@ function secSave(k){
   secCfg[k]=Object.assign({}, secCfg[k], {name: (v && v!==k)? v : ''});
   if(!secCfg[k].name) delete secCfg[k].name;
   if(!Object.keys(secCfg[k]).length) delete secCfg[k];
-  save('secCfg_v1',secCfg); closeSheet(); render(true); toast('اتحفظ');
+  save('secCfg_v1',secCfg); closeSheet(); render(); toast('اتحفظ');
 }
 function secHide(k){
   secCfg[k]=Object.assign({}, secCfg[k], {hide:true});
-  save('secCfg_v1',secCfg); closeSheet(); render(true);
+  save('secCfg_v1',secCfg); closeSheet(); render();
   toast('اتخفى «'+secLabel(k)+'» — ترجّعه من زرار الأعمدة المخفية');
 }
 function secShow(k){
   if(secCfg[k]){ delete secCfg[k].hide; if(!Object.keys(secCfg[k]).length) delete secCfg[k]; }
-  save('secCfg_v1',secCfg); render(true);
+  save('secCfg_v1',secCfg); render();
 }
 /* شريط فوق تقارير القطاعات: زرار «الأعمدة» بيوريك كل عمود — ظاهر ولا
    مخفي ولا فاضي (مفيش مبيعات في الشهور المختارة، فبيختفي لوحده) */
@@ -2847,7 +2955,7 @@ function renderItems(m){
   else if(st===1) renderGvCodes($('#it_content'));
   else renderUnits($('#it_content'));
 }
-function setItemsTab(n){ const cur=load('_itemsTab_',null); save('_itemsTab_', cur===n?null:n); q=''; render(true); }
+function setItemsTab(n){ const cur=load('_itemsTab_',null); save('_itemsTab_', cur===n?null:n); q=''; render(); }
 function renderItemsList(m){
   const list = items.filter(i => !q || arMatch_((i.name||'')+' '+(i.mainGroup||''), q));
   const groups = [...new Set(list.map(i=>i.mainGroup||'بدون'))];
@@ -3095,7 +3203,7 @@ function whRestore(tid){
   if(t.draft && typeof invDraft!=='undefined'){ invDraft[w.id]=t.draft; save('invDraft_v1',invDraft); }
   save('warehouses_v1',warehouses);
   if(tid.indexOf('bk:')!==0){ whTrash=whTrash.filter(x=>x.tid!==tid); save('whTrash_v1',whTrash); }
-  closeSheet(); render(true); toast('اتسترجع مخزن «'+w.name+'»');
+  closeSheet(); render(); toast('اتسترجع مخزن «'+w.name+'»');
 }
 
 /* مخازن متكررة بنفس الاسم: بندمجها في واحد — الأرصدة والنواقص
@@ -3150,7 +3258,7 @@ function mergeDupWarehouse(name){
   save('warehouses_v1',warehouses); save('whStock_v1',whStock);
   save('whShortage_v1',whShortage); save('invCounts_v1',invCounts);
   if(ids.has(load('_whTab_',null))) save('_whTab_', keep.id);
-  render(true); toast('اتدمجوا في مخزن واحد');
+  render(); toast('اتدمجوا في مخزن واحد');
 }
 function dupWhBar(){
   const d=dupWarehouses(); if(!d.length) return '';
@@ -3207,10 +3315,10 @@ function whOverview(){
         ${c.s?`<em style="display:block;margin-top:4px;font-size:11px">🧾 ${c.s} صنف ناقص</em>`:''}</div>`).join('')
     + `</div></div><div class="empty" style="margin-top:10px">اضغط على مخزن من فوق أو من العمود</div>`;
 }
-function setWhTab(id){ const cur=load('_whTab_',null); save('_whTab_', cur===id?null:id); save('_whSub_',null); render(true); }
+function setWhTab(id){ const cur=load('_whTab_',null); save('_whTab_', cur===id?null:id); save('_whSub_',null); render(); }
 // تبويب «مقارنات»: جواه التلات مقارنات
 const CMP_VIEWS = [{id:'compare',name:'⚖️ الفروع'},{id:'colors',name:'🎨 الألوان'},{id:'gvbox',name:'📦 جيفز بالكراتين'},{id:'neg',name:'➖ أرصدة سالبة'}];
-function setCmpView(id){ const cur=load('_cmpView_',null); save('_cmpView_', cur===id?null:id); render(true); }
+function setCmpView(id){ const cur=load('_cmpView_',null); save('_cmpView_', cur===id?null:id); render(); }
 function renderCompareHub(m){
   const v = load('_cmpView_', null);
   m.innerHTML = tabStrip(CMP_VIEWS.map(x=>({k:x.id,name:x.name})), v, k=>`setCmpView('${k}')`)
@@ -3232,7 +3340,7 @@ function hubCards(list){
     <div><div class="hn">${esc(x.n)}</div><div class="hd">${esc(x.d)}</div></div><span class="hg">‹</span></div>`).join('')}</div>`;
 }
 
-function setWhSub(n){ const cur=load('_whSub_',null); save('_whSub_', cur===n?null:n); render(true); }
+function setWhSub(n){ const cur=load('_whSub_',null); save('_whSub_', cur===n?null:n); render(); }
 
 function normUnit(u){ return String(u||'').trim().replace(/ه$/,'ة'); }
 function pieceBreakdown(name, s){
@@ -3406,7 +3514,7 @@ function resetShortage(whId){
   delete whShortage[whId];
   save('whShortage_v1', whShortage);
   toast('اتصفّر — ابدأ من جديد');
-  render(true);
+  render();
 }
 function setOrderDate(whId, val){ const d=load('whOrderDate_v1',{}); d[whId]=val; save('whOrderDate_v1',d); }
 function renderWhShortage(m, whId){
@@ -3805,7 +3913,7 @@ function doMergeCustomer(id){
   if(!target.cls && from.cls) target.cls=from.cls;
   customers=customers.filter(x=>x.id!==id);
   save('customers_v1',customers); save('custAlias_v1',custAlias);
-  closeSheet(); render(true); toast('اتدمج في '+to);
+  closeSheet(); render(); toast('اتدمج في '+to);
 }
 function mergeCustomerNames(a, b){
   Object.keys(monthlySales).forEach(mo=>{ const m2=monthlySales[mo];
@@ -3862,9 +3970,9 @@ const SALES_GROUPS={sec:['dist','distsec','distblk'],door:['doorcode','distdoor'
 function setSalesGroup(g){ const ids=SALES_GROUPS[g]||[]; const cur=load('_salesRep_',null);
   if(ids.indexOf(cur)>=0){ save('_salesRep_',null); }       // نفس التاب: يتقفل
   else { const last=load('_salesGrpLast_'+g,null); save('_salesRep_', ids.indexOf(last)>=0?last:ids[0]); }
-  moOpen=false; qOpen=false; render(true); }
+  moOpen=false; qOpen=false; render(); }
 function setSalesReport(id){ for(const g in SALES_GROUPS){ if(SALES_GROUPS[g].indexOf(id)>=0 && SALES_GROUPS[g].length>1) save('_salesGrpLast_'+g,id); }
-  const cur=load('_salesRep_',null); save('_salesRep_', cur===id?null:id); moOpen=false; render(true); }
+  const cur=load('_salesRep_',null); save('_salesRep_', cur===id?null:id); moOpen=false; render(); }
 function renderSalesReportsHub(m){
   let v = load('_salesRep_', null);
   if(v && !SALES_REPORTS.some(x=>x.id===v)) v = null;      // تقرير اتشال
@@ -3923,18 +4031,18 @@ function toggleMo(mo){
   const all=monthsLive(); let sel=load('_moSel_',null) || all.slice();
   sel = sel.indexOf(mo)>=0 ? sel.filter(x=>x!==mo) : sel.concat([mo]);
   if(!sel.length){ toast('لازم شهر واحد على الأقل'); return; }
-  save('_moSel_', sel.length===all.length ? null : sel); render(true);
+  save('_moSel_', sel.length===all.length ? null : sel); render();
 }
 function pickQuarter(q){
   const sel=monthsLive().filter(mo=> Math.ceil(((moNum(mo)-1)%12+1)/3)===q);
   if(!sel.length){ toast('مفيش شهور في الربع ده'); return; }
-  save('_moSel_', sel); if(load('_moGroup_','month')!=='quarter') save('_moGroup_','month'); qOpen=false; render(true);
+  save('_moSel_', sel); if(load('_moGroup_','month')!=='quarter') save('_moGroup_','month'); qOpen=false; render();
 }
 let moOpen=false, qOpen=false;
-function toggleQPanel(){ if(load('_moGroup_','month')!=='quarter'){ save('_moGroup_','quarter'); qOpen=true; } else qOpen=!qOpen; moOpen=false; render(true); }
-function toggleMoPanel(){ moOpen=!moOpen; qOpen=false; render(true); }
-function allMonths(){ qOpen=false; save('_moSel_', null); render(true); }
-function setMoGroup(g){ qOpen=false; save('_moGroup_', g); render(true); }
+function toggleQPanel(){ if(load('_moGroup_','month')!=='quarter'){ save('_moGroup_','quarter'); qOpen=true; } else qOpen=!qOpen; moOpen=false; render(); }
+function toggleMoPanel(){ moOpen=!moOpen; qOpen=false; render(); }
+function allMonths(){ qOpen=false; save('_moSel_', null); render(); }
+function setMoGroup(g){ qOpen=false; save('_moGroup_', g); render(); }
 function periodBar(){
   const all=monthsLive(); if(all.length<2) return '';
   const sel=load('_moSel_',null), grp=load('_moGroup_','month');
@@ -3964,7 +4072,7 @@ function toggleArchiveMonth(mo){
   else salesArchive = salesArchive.concat([mo]);
   save('salesArchive_v1', salesArchive);
   toast(isArchived(mo)? 'اتأرشف '+moName(mo) : 'رجع '+moName(mo));
-  render(true);
+  render();
 }
 /* مربعات أول تلاتة فوق التقرير */
 function topBoxes(list, label){
@@ -4417,7 +4525,7 @@ function noCodeSave(names){
     const v=(el.value||'').trim().toUpperCase();
     if(v){ doorCodeMap[nm]=v; n++; }
   });
-  save('doorCodeMap_v1',doorCodeMap); closeSheet(); render(true);
+  save('doorCodeMap_v1',doorCodeMap); closeSheet(); render();
   toast(n? ('اتحفظ '+n+' كود') : 'مفيش أكواد اتكتبت');
 }
 /* الضغط على الكود: يوري الأصناف اللي تحته وتقدر تغيّر كود أي صنف */
@@ -4437,7 +4545,10 @@ function buildDistDoors(){
   salesMonths().forEach(mo=>{
     const k=moCol[mo];
     Object.entries(monthlyDoors[mo]||{}).forEach(([cname, byItem])=>{
+      /* v16.11 — قرار المستخدم ٢٠٢٦-١٢-١٥: التقرير ده لعملاء «أبواب» بس،
+         فالموزعين وعملاء الجملة بيتشالوا منه. «خاصة» و«مستبعد» زي ما هما. */
       if(clsOfName[cname]==='مستبعد') return;
+      if(clsOfName[cname]==='موزع' || clsOfName[cname]==='مبيعات جملة') return;
       Object.entries(byItem).forEach(([nm,d])=>{
         if(!isDoorItem(nm, d.sub) || doorHide.indexOf(nm)>=0) return;   // نفس فلتر «أبواب بالكود»
         const r = rows[cname] = rows[cname] || {qty:0, val:0, by:{}};
@@ -4542,7 +4653,7 @@ function exportRep(id, kind){
   const body = `<div class="dx"><h2>${esc(md.title)}</h2><div class="sub">${todayStr()}</div>${docBoxesHtml(md)}${docTableHtml(md)}</div>`;
   if(kind==='p') exportDocPdf(body, file, true); else exportDocImage(body, file, true);
 }
-function setSalesTab(n){ const cur=load('_salesTab_',null); save('_salesTab_', cur===n?null:n); q=''; render(true); }
+function setSalesTab(n){ const cur=load('_salesTab_',null); save('_salesTab_', cur===n?null:n); q=''; render(); }
 /* ═══ v16.6 — العملاء: قسم منفصل لكل تصنيف، والعميل ينتقل على طول لما يتصنّف
    وقسم «جملة» بيتقسم فروعه (طنطا / الاسكندرية) من مخزن العميل في الشيت ═══ */
 const CUST_GROUPS=[
@@ -4874,7 +4985,7 @@ function delSalesMonth(mo){
   save('monthlySales_v1',monthlySales); save('monthlySector_v1',monthlySector);
   save('monthlyDoors_v1',monthlyDoors); save('monthlyItems_v1',monthlyItems); save('monthlyWh_v1',monthlyWh);
   save('salesArchive_v1',salesArchive);
-  toast('اتحذف '+moName(mo)); render(true);
+  toast('اتحذف '+moName(mo)); render();
 }
 /* ١) موزعين إجمالي — التصنيفات مجمّعة وكل موزع بسطر، عمود لكل شهر */
 function buildDistTotal(){
@@ -5018,7 +5129,8 @@ function importSales(file){
         if(wi>=0){ const wk=whKeyOf(row[wi]);
           const w=(P.whMap[cname]=P.whMap[cname]||{})[wk]=P.whMap[cname][wk]||{}; w[sector]=(w[sector]||0)+net; }
         if(iname){ const im=P.itemMap[iname]=P.itemMap[iname]||{qty:0,val:0};
-          im.val+=net; im.qty+=(qoi>=0? nz(row[qoi]) : 0)-(qii>=0? nz(row[qii]) : 0); }
+          im.val+=net; im.qty+=(qoi>=0? nz(row[qoi]) : 0)-(qii>=0? nz(row[qii]) : 0);
+          if(!it || !it.mainGroup) im.unk=1; }   // v16.11: صنف مالوش قطاع = بيظهر باسمه تحت «غير معروف»
         // تفصيل الأبواب: لازم الكمية والكود عشان تقارير الأبواب
         if(isDoor(it, iname)){
           const qty=(qoi>=0? nz(row[qoi]) : 0) - (qii>=0? nz(row[qii]) : 0);
@@ -6208,7 +6320,7 @@ function invSave(whId,itemId,btn){
   invGet(whId).counts[it.name]=cc; delete invDraftGet(whId)[it.name];
   save('invCounts_v1',invCounts); save('invDraft_v1',invDraft);
   if(card && card.dataset.move==='1'){ card.remove(); invRefresh(whId); }
-  else render(true);
+  else render();
   toast('اتحفظ ✅ — في «تم الجرد»');
 }
 function setInvDate(whId,v){ invGet(whId).date=v; save('invCounts_v1',invCounts); }
@@ -6392,7 +6504,7 @@ function invFltSheet(whId){
   /* في «تم الجرد» القطاعات = كل مجموعات الأصناف المجرودة، وفي «النتيجة» = المجموعات اللي فيها فروق */
   invFltNames = invView===2? [...new Set(invResult(whId).rows.map(x=>x.mg))].sort((a,b)=> ((a==='غير مصنف')-(b==='غير مصنف')) || a.localeCompare(b,'ar'))
                            : invByGroup(whId,true).map(g=>g.mg);
-  const kb=(v,t)=>`<button class="mochip${invFlt.kind===v?' on':''}" onclick="invFlt.kind='${v}';invFltSheet('${whId}');render(true)">${t}</button>`;
+  const kb=(v,t)=>`<button class="mochip${invFlt.kind===v?' on':''}" onclick="invFlt.kind='${v}';invFltSheet('${whId}');render()">${t}</button>`;
   openSheet(`<h3>🔽 فلتر نتيجة الجرد</h3>
     <div style="font-size:12.5px;color:var(--muted);margin:6px 0 4px">النوع</div>
     <div class="morow">${kb('all','الكل')}${kb('def','🔻 عجز')}${kb('exc','🔺 زيادة')}</div>
@@ -6402,8 +6514,8 @@ function invFltSheet(whId){
 }
 function invFltTog(i, whId){ const n=invFltNames[i]; if(n===undefined) return;
   if(invFlt.secs.has(n)) invFlt.secs.delete(n); else invFlt.secs.add(n);
-  invFltSheet(whId); render(true); }
-function invFltClear(whId){ invFlt={kind:'all', secs:new Set()}; closeSheet(); render(true); }
+  invFltSheet(whId); render(); }
+function invFltClear(whId){ invFlt={kind:'all', secs:new Set()}; closeSheet(); render(); }
 function renderInvResult(m, whId, head){
   const r=invResult(whId);
   const groups=invByGroup(whId);
@@ -6629,7 +6741,7 @@ async function ordGetOrders(){
     const d = await ordApi('?action=lookup&token=' + encodeURIComponent(tk));
     ordOrders = Array.isArray(d) ? d : [];
     ordMsg('');
-    render(true);
+    render();
   }catch(e){ ordMsg('<b style="color:var(--danger)">' + esc(ordErr(e)) + '</b>'); }
 }
 function ordErr(e){
@@ -6672,7 +6784,7 @@ function ordDeductStock(){
   });
   save('whStock_v1', whStock);
   toast('اتخصم ' + names.length + ' صنف من رصيد طنطا');
-  render(true);
+  render();
 }
 async function ordAutoMatch(){
   ordMsg('بيجيب أصناف برنامج الطلبات...');
@@ -6682,18 +6794,18 @@ async function ordAutoMatch(){
     m.auto.forEach(x=>{ ordMap[ordNorm(x.our)] = x.their; });
     save('ordMap_v1', ordMap);
     ordMsg('<b style="color:var(--ok)">اتربط ' + m.auto.length + ' صنف تلقائي.</b>');
-    render(true);
+    render();
   }catch(e){ ordMsg('<b style="color:var(--danger)">' + esc(ordErr(e)) + '</b>'); }
 }
 function ordSetName(our, their){
   const k = ordNorm(our);
   if(their) ordMap[k] = their; else delete ordMap[k];
-  save('ordMap_v1', ordMap); render(true);
+  save('ordMap_v1', ordMap); render();
 }
 function ordSkip(our){
   const k = ordNorm(our);
   if(ordMap[k] === '') delete ordMap[k]; else ordMap[k] = '';
-  save('ordMap_v1', ordMap); render(true);
+  save('ordMap_v1', ordMap); render();
 }
 
 function renderWhOrders(box){
@@ -6862,7 +6974,7 @@ function rsOpen(){
 function rsInput(v){
   if(!rsCtx) return;
   if(rsCtx.k==='gvr'){ rsQ=v; rsApplyGv(); return; }
-  clearTimeout(rsTimer); rsTimer=setTimeout(()=>{ q=v; render(true); }, 150);
+  clearTimeout(rsTimer); rsTimer=setTimeout(()=>{ q=v; render(); }, 150);
 }
 function rsApplyGv(){
   const rows=[...document.querySelectorAll('#gv_c .gvrow')]; let n=0;
@@ -6880,7 +6992,7 @@ function rsEnter(){
 function rsClose(){
   const pan=$('#rsPanel'); if(pan) pan.style.display='none';
   clearTimeout(rsTimer);
-  if(rsCtx && rsCtx.k==='inv'){ if(q){ q=''; render(true); } }
+  if(rsCtx && rsCtx.k==='inv'){ if(q){ q=''; render(); } }
   else { rsQ=''; rsApplyGv(); }
 }
 
@@ -7146,7 +7258,7 @@ function payTotals(rows){
 function setPayMonth(v){ if(!v) return; payMonth=v; save('_payMonth_',v); render(); }
 function setPayHalf(h){ payHalf=h; save('_payHalf_',h); render(); }
 function setPayKind(k){ payKind=k; save('_payKind_',k); render(); }
-function setPayTab(n){ const cur=load('_payTab_',null); save('_payTab_', cur===n?null:n); q=''; render(true); }
+function setPayTab(n){ const cur=load('_payTab_',null); save('_payTab_', cur===n?null:n); q=''; render(); }
 function payBar(allowMonth){
   const b=(h,t)=>`<button class="stab${payHalf===h?' on':''}" style="flex:1 1 0;padding:10px 6px" onclick="setPayHalf(${typeof h==='number'?h:"'m'"})">${t}</button>`;
   return `<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px"><span style="font-size:12.5px;color:var(--muted)">الشهر:</span>
@@ -7194,13 +7306,13 @@ const FIN_VIEWS=[
   {id:'seg',   name:'🏷️ توزيع القطاعات'},
 ];
 const FIN_DESC={tb:'ارفع ميزان المراجعة من إكسل وراجع الأرصدة لكل فترة.',isco:'قائمة الدخل للشركة كلها.',ispvc:'قائمة الدخل لقطاع PVC.',isfac:'قائمة الدخل للمصنع.',bs:'المركز المالي: الأصول والالتزامات وحقوق الملكية.',seg:'توزيع الحسابات على القطاعات.'};
-function setFinView(id){ const c=load('_finView_',null); save('_finView_', c===id?null:id); render(true); }
+function setFinView(id){ const c=load('_finView_',null); save('_finView_', c===id?null:id); render(); }
 async function finUnlock(){
   const v=($('#fin_pw').value||'').trim();
   if(!(await finPassOk(v))){ toast('كلمة السر غلط'); return; }
-  finUnlocked=true; closeSheet(); render(true);
+  finUnlocked=true; closeSheet(); render();
 }
-function finLock(){ finUnlocked=false; render(true); toast('اتقفلت'); }
+function finLock(){ finUnlocked=false; render(); toast('اتقفلت'); }
 function renderFinance(m){
   if(!finUnlocked){
     m.innerHTML = `<div class="lockbox"><b>القوائم المالية</b><p>الشاشة دي محمية بكلمة سر.</p>
@@ -7246,7 +7358,7 @@ function tbDepth(code, codes){
 }
 function finPeriods(){ return moSort(Object.keys(trialBal)); }
 function finCur(){ const p=load('_finPer_',null), ps=finPeriods(); return ps.indexOf(p)>=0? p : ps[ps.length-1]||null; }
-function setFinPeriod(p){ save('_finPer_',p); render(true); }
+function setFinPeriod(p){ save('_finPer_',p); render(); }
 function importTrialBalance(file){
   const r=new FileReader();
   r.onload=e=>{
@@ -7305,11 +7417,11 @@ function commitTrialBalance(){
   if(trialBal[per] && !confirm('ميزان '+moName(per)+' مرفوع قبل كده — تستبدله؟')) return;
   trialBal[per]=p.list; save('trialBal_v1',trialBal); if(finAdj[per]){ delete finAdj[per]; save('finAdj_v1',finAdj); } save('_finPer_',per);
   finAutoSeg(per);                                  // توزيع أوّلي على فروع PVC
-  pendingImport=null; closeSheet(); render(true); toast('اتحفظ ميزان '+moName(per));
+  pendingImport=null; closeSheet(); render(); toast('اتحفظ ميزان '+moName(per));
 }
 function delTrialBalance(per){
   if(!confirm('حذف ميزان '+moName(per)+'؟')) return;
-  delete trialBal[per]; save('trialBal_v1',trialBal); if(finAdj[per]){ delete finAdj[per]; save('finAdj_v1',finAdj); } render(true); toast('اتحذف');
+  delete trialBal[per]; save('trialBal_v1',trialBal); if(finAdj[per]){ delete finAdj[per]; save('finAdj_v1',finAdj); } render(); toast('اتحذف');
 }
 function trialBalModel(per){
   const list=(trialBal[per]||[]).slice().sort((a,b)=> String(a.code).localeCompare(String(b.code)));
@@ -7998,15 +8110,15 @@ function gvGet(){ return gvOrders.find(o=>o.id===gvCur)||null; }
 function gvSave(){ save('gvOrders_v1',gvOrders); }
 function gvNew(){
   const o={id:uid(),name:'طلبية جيفز '+todayStr(),date:todayStr(),containers:1,cap:28000,rows:[],archived:false};
-  gvOrders.unshift(o); gvCur=o.id; save('_gvCur_',gvCur); gvSave(); render(true);
+  gvOrders.unshift(o); gvCur=o.id; save('_gvCur_',gvCur); gvSave(); render();
 }
-function gvSelect(id){ gvCur=id||null; save('_gvCur_',gvCur); render(true); }
+function gvSelect(id){ gvCur=id||null; save('_gvCur_',gvCur); render(); }
 function gvArchive(){
   const o=gvGet(); if(!o) return; o.archived=!o.archived; gvSave();
   if(o.archived && !gvShowArch){ const nx=gvOrders.find(x=>!x.archived); gvCur=nx?nx.id:null; save('_gvCur_',gvCur); }
-  toast(o.archived?'تمت الأرشفة':'تم الاسترجاع'); render(true);
+  toast(o.archived?'تمت الأرشفة':'تم الاسترجاع'); render();
 }
-function gvDelete(){ const o=gvGet(); if(!o||!confirm('حذف الطلبية نهائيًا؟')) return; gvOrders=gvOrders.filter(x=>x.id!==o.id); gvCur=null; save('_gvCur_',null); gvSave(); render(true); }
+function gvDelete(){ const o=gvGet(); if(!o||!confirm('حذف الطلبية نهائيًا؟')) return; gvOrders=gvOrders.filter(x=>x.id!==o.id); gvCur=null; save('_gvCur_',null); gvSave(); render(); }
 function gvField(f,v){ const o=gvGet(); if(!o) return; o[f]=(f==='name'||f==='date')? v : nz(v); gvSave(); if(f==='containers'||f==='cap') render(); }
 /* كود جيفز بتاع سطر في الطلبية — بالـid، ولو الـid ضاع من استيراد قديم بالاسم */
 function gvCodeOf(r){
@@ -8116,7 +8228,7 @@ function gvImportExcel(file){
    💵 التسعير — بياخد **المستلم** (مش المطلوب) ويوزّع مصاريف الشحن
       والجمارك عليه ويطلّع تكلفة القطعة بالجنيه. التسعير بيتصدّر من هنا بس. */
 let gvTab = 0;
-function setGvTab(n){ gvTab = n; render(true); }
+function setGvTab(n){ gvTab = n; render(); }
 const GV_COST = [
   ['invoice',  'إجمالي الفاتورة $'],
   ['discount', 'خصم الفاتورة $'],
@@ -8144,7 +8256,7 @@ function gvRecvAll(){
 function gvMarkReceived(){
   const o=gvGet(); if(!o) return;
   o.received=!o.received; o.recvDate=o.received? todayStr() : '';
-  gvSave(); toast(o.received?'اتسجّلت مستلمة':'رجعت جارية'); render(true);
+  gvSave(); toast(o.received?'اتسجّلت مستلمة':'رجعت جارية'); render();
 }
 // حسبة الاستلام: المستلم مقابل المطلوب
 function gvRecvRows(o){
@@ -8569,7 +8681,7 @@ function bonusNewPeriod(){
     if(nm.trim()){ bonusData.period=nm.trim(); bonusSave(); }
   }
   if(!confirm('فترة جديدة؟ الفترة الحالية '+(bonusData.period? 'متحفوظة في الأرشيف، و' : '')+'هيتمسح منها الملفات المرفوعة وبونص اكسا اللي كتبته (النِسَب بتفضل زي ما هي).')) return;
-  bonusData.files={}; bonusData.period=''; bonusData.aksa={}; bonusSave(); render(true);
+  bonusData.files={}; bonusData.period=''; bonusData.aksa={}; bonusSave(); render();
 }
 function bonusSetPeriod(v){ bonusData.period=String(v||'').trim(); bonusSave(); }
 /* سطور التقرير: كل قطاع بصافيه ونسبته وبونصه، والأصناف تحت كل سطر */
@@ -8646,7 +8758,7 @@ function bonusMoveItem(name, to, from){
   if(still) bonusLineSheet(from); else closeSheet();
   toast('اتنقل لـ«'+to+'»');
 }
-function setBonusTab(k){ save('_bonusTab_', k); render(true); }
+function setBonusTab(k){ save('_bonusTab_', k); render(); }
 function renderBonus(m){
   const tab=load('_bonusTab_','files');
   m.innerHTML = moduleStats('bonus') + tabStrip([{k:'files',name:'📁 الملفات'},{k:'rep',name:'🎁 البونص'}  ,{k:'arch',name:'📚 الأرشيف'}], tab, k=>`setBonusTab('${k}')`, {grow:true})
@@ -8717,7 +8829,7 @@ const DB_RATE_DEF=0.01;
 const dbSecOf = id=> DB_SECS.find(x=>x.id===id);
 function dbSave(){ save('distBonus_v1', distBonus); bnArchUpsert('dist'); }
 function dbSetPeriod(v){ distBonus.period=String(v||'').trim(); dbSave(); }
-function setDbTab(k){ save('_dbTab_',k); render(true); }
+function setDbTab(k){ save('_dbTab_',k); render(); }
 /* أسماء القطاعات في التقرير بتتوحّد على نفس أسماء شيت البونص */
 function dbCatName(raw){
   const n=String(raw||'').trim();
@@ -8924,7 +9036,7 @@ function bnSaveNow(kind){
     const nm=prompt('اكتب اسم الفترة (مثلاً: الربع الثاني 2026):'); if(!nm || !nm.trim()) return;
     cur.period=nm.trim(); save(kind==='aksa'?'bonusAksa_v1':'distBonus_v1', cur);
   }
-  bnArchUpsert(kind); toast('اتحفظ «'+cur.period+'» في الأرشيف'); render(true);
+  bnArchUpsert(kind); toast('اتحفظ «'+cur.period+'» في الأرشيف'); render();
 }
 function bnPreview(kind, id){
   const e=bnArr(kind).find(x=> x.id===id); if(!e) return;
@@ -8947,13 +9059,13 @@ function bnRestore(kind, id){
   }
   if(kind==='aksa'){ bonusData=bnClone(e.data); save('bonusAksa_v1', bonusData); save('_bonusTab_','rep'); }
   else { distBonus=bnClone(e.data); save('distBonus_v1', distBonus); save('_dbTab_','all'); }
-  toast('اتحمّل «'+e.period+'»'); render(true);
+  toast('اتحمّل «'+e.period+'»'); render();
 }
 function bnDelete(kind, id){
   const e=bnArr(kind).find(x=> x.id===id); if(!e) return;
   if(!confirm('حذف «'+e.period+'» من الأرشيف نهائياً؟')) return;
   const arr=bnArr(kind), i=arr.findIndex(x=> x.id===id); arr.splice(i,1);
-  save(bnKey(kind), arr); toast('اتحذفت'); render(true);
+  save(bnKey(kind), arr); toast('اتحذفت'); render();
 }
 function renderDBonus(m){
   const tab=load('_dbTab_','shibl');
@@ -9266,7 +9378,7 @@ function renderHome(m){
     }));
     if(rs.length){
       shortHtml=`<div class="hsec">نواقص سريعة <span class="hbadge">${rs.length}</span></div>`
-        + rs.slice(0,5).map(x=>`<div class="hnote" style="--ac:#ef4444" onclick="switchModule('warehouses');save('_whTab_',${jsArg(x.w.id)});render(true)"><span class="dot"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.n)}</span><span style="color:var(--muted);font-size:11px;white-space:nowrap">${esc(x.w.name)} · ${esc(x.txt)}</span></div>`).join('')
+        + rs.slice(0,5).map(x=>`<div class="hnote" style="--ac:#ef4444" onclick="switchModule('warehouses');save('_whTab_',${jsArg(x.w.id)});render()"><span class="dot"></span><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.n)}</span><span style="color:var(--muted);font-size:11px;white-space:nowrap">${esc(x.w.name)} · ${esc(x.txt)}</span></div>`).join('')
         + (rs.length>5? `<div class="hmore" onclick="switchModule('warehouses')">+${rs.length-5} كمان — افتح المخازن</div>` : '');
     }
   }catch(e){ shortHtml=''; }
@@ -9478,7 +9590,7 @@ function renderHome(m){
     <div class="qchips">${modules.map(mo=>`<button class="qchip" style="--qc:${SEC_COL[mo.id]||'#64748b'}" onclick="switchModule('${mo.id}')">${mo.icon}<span>${esc(mo.name)}</span></button>`).join('')}</div>
     <div style="height:14px"></div></div>`;
 }
-try{ render(true); }catch(e){ console.error(e); }
+try{ render(); }catch(e){ console.error(e); }
 </script>
 
 <script>
@@ -9497,14 +9609,14 @@ function whOverview(){
       ${c.s?`<div class="whwarn" style="color:#dc2626">🧾 ${c.s} صنف ناقص</div>`:''}</div>`).join('')
     + `</div><div class="empty" style="margin-top:10px">اضغط على مخزن من فوق أو من الكارت</div>`;
 }
-try{ render(true); }catch(e){ console.error(e); }
+try{ render(); }catch(e){ console.error(e); }
 </script>
 
 <script>
 /* v11.2 — المبيعات: تبدأ على التقارير مباشرة، الفترة (شهر/ربع/سنة) فوق، ملخص بأعمدة، والتقارير كشرائح.
    نفس دوال التقارير ونفس البيانات (customers / monthlySales / monthlySector) من غير تغيير. */
 const SEC_PAL=['#16a34a','#1d6fdc','#d97706','#7c3aed','#db2777','#0891b2'];
-function toggleQPanel(){ qOpen=!qOpen; moOpen=false; render(true); }
+function toggleQPanel(){ qOpen=!qOpen; moOpen=false; render(); }
 function periodBar(){
   const all=monthsLive(); if(all.length<2) return '';
   const sel=load('_moSel_',null), grp=load('_moGroup_','month');
@@ -9545,16 +9657,16 @@ function renderSalesReportsHub(m){
   else if(v==='distdoor') renderRepDistDoors(c);
   else if(v==='buys') renderRepBuys(c);
 }
-function setSalesReport2(id){ save('_salesRep_',id); moOpen=false; qOpen=false; render(true); }
+function setSalesReport2(id){ save('_salesRep_',id); moOpen=false; qOpen=false; render(); }
 function renderSales(m){
   let st=load('_salesTab_',null); if(st===null) st=2;
   const top=[[2,'التقارير'],[1,'العملاء'],[0,'رفع الشيت']];
-  m.innerHTML = `<div class="stopbar">${top.map(([k,n])=>`<button class="${st===k?'on':''}" onclick="save('_salesTab_',${k});q='';render(true)">${n}</button>`).join('')}</div><div id="st_content"></div>`;
+  m.innerHTML = `<div class="stopbar">${top.map(([k,n])=>`<button class="${st===k?'on':''}" onclick="save('_salesTab_',${k});q='';render()">${n}</button>`).join('')}</div><div id="st_content"></div>`;
   if(st===0) renderSalesImport($('#st_content'));
   else if(st===1) renderSalesCustomers($('#st_content'));
   else renderSalesReportsHub($('#st_content'));
 }
-try{ render(true); }catch(e){ console.error(e); }
+try{ render(); }catch(e){ console.error(e); }
 </script>
 
 <script>
@@ -9567,13 +9679,13 @@ function renderPayroll(m){
   m.innerHTML = `<div class="kpis"><div class="kpi" style="--kc:#1d6fdc"><b>${fmtN(employees.length)}</b><span>موظف</span></div>
     <div class="kpi" style="--kc:#db2777"><b>${shortNum(tot)}</b><span>مرتبات الشهر</span></div>
     <div class="kpi" style="--kc:#0f766e"><b>${fmtN(br)}</b><span>فرع</span></div></div>
-    <div class="stopbar">${tabs.map(([k,n])=>`<button class="${st===k?'on':''}" onclick="save('_payTab_',${k});q='';render(true)">${n}</button>`).join('')}</div><div id="pay_c"></div>`;
+    <div class="stopbar">${tabs.map(([k,n])=>`<button class="${st===k?'on':''}" onclick="save('_payTab_',${k});q='';render()">${n}</button>`).join('')}</div><div id="pay_c"></div>`;
   const c=$('#pay_c');
   if(st===0) renderPayEmployees(c);
   else if(st===1) renderPayEntry(c);
   else renderPayOutput(c);
 }
-try{ render(true); }catch(e){ console.error(e); }
+try{ render(); }catch(e){ console.error(e); }
 </script>
 <script>
 /* v12 preview: presentation and navigation only. */
@@ -9624,13 +9736,13 @@ function renderWhDetail(m,whId){
   const v=load('_whSub_',null)??0;
   const choices=[{id:'0',name:'الأرصدة'},{id:'1',name:'طلب النواقص'},{id:'2',name:'الجرد'}];
   const isOrd=String(w.name||'').trim()===ORD_STORE;if(isOrd)choices.push({id:'3',name:'الموزعين'});
-  m.innerHTML=`<div class="v12-controls">${viewSelect('تقرير المخزن',choices,String(v),"save('_whSub_',+this.value);render(true)")}</div><div id="wh_sub"></div>`;
+  m.innerHTML=`<div class="v12-controls">${viewSelect('تقرير المخزن',choices,String(v),"save('_whSub_',+this.value);render()")}</div><div id="wh_sub"></div>`;
   const c=$('#wh_sub');if(v===0)renderWhStock(c,whId);else if(v===1)renderWhShortage(c,whId);else if(v===2)renderWhInventory(c,whId);else if(v===3&&isOrd)renderWhOrders(c);
 }
 function renderCompareHub(m){
   const v=load('_cmpView_',null);
   if(!v){m.innerHTML=`<div class="v12-library">${CMP_VIEWS.map(x=>`<button class="v12-module" onclick="setCmpView('${x.id}')"><span class="v12-module-text"><b>${esc(reportName(x.name))}</b><small>${esc(CMP_DESC[x.id])}</small></span><span class="v12-arrow">←</span></button>`).join('')}</div>`;return;}
-  m.innerHTML=`<div class="v12-controls">${viewSelect('المقارنة',CMP_VIEWS,v,"save('_cmpView_',this.value);render(true)")}</div><div id="cmp_c"></div>`;
+  m.innerHTML=`<div class="v12-controls">${viewSelect('المقارنة',CMP_VIEWS,v,"save('_cmpView_',this.value);render()")}</div><div id="cmp_c"></div>`;
   const c=$('#cmp_c');if(v==='compare')renderWhCompare(c);else if(v==='colors')renderWhColors(c);else if(v==='gvbox')renderGvCompare(c);else if(v==='neg')renderWhNegative(c);
 }
 const v12OriginalRepTable=renderRepTable;
@@ -9658,7 +9770,7 @@ renderBottomNav=function(){
   const entries=[['home','home','الرئيسية','goHome()'],['warehouses','warehouse','المخازن',"bnGo('warehouses')"],['sales','receipt','المبيعات',"bnGo('sales')"],['search','search','بحث','openSearch()'],['more','menu','المزيد','toggleMenu()']];
   b.innerHTML=entries.map(([id,ic,t,go])=>`<button class="${(id==='home'?module===null:id==='more'?module&&!['warehouses','sales'].includes(module):id===module)?'on':''}" style="--bc:#4388ed" onclick="${go}"><span class="i">${ico(ic)}</span>${t}</button>`).join('');applySec();
 };
-render(true);
+render();
 
 </script>
 <style id="v15css">
@@ -10071,7 +10183,7 @@ details.v12-extra[open]{display:block}
   try{ window.custCleanupV152_(); }catch(e){}
 
   /* أول رسم بعد التحميل يستخدم الشكل الجديد فورًا (الرسم الأول بيحصل قبل هذا البلوك) */
-  try{ render(true); }catch(e){}
+  try{ render(); }catch(e){}
 })();
 
 </script>
@@ -10195,7 +10307,7 @@ details.v12-extra[open]{display:block}
   }
   function row(label, val, pct, color){
     var w=Math.max(2, Math.min(100, Math.round(pct||0)));
-    /* v16.10 — الأسماء الطويلة (زي «خاصة وأبواب ومستبعد») تلف على سطرين بدل ما تتقص */
+    /* v16.11 — الأسماء الطويلة (زي «خاصة وأبواب ومستبعد») تلف على سطرين بدل ما تتقص */
     var lng = String(label).length>14 ? ' style="white-space:normal;line-height:1.2;font-size:10px"' : '';
     return '<div class="v16-row"><span class="lb"'+lng+'>'+esc(label)+'</span>'
       + '<span class="tr"><span class="fl" style="width:'+w+'%;background:'+color+'"></span></span>'
@@ -10250,12 +10362,12 @@ details.v12-extra[open]{display:block}
     try{ var sc=salesSummaryCard(); if(sc) out+=sc; }catch(e){}
 
     try{
-      /* v16.10 — الكارت بقى نفس تقسيم تقارير المبيعات بالحرف:
+      /* v16.11 — الكارت بقى نفس تقسيم تقارير المبيعات بالحرف:
          الجملة لعملاء «جملة» بس (طنطا شاملة الشتر والبلسيه وأي مخزن تاني، واسكندرية لمخزن اسكندرية)،
          الموزعين لعملاء «موزع» بس، والصف الرابع لعملاء «خاصة» و«أبواب» و«مستبعد».
          الأربعة بيجمعوا لإجمالي المبيعات بالجنيه. */
       try{
-        var wh={t:0,a:0}, dis=0, oth=0, any=false;
+        var wh={t:0,a:0}, dis=0, oth=0, any=false, tMon={};
         use.forEach(function(mo){
           customers.forEach(function(c){
             var cls=custOf(c);
@@ -10264,16 +10376,20 @@ details.v12-extra[open]{display:block}
             var parts=wholesaleNet(mo,c.name);
             Object.keys(parts).forEach(function(k){
               var v=+parts[k]||0; if(!v) return;
-              if(k.indexOf(WH_LABEL.a)>-1) wh.a+=v; else wh.t+=v;
+              if(k.indexOf(WH_LABEL.a)>-1) wh.a+=v; else { wh.t+=v; tMon[mo]=(tMon[mo]||0)+v; }
               any=true;
             });
           });
         });
         if(any){
-          var mx=Math.max(1, wh.t, wh.a, dis, oth);
+          /* v16.11 — طنطا زي عمود الإجمالي في جدول تقارير المبيعات بالحرف
+             (تقريب كل شهر لوحده ثم الجمع)، والاسكندرية الباقي من صافي الجملة. */
+          var tR=0; Object.keys(tMon).forEach(function(k){ tR+=Math.round(tMon[k]); });
+          var aR=Math.round(wh.t+wh.a)-tR;
+          var mx=Math.max(1, tR, aR, dis, oth);
           out += card('توزيع المبيعات','جملة + موزعين + الباقي',
-              row('جملة طنطا', fmtN(Math.round(wh.t)), wh.t/mx*100, 'linear-gradient(90deg,#34d399,#059669)')
-            + row('جملة الإسكندرية', fmtN(Math.round(wh.a)), wh.a/mx*100, 'linear-gradient(90deg,#3b82f6,#1d4ed8)')
+              row('جملة طنطا', fmtN(tR), tR/mx*100, 'linear-gradient(90deg,#34d399,#059669)')
+            + row('جملة الإسكندرية', fmtN(aR), aR/mx*100, 'linear-gradient(90deg,#3b82f6,#1d4ed8)')
             + row('موزعين', fmtN(Math.round(dis)), dis/mx*100, 'linear-gradient(90deg,#a78bfa,#7c3aed)')
             + row('خاصة وأبواب ومستبعد', fmtN(Math.round(oth)), oth/mx*100, 'linear-gradient(90deg,#fbbf24,#d97706)'));
         }
@@ -10420,7 +10536,7 @@ details.v12-extra[open]{display:block}
     try{ var t=document.querySelector('header h1 .ttl'); if(t) t.textContent=' استيراد وتصدير'; }catch(e){}
   }
 
-  window.setIOTab=function(t){ save('_ioTab_', t==='ex'?'ex':'up'); render(true); };
+  window.setIOTab=function(t){ save('_ioTab_', t==='ex'?'ex':'up'); render(); };
   window.navToIO=function(){ try{ toggleMenu(false); }catch(e){} module='io'; q=''; openGroups=new Set(); render(true); };
 
   /* أي حاجة بتنادي مركز الرفع والتصدير تفتح الشاشة الجديدة */
@@ -10448,9 +10564,9 @@ details.v12-extra[open]{display:block}
     }
   }catch(e){}
 
-  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.10'; }catch(e){}
+  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.11'; }catch(e){}
 
-  try{ render(true); }catch(e){}
+  try{ render(); }catch(e){}
 })();
 
 </script>
