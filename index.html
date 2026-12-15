@@ -9597,10 +9597,7 @@ details.v12-extra[open]{display:block}
     var rows=[], T=null;
     try{ rows=payRows(payMonth,'m'); T=payTotals(rows); }catch(e){}
     if(!T) return '';
-    var out='<div class="v16-stats">'
-      + '<div class="v16-stat"><div class="k">الموظفين</div><div class="v">'+fmtN(employees.length)+'</div><div class="s">موظف</div></div>'
-      + '<div class="v16-stat"><div class="k">إجمالي الشهر</div><div class="v">'+fmtN(Math.round(T.net))+'</div><div class="s">جنيه</div></div>'
-      + '<div class="v16-stat"><div class="k">التأمينات</div><div class="v">'+fmtN(Math.round(T.ins))+'</div><div class="s">جنيه</div></div></div>';
+    var out='';
     try{
       var ms=Object.keys(payData||{}).sort().slice(-6);
       if(ms.length){
@@ -9613,7 +9610,7 @@ details.v12-extra[open]{display:block}
     }catch(e){}
     var extras=T.otAmt+T.mamAmt+T.bonus;
     var mx=Math.max(1, T.monthly, extras, T.ins, T.ded);
-    out += card('تفصيل الشهر', fmtN(T.n)+' موظف',
+    out += card('تفصيل الشهر', fmtN(T.n)+' موظف · صافي '+fmtN(Math.round(T.net))+' جنيه',
         row('مرتب أساسي', fmtN(Math.round(T.monthly)), T.monthly/mx*100, 'linear-gradient(90deg,#f472b6,#db2777)')
       + row('إضافي وحوافز', fmtN(Math.round(extras)), extras/mx*100, 'linear-gradient(90deg,#fbbf24,#d97706)')
       + row('تأمينات', fmtN(Math.round(T.ins)), T.ins/mx*100, 'linear-gradient(90deg,#5eead4,#0d9488)')
@@ -9645,13 +9642,13 @@ details.v12-extra[open]{display:block}
   var _sales=renderSales;
   renderSales=function(m){
     _sales(m);
-    try{ removeFirst(m,'.stats'); m.insertAdjacentHTML('afterbegin', salesDash()); }
+    try{ var s0=m.querySelector('.stats'); if(s0) s0.insertAdjacentHTML('afterend', salesDash()); else m.insertAdjacentHTML('afterbegin', salesDash()); }
     catch(e){ console.error('v16 sales', e); }
   };
   var _pay=renderPayroll;
   renderPayroll=function(m){
     _pay(m);
-    try{ removeFirst(m,'.kpis'); m.insertAdjacentHTML('afterbegin', payDash()); }
+    try{ var k0=m.querySelector('.kpis'); if(k0) k0.insertAdjacentHTML('afterend', payDash()); else m.insertAdjacentHTML('afterbegin', payDash()); }
     catch(e){ console.error('v16 pay', e); }
   };
   var _wh=renderWarehouses;
@@ -9759,7 +9756,7 @@ details.v12-extra[open]{display:block}
     }
   }catch(e){}
 
-  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.0'; }catch(e){}
+  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.1'; }catch(e){}
 
   try{ render(true); }catch(e){}
 })();
