@@ -1175,7 +1175,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v15.2</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v15.3</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -1194,6 +1194,18 @@ const LOGO = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAQDAwQDAwQ
 const $=s=>document.querySelector(s);
 const $$=s=>document.querySelectorAll(s);
 const esc=s=>(s??'').toString().replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* v15.3 (بند ٧ من برنامج التحسين) — تطبيع البحث العربي في كل الخانات:
+   أ/إ/آ/ٱ → ا · ى → ي · ة → ه · شيل التشكيل والتطويل (ـ) · أرقام عربية → لاتينية.
+   يعني «احمد» يلاقي «أحمد»، و«فاطمه» تلاقي «فاطمة»، والبحث بالتشكيل ما يفشلش.
+   arMatch_ بتقبل أكتر من كلمة بأي ترتيب (كل كلمة لازم تتحقق). */
+const arNorm_ = s => String(s==null?'':s)
+  .replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d))
+  .replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
+  .toLowerCase()
+  .replace(/[\u064B-\u0652\u0670\u0640]/g,'')
+  .replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه')
+  .replace(/\s+/g,' ').trim();
+function arMatch_(hay, qry){ const h=arNorm_(hay); return arNorm_(qry).split(/\s+/).filter(Boolean).every(t=>h.includes(t)); }
 /* اسم صنف: كلمة «بيج» بلون لوحدها (مقروء على الداكن والفاتح) */
 const nmH=n=>esc(n).replace(/(^|\s)(بيج)(?=\s|$)/g,'$1<span class="bgw">$2</span>').replace(/(^|\s)(ب?كاوتش)(?=\s|$)/g,'$1<span class="rbw">$2</span>');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -2751,7 +2763,7 @@ function renderItems(m){
 }
 function setItemsTab(n){ const cur=load('_itemsTab_',null); save('_itemsTab_', cur===n?null:n); q=''; render(true); }
 function renderItemsList(m){
-  const list = items.filter(i => !q || i.name.includes(q) || i.mainGroup.includes(q));
+  const list = items.filter(i => !q || arMatch_((i.name||'')+' '+(i.mainGroup||''), q));
   const groups = [...new Set(list.map(i=>i.mainGroup||'بدون'))];
   if(q) groups.forEach(g=>openGroups.add(g));
   m.innerHTML = `
@@ -2776,7 +2788,7 @@ function renderItemsList(m){
    بيصدّر اللي على الشاشة: لو في بحث بيصدّر نتيجة البحث، ولو مفيش بحث بيصدّر كل الأصناف. */
 function exportItemsXlsx(){
   if(typeof XLSX==='undefined'){ toast('مكتبة الإكسل لسه ما اتحمّلتش — اتأكد من النت وجرّب تاني'); return; }
-  const list = items.filter(i => !q || i.name.includes(q) || i.mainGroup.includes(q));
+  const list = items.filter(i => !q || arMatch_((i.name||'')+' '+(i.mainGroup||''), q));
   if(!list.length){ toast('لا توجد أصناف'); return; }
   const num=v=>{ const n=parseFloat(v); return (v===''||v==null||isNaN(n))? '' : n; };
   const rows = list.slice().sort((a,b)=> String(a.mainGroup||'').localeCompare(String(b.mainGroup||''),'ar') || String(a.name||'').localeCompare(String(b.name||''),'ar'));
@@ -2791,7 +2803,7 @@ function exportItemsXlsx(){
   toast('تم تصدير '+rows.length+' صنف');
 }
 function renderGvCodes(m){
-  const list = gvcodes.filter(i => !q || i.name.includes(q) || i.code.includes(q));
+  const list = gvcodes.filter(i => !q || arMatch_((i.name||'')+' '+(i.code||''), q));
   m.innerHTML = `
     <div class="impbar">
       <label>📥 استيراد أكواد جيفز<input type="file" id="impGv" accept=".xlsx,.xls" style="display:none"></label>
@@ -3165,7 +3177,7 @@ function whStockAtText(whId){
 }
 function renderWhStock(m, whId){
   const stock = whStock[whId] || {};
-  let list = Object.entries(stock).filter(([name])=>!q || name.includes(q));
+  let list = Object.entries(stock).filter(([name])=>!q || arMatch_(name, q));
   const allMain = [...new Set(Object.keys(stock).map(name=>(itemsByName[name]||{}).mainGroup||'غير مصنف'))];
   if(whFilterMain.size) list = list.filter(([name])=>whFilterMain.has((itemsByName[name]||{}).mainGroup||'غير مصنف'));
   if(whFilterSub.size) list = list.filter(([name])=>whFilterSub.has((itemsByName[name]||{}).subGroup));
@@ -4483,7 +4495,7 @@ function saveClsBatch(){
   toast(`اتحفظ تصنيف ${ids.length} عميل`); render(true);
 }
 function renderSalesCustomers(m){
-  const list = customers.filter(c=>!q || c.name.includes(q));
+  const list = customers.filter(c=>!q || arMatch_(c.name, q));
   const allGroups=['غير مصنف',...CLS_OPTS];
   const groups = allGroups.filter(c=>list.some(x=>(x.cls||'غير مصنف')===c));
   const unc = customers.filter(c=>!c.cls).length;
@@ -7374,7 +7386,7 @@ function gvAddItem(){
 function gvFilter(){
   const o=gvGet(), box=document.getElementById('gvlist'); if(!o||!box) return;
   const qv=((document.getElementById('gvq')||{}).value||'').trim().toLowerCase();
-  const list=gvcodes.filter(g=>!qv||String(g.name).toLowerCase().includes(qv)||String(g.code).toLowerCase().includes(qv)).slice(0,60);
+  const list=gvcodes.filter(g=>!qv||arMatch_((g.name||'')+' '+(g.code||''), qv)).slice(0,60);
   box.innerHTML=list.length? list.map(g=>{
     const ex=o.rows.find(r=>r.gid===g.id);
     const pc=nz(g.perCarton), q=ex?nz(ex.qty):0, cv=(pc&&q)? Math.round(q/pc*100)/100 : '';
