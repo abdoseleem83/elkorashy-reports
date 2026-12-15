@@ -238,6 +238,44 @@ table.rep td.lo{background:rgba(192,32,47,.16) !important}
 .grp-h .arrow{transition:transform .2s;color:var(--muted)}
 .grp.open .grp-h .arrow{transform:rotate(180deg)}
 .grp-body{display:none;padding:9px 9px 3px;background:var(--bg)}
+/* v16.6 — شاشة العملاء: تابات الأقسام + شريط الرجوع + فروع الجملة */
+.custabs{gap:5px;flex-wrap:wrap}
+.custabs .stab{padding:8px 9px;font-size:12.5px;display:inline-flex;align-items:center;gap:4px;flex:1 1 auto;justify-content:center}
+.custabs .stab .gi{font-size:14px;line-height:1}
+.custabs .stab .gc{font-size:11px;font-weight:800;background:rgba(0,0,0,.07);border-radius:99px;padding:1px 6px;line-height:1.5}
+.custabs .stab.on .gc{background:rgba(255,255,255,.3)}
+.custabs .stab.zero{opacity:.5}
+.brstabs{margin-top:-4px}
+.brstabs .stab{padding:6px 10px;font-size:12px;font-weight:700}
+.brlbl{font-size:11px;color:var(--muted);font-weight:800;margin-inline-end:2px}
+.brrow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;margin-top:6px}
+.brchip{border:1px solid var(--border);background:var(--panel2);color:var(--muted);border-radius:8px;
+  padding:3px 9px;font-size:11px;font-weight:800;cursor:pointer}
+.brchip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.brhint{font-size:10.5px;color:var(--muted);font-weight:700}
+.custcard{display:block;padding:9px 11px}
+.custcard .ctop{display:flex;align-items:center;gap:8px}
+.custcard .ctop .name{flex:1;min-width:0;font-weight:700;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.custcard .act{flex:none;gap:4px}
+.custcard .act button{width:29px;height:29px;border-radius:9px;font-size:13px}
+.custcard .cbot{margin-top:6px}
+.custcard .clsrow{gap:4px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-top:0}
+.custcard .clsrow::-webkit-scrollbar{display:none}
+.custcard .clschip{padding:5px 9px;font-size:11.5px;flex:none}
+.gtag{display:inline-block;font-size:10.5px;font-weight:800;color:var(--muted);background:var(--panel2);
+  border-radius:99px;padding:2px 7px;margin-top:4px}
+.card.leaving{opacity:0;transform:translateX(-16px);transition:opacity .18s,transform .18s}
+.custlbl{font-size:12px;color:var(--muted);font-weight:800;margin:2px 2px 8px}
+.morebtn{width:100%;padding:12px;border-radius:13px;border:1px dashed var(--border);background:var(--panel);
+  color:var(--muted);font-size:13px;font-weight:800;margin-bottom:10px;cursor:pointer}
+.undobar{display:flex;align-items:center;gap:8px;width:100%}
+.undobar .utxt{flex:1;min-width:0;font-size:12.5px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.undobar .utxt.muted{font-weight:600;color:var(--muted)}
+.undobar .ubtn{padding:10px 15px;border-radius:12px;border:none;background:var(--blue);color:#fff;
+  font-size:13px;font-weight:800;cursor:pointer;flex:none}
+.okmsg{background:rgba(21,128,61,.1);color:#15803d;border:1px solid rgba(21,128,61,.3);
+  border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:700;margin-bottom:10px}
+
 .grp.open .grp-body{display:block}
 .overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:flex-end;z-index:50}
 .overlay.show{display:flex}
@@ -1190,7 +1228,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.5</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.6</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4484,65 +4522,236 @@ function exportRep(id, kind){
   if(kind==='p') exportDocPdf(body, file, true); else exportDocImage(body, file, true);
 }
 function setSalesTab(n){ const cur=load('_salesTab_',null); save('_salesTab_', cur===n?null:n); q=''; render(true); }
-/* التصنيف الحالي للعميل: المعلّم لسه ماتحفظش، وإلا المحفوظ */
-function clsOf(c){ return (c.id in custPend)? custPend[c.id] : (c.cls||''); }
-function clsChips(c){
-  const sel=clsOf(c), pend=(c.id in custPend);
-  return `<div class="clsrow" id="cls_${c.id}">${CLS_OPTS.map(o=>
-    `<button class="clschip${o===sel?(pend?' pend':' on'):''}" data-cls="${o}"
-      onclick="pickCls('${c.id}','${o}')">${CLS_SHORT[o]||o}</button>`).join('')}</div>`;
-}
-/* تعليم تصنيف من غير إعادة رسم الشاشة كلها — عشان المكان ما يرجعش لفوق */
-function pickCls(id, cls){
-  const c=customers.find(x=>x.id===id); if(!c) return;
-  const cur=clsOf(c);
-  const nv = (cur===cls)? '' : cls;                 // ضغطة تانية على نفس التصنيف = إلغاء
-  if(nv===(c.cls||'')) delete custPend[id]; else custPend[id]=nv;
-  const box=document.getElementById('cls_'+id);
-  if(box){
-    const sel=clsOf(c), pend=(id in custPend);
-    [...box.children].forEach(b=>{
-      const on = b.dataset.cls===sel;
-      b.className = 'clschip' + (on? (pend?' pend':' on') : '');
+/* ═══ v16.6 — العملاء: قسم منفصل لكل تصنيف، والعميل ينتقل على طول لما يتصنّف
+   وقسم «جملة» بيتقسم فروعه (طنطا / الاسكندرية) من مخزن العميل في الشيت ═══ */
+const CUST_GROUPS=[
+  {k:'',            name:'غير مصنف', icon:'⚠️'},
+  {k:'موزع',        name:'موزع',     icon:'🚚'},
+  {k:'مبيعات جملة', name:'جملة',     icon:'🏬'},
+  {k:'مبيعات خاصة', name:'خاصة',     icon:'🛍️'},
+  {k:'عميل ابواب',  name:'أبواب',    icon:'🚪'},
+  {k:'مستبعد',      name:'مستبعد',   icon:'📦'}
+];
+const CLS_LABEL={};                          // مفيش تغيير في الأسماء الظاهرة — القيم زي ما هي
+const BR_LABEL={t:'طنطا', a:'الاسكندرية', s:'شتر وبلسيه', o:'مخازن تانية'};
+const BR_NONE='_';                          // عميل جملة مفيش له مخزن معروف في الشيت
+let custGrp='', custBr='', custPage=40, custUndo=null;
+const custOf=c=> (c.cls||'');
+const custCount=k=> customers.filter(c=>custOf(c)===k).length;
+/* إجمالي مبيعات العميل في كل مخزن على كل الشهور — من عمود Inv_Name في الشيت */
+function custWhTotals(name){
+  const tot={};
+  Object.keys(monthlyWh).forEach(mo=>{
+    const w=(monthlyWh[mo]||{})[name]; if(!w) return;
+    Object.keys(w).forEach(wk=>{
+      const sec=w[wk]||{};
+      Object.keys(sec).forEach(k=>{ tot[wk]=(tot[wk]||0)+(sec[k]||0); });
     });
+  });
+  return tot;
+}
+/* الفرع التلقائي: المخزن اللي العميل بياخد منه أكتر (ولو الاتنين، الأكبر) */
+function custBrAuto(name){
+  const t=custWhTotals(name); let best='', bv=0;
+  ['t','a','s','o'].forEach(k=>{ const v=t[k]||0; if(v>bv){ bv=v; best=k; } });
+  return best;
+}
+/* الفرع الفعّال: اللي اختاره بإيده، وإلا التلقائي من الشيت */
+function custBrEff(c){
+  if(custOf(c)!=='مبيعات جملة') return '';
+  return c.br || custBrAuto(c.name) || BR_NONE;
+}
+const custBrOf=custBrEff;
+const brName=k=> k===BR_NONE? 'غير محدد' : (BR_LABEL[k]||'غير محدد');
+function custGroups(){
+  const gs=CUST_GROUPS.slice(), known=new Set(gs.map(g=>g.k));
+  customers.forEach(c=>{ const k=custOf(c); if(k && !known.has(k)){ known.add(k); gs.push({k:k, name:k, icon:'•'}); } });
+  return gs;
+}
+function custMeta(k){ return custGroups().find(g=>g.k===k) || CUST_GROUPS[0]; }
+const custName=k=> custMeta(k).name;
+const custIcon=k=> custMeta(k).icon;
+function custChips(c){
+  const cur=custOf(c);
+  return `<div class="clsrow">${CLS_OPTS.map(o=>{
+    const on=(o===cur);
+    return `<button class="clschip${on?' on':''}" data-cls="${o}" onclick="moveCust('${c.id}','${o}')"
+      ${on?'title="دوس تاني يرجعه غير مصنف"':''}>${on?'✓ ':''}${CLS_LABEL[o]||CLS_SHORT[o]||o}</button>`;
+  }).join('')}</div>`;
+}
+/* فروع الجملة: طنطا / الاسكندرية، وبيتحدد تلقائي من الشيت — وتقدر تغيّره بإيدك */
+function custBrChips(c){
+  if(custOf(c)!=='مبيعات جملة') return '';
+  const tot=custWhTotals(c.name), cur=custBrEff(c), auto=custBrAuto(c.name);
+  const keys=['t','a'].concat(['s','o'].filter(k=> (tot[k]||0)>0 || cur===k));
+  if(cur && keys.indexOf(cur)<0) keys.push(cur);
+  return `<div class="brrow"><span class="brlbl">الفرع</span>${keys.map(k=>
+    `<button class="brchip${k===cur?' on':''}" onclick="pickBr('${c.id}','${k}')">${BR_LABEL[k]}</button>`).join('')}
+    <span class="brhint">${c.br? 'بإيدك' : (auto? 'تلقائي من الشيت' : 'مفيش مبيعات في الشيت — اختار بإيدك')}</span></div>`;
+}
+function custCardHtml(c, showTag){
+  return `<div class="card custcard" id="cc_${c.id}">
+    <div class="ctop"><div class="name">${esc(c.name)}</div>
+      <div class="act"><button title="دمج في اسم تاني" onclick="mergeCustomerSheet('${c.id}')">🔗</button>
+      <button title="تعديل" onclick="editCustomer('${c.id}')">✏️</button><button title="حذف" onclick="delCustomer('${c.id}')">🗑️</button></div></div>
+    <div class="cbot">${showTag? `<span class="gtag">${custIcon(custOf(c))} ${custName(custOf(c))}${custBrOf(c)? ' · '+brName(custBrOf(c)):''}</span>`:''}
+      ${custChips(c)}${custBrChips(c)}</div></div>`;
+}
+function custTabsHtml(){
+  return `<div class="stabs custabs">${custGroups().map(g=>{
+    const n=custCount(g.k);
+    return `<button class="stab${g.k===custGrp?' on':''}${n?'':' zero'}" onclick="setCustGrp(${jsArg(g.k)})">
+      <span class="gi">${g.icon}</span>${g.name}<span class="gc" data-cnt="${g.k}">${n}</span></button>`;
+  }).join('')}</div>`;
+}
+/* تابات فروع الجملة — بتظهر بس جوه قسم جملة */
+function custBrTabsHtml(){
+  if(custGrp!=='مبيعات جملة') return '';
+  const inG=customers.filter(c=>custOf(c)==='مبيعات جملة');
+  const cnt={}; inG.forEach(c=>{ const k=custBrEff(c); cnt[k]=(cnt[k]||0)+1; });
+  const list=[{k:'', name:'الكل', n:inG.length}];
+  ['t','a'].forEach(k=> list.push({k:k, name:BR_LABEL[k], n:cnt[k]||0}));
+  ['s','o'].forEach(k=>{ if(cnt[k]) list.push({k:k, name:BR_LABEL[k], n:cnt[k]}); });
+  list.push({k:BR_NONE, name:'غير محدد', n:cnt[BR_NONE]||0});
+  return `<div class="stabs custabs brstabs">${list.map(g=>
+    `<button class="stab${custBr===g.k?' on':''}${g.n?'':' zero'}" onclick="setCustBr(${jsArg(g.k)})">${g.name}<span class="gc" data-bcnt="${g.k}">${g.n}</span></button>`).join('')}</div>`;
+}
+function custBannerHtml(){
+  const unc=custCount('');
+  return unc
+    ? `<div class="warn">⚠️ ${unc} عميل من غير تصنيف — دوس تصنيفه يروح قسمه على طول، ولو غلطت «رجّع» تحت.</div>`
+    : `<div class="okmsg">✅ كل العملاء متصنفين</div>`;
+}
+function custList(){
+  const searching=!!q;
+  const list=customers.filter(c=>{
+    if(q && !arMatch_(c.name,q)) return false;
+    if(!searching && custOf(c)!==custGrp) return false;
+    if(!searching && custGrp==='مبيعات جملة' && custBr){
+      if(custBrEff(c)!==custBr) return false;
+    }
+    return true;
+  });
+  if(searching){
+    const ord={}; custGroups().forEach((g,i)=> ord[g.k]=i);
+    list.sort((a,b)=> (ord[custOf(a)]===undefined?99:ord[custOf(a)]) - (ord[custOf(b)]===undefined?99:ord[custOf(b)]) || a.name.localeCompare(b.name,'ar'));
   }
-  updateClsBar();
+  return list;
 }
-function pendCount(){ return Object.keys(custPend).length; }
-function updateClsBar(){
-  const n=pendCount(), b=document.getElementById('clsSaveBtn'); if(!b) return;
-  b.textContent = n? `💾 حفظ التصنيفات (${n})` : '💾 مفيش تغييرات';
-  b.disabled = !n; b.style.opacity = n? '1' : '.5';
+function custLblHtml(list){
+  if(q) return `نتيجة البحث — ${list.length} عميل`;
+  if(custGrp==='مبيعات جملة' && custBr) return `${custIcon(custGrp)} جملة ${brName(custBr)} — ${list.length} عميل`;
+  return `${custIcon(custGrp)} ${custName(custGrp)} — ${list.length} عميل`;
 }
-function saveClsBatch(){
-  const ids=Object.keys(custPend);
-  if(!ids.length){ toast('مفيش تغييرات تتحفظ'); return; }
-  ids.forEach(id=>{ const c=customers.find(x=>x.id===id); if(c) c.cls=custPend[id]; });
-  custPend={}; save('customers_v1',customers);
-  toast(`اتحفظ تصنيف ${ids.length} عميل`); render(true);
+function custListHtml(){
+  const list=custList();
+  if(!list.length) return `<div class="custlbl" id="custLbl">${custLblHtml(list)}</div><div class="empty">${q? 'مفيش عميل بالاسم ده'
+    : (custGrp? `مفيش عملاء في «${custName(custGrp)}» لسه` : 'مفيش عملاء من غير تصنيف ✅')}</div>`;
+  const shown=list.slice(0,custPage), rest=list.length-shown.length;
+  return `<div class="custlbl" id="custLbl">${custLblHtml(list)}</div>
+    ${shown.map(c=>custCardHtml(c,!!q)).join('')}
+    ${rest? `<button class="morebtn" onclick="custMore()">عرض ${Math.min(rest,custPage)} كمان — فاضل ${rest}</button>`:''}`;
+}
+/* كارت إحصائية «غير مصنف» فوق لازم يفضل مطابق للواقع */
+function custSyncStat(){
+  const unc=custCount('');
+  document.querySelectorAll('.stats .stat').forEach(st=>{
+    const lb=st.querySelector('span'), b=st.querySelector('b'); if(!lb||!b) return;
+    const t=lb.textContent.trim();
+    if(t.indexOf('غير مصنّف')>=0 || t.indexOf('كله مصنّف')>=0){
+      b.textContent = unc? fmtN(unc) : '✅';
+      lb.textContent = unc? (t.indexOf('عميل')>=0? 'عميل غير مصنّف' : 'غير مصنّف') : 'كله مصنّف';
+    }
+  });
+}
+function custPaintUndo(){
+  const el=$('#custUndoBar'); if(!el) return;
+  if(custUndo){
+    el.innerHTML=`<span class="utxt">«${esc(custUndo.name)}» ${custUndo.label}</span>
+      <button class="ubtn" onclick="custUndoMove()">↩️ رجّع</button>`;
+  } else {
+    el.innerHTML=`<span class="utxt muted">دوس تصنيف العميل ينتقل قسمه على طول</span>`;
+  }
+}
+function custPaintCounts(){
+  document.querySelectorAll('#custTabs [data-cnt]').forEach(el=>{
+    const k=el.getAttribute('data-cnt'), n=custCount(k);
+    el.textContent=n; const b=el.closest('.stab'); if(b) b.classList.toggle('zero', !n);
+  });
+  const brs=$('#custBrTabs'); if(brs) brs.innerHTML=custBrTabsHtml();
+  const bn=$('#custBanner'); if(bn) bn.innerHTML=custBannerHtml();
+  const lb=$('#custLbl'); if(lb) lb.innerHTML=custLblHtml(custList());
+  custSyncStat();
+  custPaintUndo();
+}
+function custPaint(){
+  const t=$('#custTabs'); if(t) t.innerHTML=custTabsHtml();
+  const brs=$('#custBrTabs'); if(brs) brs.innerHTML=custBrTabsHtml();
+  const bn=$('#custBanner'); if(bn) bn.innerHTML=custBannerHtml();
+  const l=$('#custList'); if(l) l.innerHTML=custListHtml();
+  custPaintUndo();
+}
+function custMore(){ custPage+=40; const l=$('#custList'); if(l) l.innerHTML=custListHtml(); }
+function setCustGrp(k){ custGrp=k; custBr=''; custPage=40; q=''; const qi=$('#q'); if(qi) qi.value=''; custPaint(); }
+function setCustBr(k){ custBr=k; custPage=40; custPaint(); }
+/* الكارت بيسيب القسم الحالي في نفس اللحظة */
+function custDropCard(id){
+  const card=document.getElementById('cc_'+id);
+  if(card){
+    card.classList.add('leaving');
+    setTimeout(()=>{ card.remove();
+      const l=$('#custList');
+      if(l && !l.querySelector('.card')) l.innerHTML=custListHtml();
+    },200);
+  } else {
+    const l=$('#custList'); if(l) l.innerHTML=custListHtml();
+  }
+}
+/* التصنيف: بيتحفظ على طول، ولو جملة بيدوّر على فرعه من الشيت لوحده */
+function moveCust(id, cls){
+  const c=customers.find(x=>x.id===id); if(!c) return;
+  const prevCls=custOf(c), prevBr=c.br||'';
+  const nv = (prevCls===cls)? '' : cls;              // ضغطة تانية على نفس التصنيف = رجوع لغير مصنف
+  if(nv===prevCls){ toast('هو هو التصنيف'); return; }
+  c.cls=nv;
+  save('customers_v1',customers);
+  custUndo={id:id, name:c.name, prevCls:prevCls, prevBr:prevBr,
+    label: 'اتنقل لـ «'+(nv? custName(nv) : 'غير مصنف')+'»'+(nv==='مبيعات جملة'? ' · فرع '+brName(custBrEff(c)):'')};
+  custPaintCounts();
+  custDropCard(id);
+}
+/* فرع الجملة بإيدك */
+function pickBr(id, k){
+  const c=customers.find(x=>x.id===id); if(!c) return;
+  const prevBr=c.br||'', curEff=custBrEff(c);
+  if(k===curEff && !c.br) return;                    // هو هو التلقائي
+  c.br = (k===curEff)? '' : k;                       // ضغطة على الفرع الحالي = رجوع للتلقائي
+  save('customers_v1',customers);
+  custUndo={id:id, name:c.name, prevCls:custOf(c), prevBr:prevBr,
+    label: c.br? 'فرعه بقى «'+brName(c.br)+'»' : 'فرعه رجع تلقائي من الشيت'};
+  custPaintCounts();
+  custDropCard(id);
+}
+function custUndoMove(){
+  if(!custUndo) return;
+  const c=customers.find(x=>x.id===custUndo.id);
+  if(c){ c.cls=custUndo.prevCls; c.br=custUndo.prevBr; save('customers_v1',customers); }
+  custUndo=null; custPaint(); toast('رجّعته زي ما كان');
 }
 function renderSalesCustomers(m){
-  const list = customers.filter(c=>!q || arMatch_(c.name, q));
-  const allGroups=['غير مصنف',...CLS_OPTS];
-  const groups = allGroups.filter(c=>list.some(x=>(x.cls||'غير مصنف')===c));
-  const unc = customers.filter(c=>!c.cls).length;
+  custPage=40;
   m.innerHTML = `
     <div class="impbar"><label>📥 استيراد عملاء<input type="file" id="impCust" accept=".xlsx,.xls" style="display:none"></label></div>
-    ${unc? `<div class="warn">⚠️ ${unc} عميل لسه من غير تصنيف — دوس على التصنيف قدام كل عميل وبعدين «حفظ التصنيفات» تحت.</div>`:''}
-    <div class="toolbar"><input class="search" id="q" placeholder="بحث..." value="${esc(q)}"></div>
-    ${groups.length? groups.map(g=>{
-      const rows=list.filter(c=>(c.cls||'غير مصنف')===g); const open=openGroups.has(g)||g==='غير مصنف';
-      return `<div class="grp ${open?'open':''}"><div class="grp-h" onclick="toggleGroup(${jsArg(g)})">
-        <span>${g==='غير مصنف'?'⚠️ ':''}${g} <span class="cnt">(${rows.length})</span></span><span class="arrow">▾</span></div>
-        <div class="grp-body">${rows.map(c=>`<div class="card"><div class="info"><div class="name">${esc(c.name)}</div>
-          ${clsChips(c)}</div>
-          <div class="act"><button title="دمج في اسم تاني" onclick="mergeCustomerSheet('${c.id}')">🔗</button><button onclick="editCustomer('${c.id}')">✏️</button><button onclick="delCustomer('${c.id}')">🗑️</button></div></div>`).join('')}</div></div>`;
-    }).join('') : `<div class="empty">لسه مفيش عملاء — استورد ملف العملاء من فوق،<br>أو ارفع شيت مبيعات والعملاء هيتضافوا لوحدهم</div>`}
-    ${list.length? floatBar(`<button id="clsSaveBtn" onclick="saveClsBatch()">💾 مفيش تغييرات</button>`):''}
+    <div id="custBanner"></div>
+    <div id="custTabs"></div>
+    <div id="custBrTabs"></div>
+    <div class="toolbar"><input class="search" id="q" placeholder="بحث باسم العميل في كل الأقسام..." value="${esc(q)}"></div>
+    <div id="custList"></div>
+    ${floatBar(`<div id="custUndoBar" class="undobar"></div>`)}
   `;
-  updateClsBar();
-  $('#q').oninput=e=>{ q=e.target.value; reRenderKeepQ(()=>renderSalesCustomers(m)); };
+  $('#q').oninput=e=>{ q=e.target.value; custPage=40; const l=$('#custList'); if(l) l.innerHTML=custListHtml(); };
   $('#impCust').onchange=e=>{ if(e.target.files[0]) importCustomers(e.target.files[0]); };
+  custPaint();
 }
 function renderSalesImport(m){
   const all=moSort(Object.keys(monthlySales));
@@ -10118,7 +10327,7 @@ details.v12-extra[open]{display:block}
     }
   }catch(e){}
 
-  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.5'; }catch(e){}
+  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.6'; }catch(e){}
 
   try{ render(true); }catch(e){}
 })();
