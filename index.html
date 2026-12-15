@@ -1247,7 +1247,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.11</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.12</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -1659,8 +1659,8 @@ function itemFind(n){
    البند ممكن يكون مجموعة رئيسية (شهور اترفعت من v6.4) أو اسم قطاع
    متجمّع زي «أخرى» (شهور اترفعت قبل كده — ساعتها كل المجموعات اللي
    مش ليها عمود كانت بتتحط فيه). بنحسب بس الشهور اللي البند موجود فيها. */
-/* v16.11 — أصناف «غير معروف» باسمها ومبلغها، عشان تظهر وتتنقل لعمودها.
-   المصدر بالترتيب: (١) أصناف الشيت المرفوعة من v16.11 وطالع وعليها علامة unk،
+/* v16.12 — أصناف «غير معروف» باسمها ومبلغها، عشان تظهر وتتنقل لعمودها.
+   المصدر بالترتيب: (١) أصناف الشيت المرفوعة من v16.12 وطالع وعليها علامة unk،
    (٢) أصناف مش مسجّلة في «الأصناف» أو من غير قطاع،
    (٣) الشهور القديمة: مطابقة بالمبلغ — صنف واحد قيمته الشهرية = مبلغ «غير معروف» في الشهر ده. */
 function secUnkItems(){
@@ -4545,7 +4545,7 @@ function buildDistDoors(){
   salesMonths().forEach(mo=>{
     const k=moCol[mo];
     Object.entries(monthlyDoors[mo]||{}).forEach(([cname, byItem])=>{
-      /* v16.11 — قرار المستخدم ٢٠٢٦-١٢-١٥: التقرير ده لعملاء «أبواب» بس،
+      /* v16.12 — قرار المستخدم ٢٠٢٦-١٢-١٥: التقرير ده لعملاء «أبواب» بس،
          فالموزعين وعملاء الجملة بيتشالوا منه. «خاصة» و«مستبعد» زي ما هما. */
       if(clsOfName[cname]==='مستبعد') return;
       if(clsOfName[cname]==='موزع' || clsOfName[cname]==='مبيعات جملة') return;
@@ -5130,7 +5130,7 @@ function importSales(file){
           const w=(P.whMap[cname]=P.whMap[cname]||{})[wk]=P.whMap[cname][wk]||{}; w[sector]=(w[sector]||0)+net; }
         if(iname){ const im=P.itemMap[iname]=P.itemMap[iname]||{qty:0,val:0};
           im.val+=net; im.qty+=(qoi>=0? nz(row[qoi]) : 0)-(qii>=0? nz(row[qii]) : 0);
-          if(!it || !it.mainGroup) im.unk=1; }   // v16.11: صنف مالوش قطاع = بيظهر باسمه تحت «غير معروف»
+          if(!it || !it.mainGroup) im.unk=1; }   // v16.12: صنف مالوش قطاع = بيظهر باسمه تحت «غير معروف»
         // تفصيل الأبواب: لازم الكمية والكود عشان تقارير الأبواب
         if(isDoor(it, iname)){
           const qty=(qoi>=0? nz(row[qoi]) : 0) - (qii>=0? nz(row[qii]) : 0);
@@ -10307,7 +10307,7 @@ details.v12-extra[open]{display:block}
   }
   function row(label, val, pct, color){
     var w=Math.max(2, Math.min(100, Math.round(pct||0)));
-    /* v16.11 — الأسماء الطويلة (زي «خاصة وأبواب ومستبعد») تلف على سطرين بدل ما تتقص */
+    /* v16.12 — الأسماء الطويلة (زي «خاصة وأبواب ومستبعد») تلف على سطرين بدل ما تتقص */
     var lng = String(label).length>14 ? ' style="white-space:normal;line-height:1.2;font-size:10px"' : '';
     return '<div class="v16-row"><span class="lb"'+lng+'>'+esc(label)+'</span>'
       + '<span class="tr"><span class="fl" style="width:'+w+'%;background:'+color+'"></span></span>'
@@ -10362,7 +10362,7 @@ details.v12-extra[open]{display:block}
     try{ var sc=salesSummaryCard(); if(sc) out+=sc; }catch(e){}
 
     try{
-      /* v16.11 — الكارت بقى نفس تقسيم تقارير المبيعات بالحرف:
+      /* v16.12 — الكارت بقى نفس تقسيم تقارير المبيعات بالحرف:
          الجملة لعملاء «جملة» بس (طنطا شاملة الشتر والبلسيه وأي مخزن تاني، واسكندرية لمخزن اسكندرية)،
          الموزعين لعملاء «موزع» بس، والصف الرابع لعملاء «خاصة» و«أبواب» و«مستبعد».
          الأربعة بيجمعوا لإجمالي المبيعات بالجنيه. */
@@ -10382,10 +10382,12 @@ details.v12-extra[open]{display:block}
           });
         });
         if(any){
-          /* v16.11 — طنطا زي عمود الإجمالي في جدول تقارير المبيعات بالحرف
+          /* v16.12 — طنطا زي عمود الإجمالي في جدول تقارير المبيعات بالحرف
              (تقريب كل شهر لوحده ثم الجمع)، والاسكندرية الباقي من صافي الجملة. */
-          var tR=0; Object.keys(tMon).forEach(function(k){ tR+=Math.round(tMon[k]); });
-          var aR=Math.round(wh.t+wh.a)-tR;
+          /* تقريب للقرش الأول عشان كسور الفلوت ما تنزّلش الجنيه */
+          var r2=v=> Math.round(Math.round(v*100)/100);
+          var tR=r2(wh.t);
+          var aR=r2(wh.t+wh.a)-tR;
           var mx=Math.max(1, tR, aR, dis, oth);
           out += card('توزيع المبيعات','جملة + موزعين + الباقي',
               row('جملة طنطا', fmtN(tR), tR/mx*100, 'linear-gradient(90deg,#34d399,#059669)')
@@ -10564,7 +10566,7 @@ details.v12-extra[open]{display:block}
     }
   }catch(e){}
 
-  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.11'; }catch(e){}
+  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.12'; }catch(e){}
 
   try{ render(); }catch(e){}
 })();
