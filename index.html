@@ -1247,7 +1247,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.9</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.10</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -10195,7 +10195,9 @@ details.v12-extra[open]{display:block}
   }
   function row(label, val, pct, color){
     var w=Math.max(2, Math.min(100, Math.round(pct||0)));
-    return '<div class="v16-row"><span class="lb">'+esc(label)+'</span>'
+    /* v16.10 — الأسماء الطويلة (زي «خاصة وأبواب ومستبعد») تلف على سطرين بدل ما تتقص */
+    var lng = String(label).length>14 ? ' style="white-space:normal;line-height:1.2;font-size:10px"' : '';
+    return '<div class="v16-row"><span class="lb"'+lng+'>'+esc(label)+'</span>'
       + '<span class="tr"><span class="fl" style="width:'+w+'%;background:'+color+'"></span></span>'
       + '<span class="pc">'+esc(val)+'</span></div>';
   }
@@ -10248,13 +10250,17 @@ details.v12-extra[open]{display:block}
     try{ var sc=salesSummaryCard(); if(sc) out+=sc; }catch(e){}
 
     try{
-      /* v16.9 — نفس حساب تقارير المبيعات بالحرف (wholesaleNet / saleNet) عشان الكارت والجدول
-         يطلعوا نفس الأرقام: الجملة من غير الموزعين، وطنطا شاملة الشتر والبلسيه وأي مخزن تاني. */
+      /* v16.10 — الكارت بقى نفس تقسيم تقارير المبيعات بالحرف:
+         الجملة لعملاء «جملة» بس (طنطا شاملة الشتر والبلسيه وأي مخزن تاني، واسكندرية لمخزن اسكندرية)،
+         الموزعين لعملاء «موزع» بس، والصف الرابع لعملاء «خاصة» و«أبواب» و«مستبعد».
+         الأربعة بيجمعوا لإجمالي المبيعات بالجنيه. */
       try{
-        var wh={t:0,a:0}, dis=0, any=false;
+        var wh={t:0,a:0}, dis=0, oth=0, any=false;
         use.forEach(function(mo){
           customers.forEach(function(c){
-            if(custOf(c)==='موزع'){ dis += saleNet(mo,c.name); return; }
+            var cls=custOf(c);
+            if(cls==='موزع'){ dis += saleNet(mo,c.name); return; }
+            if(cls!=='مبيعات جملة'){ oth += saleNet(mo,c.name); return; }
             var parts=wholesaleNet(mo,c.name);
             Object.keys(parts).forEach(function(k){
               var v=+parts[k]||0; if(!v) return;
@@ -10264,11 +10270,12 @@ details.v12-extra[open]{display:block}
           });
         });
         if(any){
-          var mx=Math.max(1, wh.t, wh.a, dis);
-          out += card('توزيع المبيعات','جملة + موزعين',
+          var mx=Math.max(1, wh.t, wh.a, dis, oth);
+          out += card('توزيع المبيعات','جملة + موزعين + الباقي',
               row('جملة طنطا', fmtN(Math.round(wh.t)), wh.t/mx*100, 'linear-gradient(90deg,#34d399,#059669)')
             + row('جملة الإسكندرية', fmtN(Math.round(wh.a)), wh.a/mx*100, 'linear-gradient(90deg,#3b82f6,#1d4ed8)')
-            + row('موزعين', fmtN(Math.round(dis)), dis/mx*100, 'linear-gradient(90deg,#a78bfa,#7c3aed)'));
+            + row('موزعين', fmtN(Math.round(dis)), dis/mx*100, 'linear-gradient(90deg,#a78bfa,#7c3aed)')
+            + row('خاصة وأبواب ومستبعد', fmtN(Math.round(oth)), oth/mx*100, 'linear-gradient(90deg,#fbbf24,#d97706)'));
         }
       }catch(e){}
     }catch(e){}
@@ -10441,7 +10448,7 @@ details.v12-extra[open]{display:block}
     }
   }catch(e){}
 
-  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.9'; }catch(e){}
+  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.10'; }catch(e){}
 
   try{ render(true); }catch(e){}
 })();
