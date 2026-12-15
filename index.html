@@ -324,8 +324,27 @@ table.rep th,table.rep td{padding:7px 5px;border-bottom:1px solid var(--border);
 table.rep th{background:var(--panel2);font-size:13.5px;font-weight:800;color:var(--text)}
 table.rep td:first-child,table.rep th:first-child{text-align:right;white-space:normal;width:auto}
 table.rep.stk{width:max-content;min-width:100%;overflow:visible}
-table.rep.stk td:first-child,table.rep.stk th:first-child{position:sticky;right:0;z-index:1;background:var(--panel);min-width:120px;max-width:190px}
-table.rep.stk th:first-child{background:var(--panel2)}
+table.rep.stk td:first-child:not(.mcol),table.rep.stk th:first-child:not(.mcol){position:sticky;right:0;z-index:1;background:var(--panel);min-width:120px;max-width:190px}
+table.rep.stk th:first-child:not(.mcol){background:var(--panel2)}
+/* v16.14 — عمود «م» (مسلسل) أول كل جدول تقرير، ثابت مش بيتحرك مع السكرول الأفقي */
+table.rep td{white-space:nowrap}
+.repwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.repwrap::-webkit-scrollbar{height:7px}
+.repwrap::-webkit-scrollbar-thumb{background:var(--blue);border-radius:4px}
+.repwrap::-webkit-scrollbar-track{background:var(--panel2);border-radius:4px}
+table.rep td.mcol,table.rep th.mcol{width:38px;min-width:38px;max-width:38px;padding:7px 4px;text-align:center;white-space:nowrap;
+  color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
+table.rep.stk td.mcol,table.rep.stk th.mcol{position:sticky;right:0;z-index:3;background:var(--panel);
+  box-shadow:-7px 0 9px -7px rgba(0,0,0,.45)}
+table.rep.stk th.mcol{background:var(--panel2)}
+table.rep td.mcol+td,table.rep th.mcol+th{text-align:right;white-space:normal}
+table.rep.stk td.mcol+td,table.rep.stk th.mcol+th{min-width:118px;max-width:185px}
+@media (max-width:430px){
+  table.rep{font-size:11.5px}
+  table.rep th,table.rep td{padding:5px 3px}
+  table.rep.stk td.mcol+td,table.rep.stk th.mcol+th{min-width:78px;max-width:104px}
+  table.rep td.mcol,table.rep th.mcol{width:26px;min-width:26px;max-width:26px;padding:5px 2px;font-size:11px}
+}
 /* تقرير البونص ٤ أعمدة بس — لازم كلهم يبانوا على الموبايل من غير سحب */
 table.rep.bon{width:100%;font-size:13px}
 table.rep.bon th{white-space:normal;font-size:12px;line-height:1.3}
@@ -1247,7 +1266,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.12</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.14</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -1659,8 +1678,8 @@ function itemFind(n){
    البند ممكن يكون مجموعة رئيسية (شهور اترفعت من v6.4) أو اسم قطاع
    متجمّع زي «أخرى» (شهور اترفعت قبل كده — ساعتها كل المجموعات اللي
    مش ليها عمود كانت بتتحط فيه). بنحسب بس الشهور اللي البند موجود فيها. */
-/* v16.12 — أصناف «غير معروف» باسمها ومبلغها، عشان تظهر وتتنقل لعمودها.
-   المصدر بالترتيب: (١) أصناف الشيت المرفوعة من v16.12 وطالع وعليها علامة unk،
+/* v16.14 — أصناف «غير معروف» باسمها ومبلغها، عشان تظهر وتتنقل لعمودها.
+   المصدر بالترتيب: (١) أصناف الشيت المرفوعة من v16.14 وطالع وعليها علامة unk،
    (٢) أصناف مش مسجّلة في «الأصناف» أو من غير قطاع،
    (٣) الشهور القديمة: مطابقة بالمبلغ — صنف واحد قيمته الشهرية = مبلغ «غير معروف» في الشهر ده. */
 function secUnkItems(){
@@ -4175,22 +4194,22 @@ function renderRepTable(m, id, md, opt){
   let n=0;
   const bodyHtml = md.body.map((r,bi)=>{
     if(r.type==='sub')
-      return `<tr class="qsub">${r.cells.map(v=>`<td>${v===''?'':repCell(v)}</td>`).join('')}</tr>`;
+      return `<tr class="qsub"><td class="mcol"></td>${r.cells.map(v=>`<td>${v===''?'':repCell(v)}</td>`).join('')}</tr>`;
     if(r.type==='tot')
-      return `<tr class="m">${r.cells.map(v=>`<td><b>${repCell(v)}</b></td>`).join('')}</tr>`;
+      return `<tr class="m"><td class="mcol"></td>${r.cells.map(v=>`<td><b>${repCell(v)}</b></td>`).join('')}</tr>`;
     const i=n++;
     const tap=(md.rowTap||[])[i];
     const exp=(md.expand||[])[i];
     const mdl = (!opt.noMedal && i<3) ? MEDALS[i]+' ' : '';   // الميدالية جنب الاسم/الكود
-    return `<tr class="${wsRowClass(String(r.cells[0]==null?'':r.cells[0]))}">${r.cells.map((v,c)=>{
+    return `<tr class="${wsRowClass(String(r.cells[0]==null?'':r.cells[0]))}"><td class="mcol">${i+1}</td>${r.cells.map((v,c)=>{
       if(tap && c===md.tapCol)
         return `<td style="cursor:pointer;text-decoration:underline" onclick="${tap}">${mdl}${repCell(v)} ${exp? '▾' : (md.tapIcon||'⚙️')}</td>`;
       if(c===0) return `<td>${mdl}${repCell(v)}</td>`;
       return td(v,c,((md.arrows||[])[bi]||[])[c]); }).join('')}</tr>`
-      + (exp? `<tr class="dcexp"><td colspan="${md.header.length}">${exp}</td></tr>` : '');
+      + (exp? `<tr class="dcexp"><td colspan="${md.header.length+1}">${exp}</td></tr>` : '');
   }).join('');
-  const tblHtml = `<div style="overflow-x:auto"><table class="rep stk">
-      <tr>${md.header.map((h,i)=>{ const tap=(md.headTap||[])[i];
+  const tblHtml = `<div class="repwrap"><table class="rep stk">
+      <tr><th class="mcol">م</th>${md.header.map((h,i)=>{ const tap=(md.headTap||[])[i];
         return tap ? `<th style="cursor:pointer;text-decoration:underline" onclick="${tap}">${esc(h)} ⚙️</th>`
                    : `<th>${esc(h)}</th>`; }).join('')}</tr>
       ${bodyHtml}
@@ -4545,7 +4564,7 @@ function buildDistDoors(){
   salesMonths().forEach(mo=>{
     const k=moCol[mo];
     Object.entries(monthlyDoors[mo]||{}).forEach(([cname, byItem])=>{
-      /* v16.12 — قرار المستخدم ٢٠٢٦-١٢-١٥: التقرير ده لعملاء «أبواب» بس،
+      /* v16.14 — قرار المستخدم ٢٠٢٦-١٢-١٥: التقرير ده لعملاء «أبواب» بس،
          فالموزعين وعملاء الجملة بيتشالوا منه. «خاصة» و«مستبعد» زي ما هما. */
       if(clsOfName[cname]==='مستبعد') return;
       if(clsOfName[cname]==='موزع' || clsOfName[cname]==='مبيعات جملة') return;
@@ -4635,6 +4654,18 @@ function repModel(id){
   if(id.indexOf('fin_')===0) return finModel(finCur(), id.slice(4), finDetailOn());
   return null;
 }
+/* نسخة من التقرير فيها عمود «م» — للإكسل */
+function withSerialCol(md){
+  const out=Object.assign({}, md);
+  out.header=['م', ...md.header];
+  let k=0;
+  out.body=md.body.map(r=> (r.type==='branch') ? r
+    : Object.assign({}, r, {cells:[r.type==='row'? String(++k) : '', ...r.cells]}));
+  if(md.sign) out.sign=['', ...md.sign];
+  if(md.hiLo){ const h={}; Object.keys(md.hiLo).forEach(i=>{ h[String(+i+1)]=md.hiLo[i]; }); out.hiLo=h; }
+  if(md.arrows) out.arrows=md.arrows.map(a=> a? ['', ...a] : a);
+  return out;
+}
 function exportRep(id, kind){
   if(id==='distblk') return exportDistBlk(kind);
   if(id==='fin_bs') return exportBsDetail(kind);
@@ -4643,9 +4674,10 @@ function exportRep(id, kind){
   const file = md.title.replace(/[\/:*?"<>|—]/g,'').trim().replace(/\s+/g,'_');
   md.hiLo = md.hiLo || modelHiLo(md);
   if(kind==='x'){
-    const w = md.header.map((h,i)=> i===0 ? (h==='الكود' ? 14 : 34) : 14);
-    saveAoaXlsx(modelToAoa(md, true), 'تقرير', file+'.xlsx', w,
-      {title: md.title, sign: md.sign||[], hiLo: md.hiLo, arrows: md.arrows});
+    const mx = withSerialCol(md);
+    const w = mx.header.map((h,i)=> i===0 ? 7 : (i===1 ? (h==='الكود' ? 14 : 34) : 14));
+    saveAoaXlsx(modelToAoa(mx, true), 'تقرير', file+'.xlsx', w,
+      {title: md.title, sign: mx.sign||[], hiLo: mx.hiLo, arrows: mx.arrows});
     return;
   }
   if(!/^(tb|fin_|bonus)/.test(id)){ let i=0;              // ميداليات في المستند زي الشاشة
@@ -5130,7 +5162,7 @@ function importSales(file){
           const w=(P.whMap[cname]=P.whMap[cname]||{})[wk]=P.whMap[cname][wk]||{}; w[sector]=(w[sector]||0)+net; }
         if(iname){ const im=P.itemMap[iname]=P.itemMap[iname]||{qty:0,val:0};
           im.val+=net; im.qty+=(qoi>=0? nz(row[qoi]) : 0)-(qii>=0? nz(row[qii]) : 0);
-          if(!it || !it.mainGroup) im.unk=1; }   // v16.12: صنف مالوش قطاع = بيظهر باسمه تحت «غير معروف»
+          if(!it || !it.mainGroup) im.unk=1; }   // v16.14: صنف مالوش قطاع = بيظهر باسمه تحت «غير معروف»
         // تفصيل الأبواب: لازم الكمية والكود عشان تقارير الأبواب
         if(isDoor(it, iname)){
           const qty=(qoi>=0? nz(row[qoi]) : 0) - (qii>=0? nz(row[qii]) : 0);
@@ -5453,7 +5485,10 @@ const DASH_CSS=`<style>
 .dsh-h b{display:block;font-size:16px;color:#1d4ed8;line-height:1.35}
 .dsh-h span{font-size:11px;color:#667085}
 .dsh-h .badge{font-size:10px;font-weight:800;color:#1d4ed8;background:#eaf1ff;border:1px solid #cfe0ff;border-radius:20px;padding:4px 10px;white-space:nowrap}
-.dsh-top{display:grid;grid-template-columns:1.15fr 1.5fr;gap:10px;align-items:stretch;margin-bottom:10px;flex:0 0 auto}
+.dsh-top{display:block;width:100%;margin-bottom:10px;flex:0 0 auto}
+.dsh-top-t{width:100%;border-collapse:separate;border-spacing:8px 0;table-layout:fixed}
+.dsh-top-t>tbody>tr>td{vertical-align:top;padding:0}
+.dsh-top-t td.tt{width:33%}
 .dsh-total{border:1px solid #cfe0ff;border-radius:13px;padding:10px 13px;background:linear-gradient(180deg,#f2f7ff,#fff)}
 .dsh-total .lab{font-size:11px;font-weight:800;color:#475467}
 .dsh-total .val{font-size:30px;font-weight:900;color:#1d4ed8;line-height:1.15;margin:2px 0 4px;letter-spacing:-.5px}
@@ -5464,52 +5499,61 @@ const DASH_CSS=`<style>
 .dsh-track i{position:absolute;inset-inline-start:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#60a5fa,#1d4ed8)}
 .dsh-track b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#0f172a;opacity:.45}
 .dsh-cmp{display:flex;justify-content:space-between;gap:8px;font-size:9.5px;font-weight:700;color:#8894a8;margin-top:4px}
-.dsh-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.dsh-k{border:1px solid #dbe3ef;border-radius:12px;padding:8px 10px;background:#f8fafd;display:flex;flex-direction:column;justify-content:center}
+.dsh-kpis{width:100%;border-collapse:separate;border-spacing:6px;table-layout:fixed}
+.dsh-kpis>tbody>tr>td{vertical-align:top;padding:0}
+.dsh-k{border:1px solid #dbe3ef;border-radius:12px;padding:8px 10px;background:#f8fafd}
 .dsh-k .n{font-size:9.5px;font-weight:800;color:#98a2b3;margin-bottom:2px}
 .dsh-k .l{font-size:10.5px;font-weight:800;color:#475467;line-height:1.4}
-.dsh-k .v{font-size:17px;font-weight:900;color:#0f172a;line-height:1.25;margin-top:2px}
-.dsh-k .v.sm{font-size:12.5px;line-height:1.35}
+.dsh-k .v{font-size:17px;font-weight:900;color:#0f172a;line-height:1.25;margin-top:2px;word-break:break-word}
+.dsh-k .v.sm{font-size:11.5px;line-height:1.5}
 .dsh-k .s{font-size:9.5px;font-weight:700;color:#8894a8;margin-top:3px;line-height:1.45}
-.dsh-cols{display:grid;grid-template-columns:1.35fr 1fr;gap:10px;align-items:stretch;flex:1 1 auto;min-height:0}
-.dsh-box{border:1px solid #dbe3ef;border-radius:12px;padding:9px 11px;background:#fff;display:flex;flex-direction:column;min-height:0}
+.dsh-cols{width:100%;border-collapse:separate;border-spacing:8px 0;table-layout:fixed;flex:1 1 auto}
+.dsh-cols>tbody>tr>td{vertical-align:top;padding:0}
+.dsh-cols td.c1{width:54%}
+.dsh-cols-p{display:block;width:100%}
+.dsh-cols-p .dsh-box{margin-bottom:8px}
+.dsh-box{border:1px solid #dbe3ef;border-radius:12px;padding:9px 11px;background:#fff}
 .dsh-box h4{margin:0 0 8px;font-size:11.5px;color:#1d4ed8;font-weight:900;border-right:4px solid #1d4ed8;padding-right:7px}
-.dsh-mbars{display:flex;align-items:flex-end;justify-content:center;gap:14px;flex:1 1 auto;min-height:120px;padding:0 2px}
-.dsh-mb{flex:0 1 96px;max-width:96px;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;height:100%}
-.dsh-mb u{font-size:9px;font-weight:800;color:#98a2b3;text-decoration:none;white-space:nowrap}
-.dsh-mb i{display:block;width:100%;max-height:215px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#dbe4f2,#c3d0e6);opacity:.85}
-.dsh-mb.cur i{background:linear-gradient(180deg,#3b82f6,#1d4ed8);opacity:1;box-shadow:0 3px 8px rgba(29,78,216,.25)}
+.dsh-mbars{width:100%;border-collapse:collapse;table-layout:fixed}
+.dsh-mbars td{vertical-align:bottom;text-align:center;padding:0 3px}
+.dsh-mv{font-size:9px;font-weight:800;color:#98a2b3;white-space:nowrap;margin-bottom:3px}
+.dsh-mbi{display:block;width:100%;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,#dbe4f2,#c3d0e6)}
+.dsh-mbi.cur{background:linear-gradient(180deg,#3b82f6,#1d4ed8)}
 .dsh-mbase{height:1px;background:#dbe3ef;margin:0 0 5px}
-.dsh-mlab{display:flex;gap:9px;direction:rtl}
-.dsh-mlab span{flex:1 1 0;min-width:0;text-align:center;font-size:9.5px;font-weight:800;color:#98a2b3;line-height:1.35;overflow-wrap:anywhere}
-.dsh-mlab span.cur{color:#1d4ed8}
-.dsh-row{display:grid;grid-template-columns:104px 1fr 74px;gap:7px;align-items:center;margin-bottom:5px}
-.dsh-row .n{font-size:10px;font-weight:700;color:#344054;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dsh-row .t{height:11px;background:#eef2f9;border-radius:6px;overflow:hidden}
-.dsh-row .t i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#60a5fa,#1d4ed8)}
-.dsh-row .v{font-size:10px;font-weight:900;color:#0f172a;text-align:left;direction:ltr}
-.dsh-donut{display:flex;align-items:center;justify-content:center;gap:9px;flex:1 1 auto;min-height:0;margin:auto 0}
-.dsh-leg{flex:0 1 auto;min-width:0;max-width:250px}
-.dsh-leg div{display:flex;align-items:center;gap:6px;font-size:10.5px;justify-content:flex-start;font-weight:700;color:#344054;margin-bottom:4px}
-.dsh-leg i{width:8px;height:8px;border-radius:3px;flex:0 0 auto}
-.dsh-leg b{margin-inline-start:9px;color:#0f172a;font-weight:900;flex:0 0 auto}
-.dsh-p .dsh-top{grid-template-columns:1fr;gap:9px}
-.dsh-p .dsh-kpis{grid-template-columns:repeat(2,1fr)}
-.dsh-p .dsh-cols{grid-template-columns:1fr;gap:9px}
-.dsh-p .dsh-chips{grid-template-columns:repeat(2,1fr)}
-.dsh-p .dsh-mbars{min-height:150px}
-.dsh-p .dsh-mb{flex:0 1 74px;max-width:74px}
-.dsh-p .dsh-donut{margin:6px 0}
+.dsh-mlab-t{width:100%;border-collapse:collapse;table-layout:fixed}
+.dsh-mlab-t td{text-align:center;font-size:9.5px;font-weight:800;color:#98a2b3;line-height:1.35;padding:0 2px;overflow-wrap:anywhere}
+.dsh-mlab-t td.cur{color:#1d4ed8}
+.dsh-bars{width:100%;border-collapse:collapse;table-layout:fixed}
+.dsh-bars tr.dsh-row td{padding:0 0 5px;vertical-align:middle}
+.dsh-bars td.n{width:38%;font-size:10px;font-weight:700;color:#344054}
+.dsh-bars td.n .nc{display:block;width:100%;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.dsh-leg td.nm .nc{display:block;width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsh-bars td.t{width:36%;padding:0 6px 5px}
+.dsh-bars td.t div{height:11px;background:#eef2f9;border-radius:6px;overflow:hidden}
+.dsh-bars td.t i{display:block;height:11px;border-radius:6px;background:linear-gradient(90deg,#60a5fa,#1d4ed8)}
+.dsh-bars td.v{width:26%;font-size:10px;font-weight:900;color:#0f172a;text-align:left;direction:ltr;white-space:nowrap}
+.dsh-donut{width:100%;max-width:344px;border-collapse:collapse;table-layout:fixed;margin:auto}
+.dsh-donut>tbody>tr>td{vertical-align:middle;padding:0}
+.dsh-donut td.d{width:118px;text-align:center}
+.dsh-leg{width:100%;border-collapse:collapse;table-layout:fixed}
+.dsh-leg tr td{font-size:10px;font-weight:700;color:#344054;padding:1px 0;white-space:nowrap}
+.dsh-leg td.dt{width:12px;padding-left:5px}
+.dsh-leg td.dt i{display:block;width:8px;height:8px;border-radius:3px}
+.dsh-leg td.nm{max-width:0}
+.dsh-leg td.pc{width:36px;text-align:left;color:#0f172a;font-weight:900;direction:ltr}
+.dsh-p .dsh-kpis{border-spacing:5px}
 .dsh-p .dsh-total .val{font-size:34px}
 .dsh-note{font-size:9.5px;color:#8894a8;margin-top:8px;line-height:1.6;flex:0 0 auto}
-.dsh-chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:7px}
+.dsh-chips{width:100%;border-collapse:separate;border-spacing:5px;table-layout:fixed}
+.dsh-chips>tbody>tr>td{vertical-align:top;padding:0}
 .dsh-chip{border:1px solid #e3e9f3;border-radius:9px;padding:6px 9px;background:#f8fafd}
 .dsh-chip span{display:block;font-size:9.5px;font-weight:800;color:#8894a8;line-height:1.4}
 .dsh-chip b{font-size:13.5px;font-weight:900;color:#0f172a}
 .dsh-cmp2{display:flex;flex-direction:column;gap:4px;margin-top:2px}
-.dsh-cmp2 .r{display:grid;grid-template-columns:96px 1fr 68px;gap:7px;align-items:center;font-size:9.5px;font-weight:800;color:#667085}
-.dsh-cmp2 .r b{color:#0f172a;text-align:left;direction:ltr}
-.dsh-cmp2 .tr{height:9px;border-radius:5px;background:#e7edf7;overflow:hidden}
+.dsh-cmp2 .r{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:800;color:#667085}
+.dsh-cmp2 .r span{flex:0 0 84px}
+.dsh-cmp2 .r b{flex:0 0 64px;color:#0f172a;text-align:left;direction:ltr}
+.dsh-cmp2 .tr{flex:1 1 auto;height:9px;border-radius:5px;background:#e7edf7;overflow:hidden}
 .dsh-cmp2 .tr i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#60a5fa,#1d4ed8)}
 .dsh-cmp2 .tr.prev i{background:linear-gradient(90deg,#cbd5e1,#94a3b8)}
 </style>`;
@@ -5603,22 +5647,32 @@ function dshFrom(el, ctx, fillH){
       track='<div class="dsh-track"><i style="width:'+Math.max(3,Math.min(100,share))+'%"></i></div>';
     }
     /* ── الأربع كروت، كل واحد بسطره الصغير ── */
+    const isP = !!(fillH && fillH>=800);
+    /* html2canvas مش بيقص النص الزايد في خلايا الجداول، فبنقصّر الاسم بالكود
+       عند حد كلمة (بثلاث نقط) والاسم الكامل بيفضل في title للشاشة */
+    const clipTxt=(t,n)=>{ t=String(t==null?'':t).trim(); if(t.length<=n) return t;
+      const cut=t.slice(0,n); const sp=cut.lastIndexOf(' ');
+      return (sp>n*0.5? cut.slice(0,sp):cut).replace(/[\s،.,؛:]+$/,'')+'…'; };
     const kpi=(l,v,s,sm)=>'<div class="dsh-k"><div class="l">'+l+'</div><div class="v'+(sm?' sm':'')+'">'+v+'</div><div class="s">'+s+'</div></div>';
-    const kpis=kpi('عدد البنود', fmtN(n), 'عدد الصفوف في التقرير')
-      + kpi('أكبر بند', esc(top.name), 'بقيمة '+fmtN(Math.round(top.v)), true)
-      + kpi('المتوسط', fmtN(Math.round(avg)), 'الإجمالي ÷ عدد البنود')
-      + (prev!==null ? kpi('الفرق عن '+esc(ctx.prevLabel||'الشهر اللي فات'), (total-prev>=0?'+':'−')+fmtN(Math.abs(Math.round(total-prev))), 'مقارنة بالشهر السابق')
-                     : kpi('أعلى قيمة', fmtN(Math.round(top.v)), 'أكبر رقم في عمود '+esc(main.h)));
+    const kpiList=[kpi('عدد البنود', fmtN(n), 'عدد الصفوف في التقرير')
+      , kpi('أكبر بند', esc(clipTxt(top.name,40)), 'بقيمة '+fmtN(Math.round(top.v)), true)
+      , kpi('المتوسط', fmtN(Math.round(avg)), 'الإجمالي ÷ عدد البنود')
+      , (prev!==null ? kpi('الفرق عن '+esc(ctx.prevLabel||'الشهر اللي فات'), (total-prev>=0?'+':'−')+fmtN(Math.abs(Math.round(total-prev))), 'مقارنة بالشهر السابق')
+                     : kpi('أعلى قيمة', fmtN(Math.round(top.v)), 'أكبر رقم في عمود '+esc(main.h)))];
+    /* جداول بدل grid: html2canvas مش بيفهم CSS grid فالأعمدة بتتراكب في الـPDF */
+    const cellRows=(arr,cols,cls)=>{ const out=[]; for(let i=0;i<arr.length;i+=cols){ const row=arr.slice(i,i+cols); while(row.length<cols) row.push(''); out.push('<tr>'+row.map(c=>'<td>'+c+'</td>').join('')+'</tr>'); } return '<table class="'+cls+'"><tbody>'+out.join('')+'</tbody></table>'; };
+    const kpis=cellRows(kpiList, isP?2:4, 'dsh-kpis');
     /* ── رسمة الشهور (الشهر الحالي بلون قوي) أو أكبر البنود ── */
     let chartBox='';
     if(ctx.series && ctx.series.length){
       const S=ctx.series, mxS=Math.max.apply(null,S.map(x=>Math.abs(x.v)))||1;
-      const bars=S.map(x=>'<div class="dsh-mb'+(x.cur?' cur':'')+'"><u>'+fmtN(Math.round(x.v))+'</u><i style="height:'+Math.max(6,Math.round(Math.abs(x.v)/mxS*100))+'%"></i></div>').join('');
-      const labs=S.map(x=>'<span'+(x.cur?' class="cur"':'')+'>'+esc(x.l)+'</span>').join('');
-      chartBox='<div class="dsh-box"><h4>'+esc(ctx.seriesTitle||'الشهور')+'</h4><div class="dsh-mbars">'+bars+'</div><div class="dsh-mbase"></div><div class="dsh-mlab">'+labs+'</div></div>';
+      const H=isP?170:140;
+      const bars=S.map(x=>'<td><div class="dsh-mv">'+fmtN(Math.round(x.v))+'</div><div class="dsh-mbi'+(x.cur?' cur':'')+'" style="height:'+Math.max(4,Math.round(Math.abs(x.v)/mxS*(H-30)))+'px"></div></td>').join('');
+      const labs=S.map(x=>'<td'+(x.cur?' class="cur"':'')+'>'+esc(x.l)+'</td>').join('');
+      chartBox='<div class="dsh-box"><h4>'+esc(ctx.seriesTitle||'الشهور')+'</h4><table class="dsh-mbars"><tbody><tr>'+bars+'</tr></tbody></table><div class="dsh-mbase"></div><table class="dsh-mlab-t"><tbody><tr>'+labs+'</tr></tbody></table></div>';
     }else{
       const maxV=Math.abs(top.v)||1;
-      const bars=sorted.slice(0,10).map(x=>'<div class="dsh-row"><div class="n" title="'+esc(x.name)+'">'+esc(x.name)+'</div><div class="t"><i style="width:'+Math.max(4,Math.round(Math.abs(x.v)/maxV*100))+'%"></i></div><div class="v">'+fmtN(Math.round(x.v))+'</div></div>').join('');
+      const bars='<table class="dsh-bars"><tbody>'+sorted.slice(0,10).map(x=>'<tr class="dsh-row"><td class="n"><div class="nc" title="'+esc(x.name)+'">'+esc(clipTxt(x.name,44))+'</div></td><td class="t"><div><i style="width:'+Math.max(4,Math.round(Math.abs(x.v)/maxV*100))+'%"></i></div></td><td class="v">'+fmtN(Math.round(x.v))+'</td></tr>').join('')+'</tbody></table>';
       chartBox='<div class="dsh-box"><h4>أكبر البنود — '+esc(main.h)+'</h4>'+bars+'</div>';
     }
     /* ── الدونات ── */
@@ -5631,8 +5685,7 @@ function dshFrom(el, ctx, fillH){
     const segs=parts.map(p=>{ const len=C*p.v/ptot;
       const s='<circle cx="60" cy="60" r="'+R+'" fill="none" stroke="'+p.c+'" stroke-width="16" stroke-dasharray="'+len.toFixed(2)+' '+(C-len).toFixed(2)+'" stroke-dashoffset="'+(-acc).toFixed(2)+'" transform="rotate(-90 60 60)"/>';
       acc+=len; return s; }).join('');
-    const legend=parts.map(p=>'<div><i style="background:'+p.c+'"></i><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(p.l)+'</span><b>'+Math.round(p.v/ptot*100)+'٪</b></div>').join('');
-    const isP = !!(fillH && fillH>=800);
+    const legend='<table class="dsh-leg"><tbody>'+parts.map(p=>'<tr><td class="dt"><i style="background:'+p.c+'"></i></td><td class="nm"><div class="nc" title="'+esc(p.l)+'">'+esc(clipTxt(p.l,20))+'</div></td><td class="pc">'+Math.round(p.v/ptot*100)+'٪</td></tr>').join('')+'</tbody></table>';
     /* إجماليات التقرير: أرقام صف الإجمالي نفسه، كل عمود في شريحة */
     let chipsBox='';
     try{
@@ -5641,21 +5694,25 @@ function dshFrom(el, ctx, fillH){
         headers.forEach((h,i)=>{ if(i===main.i) return; if(BAD.test(h)) return; const v=dshNum(tr[i]); if(v!==null && v!==0) items.push({h:h,v:v}); });
         let use=items.slice(0,8);
         if(isP && use.length%2) use=use.slice(0,use.length-1);
-        if(use.length) chipsBox='<div class="dsh-box" style="margin-top:10px;flex:0 0 auto"><h4>إجماليات التقرير</h4><div class="dsh-chips">'
-          +use.map(x=>'<div class="dsh-chip"><span>'+esc(x.h)+'</span><b>'+fmtN(Math.round(x.v))+'</b></div>').join('')+'</div></div>';
+        if(use.length) chipsBox='<div class="dsh-box" style="margin-top:10px;flex:0 0 auto"><h4>إجماليات التقرير</h4>'
+          +cellRows(use.map(x=>'<div class="dsh-chip"><span>'+esc(x.h)+'</span><b>'+fmtN(Math.round(x.v))+'</b></div>'), isP?2:4, 'dsh-chips')+'</div>';
       }
     }catch(e){}
+    const totalCard='<div class="dsh-total"><div class="lab">إجمالي '+esc(main.h)+'</div>'
+        +'<div class="val">'+fmtN(Math.round(total))+(unit?' <small>'+esc(unit)+'</small>':'')+'</div>'+chg+track+'</div>';
+    const topHtml = isP
+      ? '<div class="dsh-top">'+totalCard+kpis+'</div>'
+      : '<div class="dsh-top"><table class="dsh-top-t"><tbody><tr><td class="tt">'+totalCard+'</td><td>'+kpis+'</td></tr></tbody></table></div>';
+    const donutBox='<div class="dsh-box"><h4>توزيع '+esc(main.h)+'</h4><table class="dsh-donut"><tbody><tr><td class="d">'
+        +'<svg width="126" height="126" viewBox="0 0 120 120">'+segs+'</svg></td><td class="lg">'+legend+'</td></tr></tbody></table></div>';
+    const colsHtml = isP
+      ? '<div class="dsh-cols-p">'+chartBox+donutBox+'</div>'
+      : '<table class="dsh-cols"><tbody><tr><td class="c1">'+chartBox+'</td><td>'+donutBox+'</td></tr></tbody></table>';
     const hStyle=fillH? ' style="min-height:'+fillH+'px"':'';
     return DASH_CSS+'<div class="dsh'+(isP?' dsh-p':'')+'"'+hStyle+'>'
       +'<div class="dsh-h"><div><b>'+esc(title)+'</b><span>'+esc(subtitle)+'</span></div><span class="badge">ملخص التقرير</span></div>'
-      +'<div class="dsh-top">'
-        +'<div class="dsh-total"><div class="lab">إجمالي '+esc(main.h)+'</div>'
-        +'<div class="val">'+fmtN(Math.round(total))+(unit?' <small>'+esc(unit)+'</small>':'')+'</div>'+chg+track+'</div>'
-        +'<div class="dsh-kpis">'+kpis+'</div>'
-      +'</div>'
-      +'<div class="dsh-cols">'+chartBox
-        +'<div class="dsh-box"><h4>توزيع '+esc(main.h)+'</h4><div class="dsh-donut"><svg width="142" height="142" viewBox="0 0 120 120">'+segs+'</svg><div class="dsh-leg">'+legend+'</div></div></div>'
-      +'</div>'
+      +topHtml
+      +colsHtml
       +chipsBox
       +'<div class="dsh-note">كل الأرقام هنا من نفس التقرير — الصفحات اللي بعد كده فيها التفاصيل كاملة زي ما هي.</div>'
       +'</div>';
@@ -7033,10 +7090,11 @@ function docTableHtml(model, extraCss){
   const n=model.header.length;
   const cls={branch:'m',sub:'s',tot:'m',row:'z'};
   const cc=model.header.map(docColClass);
-  return `<table><tr>${model.header.map((h,i)=>`<th class="${cc[i]}">${esc(h)}</th>`).join('')}</tr>`+
+  let seq=0;                                   // v16.14 — عمود «م» في الـPDF والصورة كمان
+  return `<table><tr><th class="c">م</th>${model.header.map((h,i)=>`<th class="${cc[i]}">${esc(h)}</th>`).join('')}</tr>`+
     model.body.map((r,bi)=> r.type==='branch'
-      ? `<tr class="m"><td colspan="${n}">◆ ${esc(r.label)}</td></tr>`
-      : `<tr class="${cls[r.type]}">${r.cells.map((c,i)=>{
+      ? `<tr class="m"><td colspan="${n+1}">◆ ${esc(r.label)}</td></tr>`
+      : `<tr class="${cls[r.type]}"><td class="c">${r.type==='row'? (++seq) : ''}</td>${r.cells.map((c,i)=>{
           const dir = ((model.arrows||[])[bi]||[])[i];
           const arw = dir ? `<span style="color:${dir==='up'?'#0a7d3c':'#c0202f'};font-size:.8em;margin-inline-end:4px">${dir==='up'?'▲':'▼'}</span>` : '';
           const sg = (model.sign||[])[i]==='auto' ? signOf(c) : '';
@@ -10307,7 +10365,7 @@ details.v12-extra[open]{display:block}
   }
   function row(label, val, pct, color){
     var w=Math.max(2, Math.min(100, Math.round(pct||0)));
-    /* v16.12 — الأسماء الطويلة (زي «خاصة وأبواب ومستبعد») تلف على سطرين بدل ما تتقص */
+    /* v16.14 — الأسماء الطويلة (زي «خاصة وأبواب ومستبعد») تلف على سطرين بدل ما تتقص */
     var lng = String(label).length>14 ? ' style="white-space:normal;line-height:1.2;font-size:10px"' : '';
     return '<div class="v16-row"><span class="lb"'+lng+'>'+esc(label)+'</span>'
       + '<span class="tr"><span class="fl" style="width:'+w+'%;background:'+color+'"></span></span>'
@@ -10362,7 +10420,7 @@ details.v12-extra[open]{display:block}
     try{ var sc=salesSummaryCard(); if(sc) out+=sc; }catch(e){}
 
     try{
-      /* v16.12 — الكارت بقى نفس تقسيم تقارير المبيعات بالحرف:
+      /* v16.14 — الكارت بقى نفس تقسيم تقارير المبيعات بالحرف:
          الجملة لعملاء «جملة» بس (طنطا شاملة الشتر والبلسيه وأي مخزن تاني، واسكندرية لمخزن اسكندرية)،
          الموزعين لعملاء «موزع» بس، والصف الرابع لعملاء «خاصة» و«أبواب» و«مستبعد».
          الأربعة بيجمعوا لإجمالي المبيعات بالجنيه. */
@@ -10382,7 +10440,7 @@ details.v12-extra[open]{display:block}
           });
         });
         if(any){
-          /* v16.12 — طنطا زي عمود الإجمالي في جدول تقارير المبيعات بالحرف
+          /* v16.14 — طنطا زي عمود الإجمالي في جدول تقارير المبيعات بالحرف
              (تقريب كل شهر لوحده ثم الجمع)، والاسكندرية الباقي من صافي الجملة. */
           /* تقريب للقرش الأول عشان كسور الفلوت ما تنزّلش الجنيه */
           var r2=v=> Math.round(Math.round(v*100)/100);
@@ -10566,7 +10624,7 @@ details.v12-extra[open]{display:block}
     }
   }catch(e){}
 
-  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.12'; }catch(e){}
+  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.14'; }catch(e){}
 
   try{ render(); }catch(e){}
 })();
