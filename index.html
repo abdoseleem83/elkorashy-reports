@@ -326,7 +326,7 @@ table.rep td:first-child,table.rep th:first-child{text-align:right;white-space:n
 table.rep.stk{width:max-content;min-width:100%;overflow:visible}
 table.rep.stk td:first-child:not(.mcol),table.rep.stk th:first-child:not(.mcol){position:sticky;right:0;z-index:1;background:var(--panel);min-width:120px;max-width:190px}
 table.rep.stk th:first-child:not(.mcol){background:var(--panel2)}
-/* v16.14 — عمود «م» (مسلسل) أول كل جدول تقرير، ثابت مش بيتحرك مع السكرول الأفقي */
+/* v16.15 — عمود «م» (مسلسل) أول كل جدول تقرير، ثابت مش بيتحرك مع السكرول الأفقي */
 table.rep td{white-space:nowrap}
 .repwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .repwrap::-webkit-scrollbar{height:7px}
@@ -1266,7 +1266,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.14</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.15</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -1678,8 +1678,8 @@ function itemFind(n){
    البند ممكن يكون مجموعة رئيسية (شهور اترفعت من v6.4) أو اسم قطاع
    متجمّع زي «أخرى» (شهور اترفعت قبل كده — ساعتها كل المجموعات اللي
    مش ليها عمود كانت بتتحط فيه). بنحسب بس الشهور اللي البند موجود فيها. */
-/* v16.14 — أصناف «غير معروف» باسمها ومبلغها، عشان تظهر وتتنقل لعمودها.
-   المصدر بالترتيب: (١) أصناف الشيت المرفوعة من v16.14 وطالع وعليها علامة unk،
+/* v16.15 — أصناف «غير معروف» باسمها ومبلغها، عشان تظهر وتتنقل لعمودها.
+   المصدر بالترتيب: (١) أصناف الشيت المرفوعة من v16.15 وطالع وعليها علامة unk،
    (٢) أصناف مش مسجّلة في «الأصناف» أو من غير قطاع،
    (٣) الشهور القديمة: مطابقة بالمبلغ — صنف واحد قيمته الشهرية = مبلغ «غير معروف» في الشهر ده. */
 function secUnkItems(){
@@ -4564,7 +4564,7 @@ function buildDistDoors(){
   salesMonths().forEach(mo=>{
     const k=moCol[mo];
     Object.entries(monthlyDoors[mo]||{}).forEach(([cname, byItem])=>{
-      /* v16.14 — قرار المستخدم ٢٠٢٦-١٢-١٥: التقرير ده لعملاء «أبواب» بس،
+      /* v16.15 — قرار المستخدم ٢٠٢٦-١٢-١٥: التقرير ده لعملاء «أبواب» بس،
          فالموزعين وعملاء الجملة بيتشالوا منه. «خاصة» و«مستبعد» زي ما هما. */
       if(clsOfName[cname]==='مستبعد') return;
       if(clsOfName[cname]==='موزع' || clsOfName[cname]==='مبيعات جملة') return;
@@ -5162,7 +5162,7 @@ function importSales(file){
           const w=(P.whMap[cname]=P.whMap[cname]||{})[wk]=P.whMap[cname][wk]||{}; w[sector]=(w[sector]||0)+net; }
         if(iname){ const im=P.itemMap[iname]=P.itemMap[iname]||{qty:0,val:0};
           im.val+=net; im.qty+=(qoi>=0? nz(row[qoi]) : 0)-(qii>=0? nz(row[qii]) : 0);
-          if(!it || !it.mainGroup) im.unk=1; }   // v16.14: صنف مالوش قطاع = بيظهر باسمه تحت «غير معروف»
+          if(!it || !it.mainGroup) im.unk=1; }   // v16.15: صنف مالوش قطاع = بيظهر باسمه تحت «غير معروف»
         // تفصيل الأبواب: لازم الكمية والكود عشان تقارير الأبواب
         if(isDoor(it, iname)){
           const qty=(qoi>=0? nz(row[qoi]) : 0) - (qii>=0? nz(row[qii]) : 0);
@@ -5615,7 +5615,10 @@ function dshFrom(el, ctx, fillH){
         headers.forEach((h,i)=>{ if(MONTHS_AR.some(m=>h.indexOf(m)>=0)) mIdx.push({i:i,h:h}); });
         if(mIdx.length>=3 && totals.length){
           const tr=totals[totals.length-1];
-          const ser=mIdx.map((c,k)=>({l:c.h.replace(/\s*\d{4}\s*/,'').trim(), v:Math.round(dshNum(tr[c.i])||0), cur:(k===mIdx.length-1)}));
+          const ser=mIdx.map(c=>({l:c.h.replace(/\s*\d{4}\s*/,'').trim(), v:Math.round(dshNum(tr[c.i])||0), cur:false}));
+          /* التمييز بلون على الشهر/الشهور الأعلى قيمة (مش آخر شهر) — ولو فيه تعادل يبقوا كلهم */
+          const mxSer=Math.max.apply(null, ser.map(x=>x.v).concat([0]));
+          ser.forEach(x=>{ x.cur = mxSer>0 && x.v===mxSer; });
           if(ser.filter(x=>x.v).length>=3){
             const lastS=ser[ser.length-1], prevS=ser[ser.length-2];
             ctx.series=ser; ctx.seriesTitle='الشهور — '+main.h;
@@ -5666,6 +5669,8 @@ function dshFrom(el, ctx, fillH){
     let chartBox='';
     if(ctx.series && ctx.series.length){
       const S=ctx.series, mxS=Math.max.apply(null,S.map(x=>Math.abs(x.v)))||1;
+      /* قاعدة المستخدم: التمييز بلون على الشهر/الشهور الأعلى قيمة (مش آخر شهر)، والتعادل يبقى كله مميّز */
+      S.forEach(x=>{ x.cur = mxS>0 && Math.abs(x.v)===mxS; });
       const H=isP?170:140;
       const bars=S.map(x=>'<td><div class="dsh-mv">'+fmtN(Math.round(x.v))+'</div><div class="dsh-mbi'+(x.cur?' cur':'')+'" style="height:'+Math.max(4,Math.round(Math.abs(x.v)/mxS*(H-30)))+'px"></div></td>').join('');
       const labs=S.map(x=>'<td'+(x.cur?' class="cur"':'')+'>'+esc(x.l)+'</td>').join('');
@@ -7090,7 +7095,7 @@ function docTableHtml(model, extraCss){
   const n=model.header.length;
   const cls={branch:'m',sub:'s',tot:'m',row:'z'};
   const cc=model.header.map(docColClass);
-  let seq=0;                                   // v16.14 — عمود «م» في الـPDF والصورة كمان
+  let seq=0;                                   // v16.15 — عمود «م» في الـPDF والصورة كمان
   return `<table><tr><th class="c">م</th>${model.header.map((h,i)=>`<th class="${cc[i]}">${esc(h)}</th>`).join('')}</tr>`+
     model.body.map((r,bi)=> r.type==='branch'
       ? `<tr class="m"><td colspan="${n+1}">◆ ${esc(r.label)}</td></tr>`
@@ -8089,7 +8094,9 @@ function payDshCtx(){
     const ms=Object.keys(payData||{}).sort().slice(-6);
     if(!ms.length) return null;
     const series=ms.map(mo=>{ const t=payTotals(payRows(mo,'m')); const mnum=+String(mo).split('-')[1]||1;
-      return {l:(MONTHS_AR[mnum-1]||''), v:Math.round(t.net), cur:(mo===payMonth)}; });
+      return {l:(MONTHS_AR[mnum-1]||''), v:Math.round(t.net), cur:false}; });
+    const mxPay=Math.max.apply(null, series.map(x=>x.v).concat([0]));
+    series.forEach(x=>{ x.cur = mxPay>0 && x.v===mxPay; });
     const i=series.findIndex(x=>x.cur);
     if(i<0) return {unit:'جنيه', series:series, seriesTitle:'صافي المرتبات — آخر '+series.length+' شهور'};
     const cur=series[i], prev=i>0?series[i-1]:null;
@@ -9695,11 +9702,28 @@ function periodBar(){
 function salesSummaryCard(){
   let d; try{ d=buildDistSectors(); }catch(e){ return ''; }
   if(!d || !d.cols.length) return '';
-  const mx=Math.max(1,...d.tot.map(Math.abs));
-  return `<div class="sumcard"><div class="sl">مبيعات الموزعين حسب القطاع · ${esc(periodLabel())}</div>
-    <div class="sv">${fmtN(Math.round(d.total))}<small>ج</small></div>
-    ${d.cols.map((c,i)=>`<div class="sbar"><div class="l"><span>${esc(secLabel? secLabel(c):c)}</span><b>${fmtN(Math.round(d.tot[i]))}</b></div><div class="t"><i style="width:${Math.max(2,Math.round(Math.abs(d.tot[i])/mx*100))}%;background:${SEC_PAL[i%SEC_PAL.length]}"></i></div></div>`).join('')}</div>`;
+  /* كارت للقطاعات وكارت للأبواب لوحدها — الأبواب مش صف جوه القطاعات */
+  const isDoorCol = c => /ابواب|أبواب/.test(String(secLabel? secLabel(c):c));
+  const oth=[], drs=[];
+  d.cols.forEach((c,i)=> (isDoorCol(c)? drs: oth).push({c:c,i:i}));
+  const sumOf = arr => arr.reduce((a,o)=> a+(d.tot[o.i]||0), 0);
+  const mxAll = Math.max(1, ...d.tot.map(Math.abs));
+  const sbarOf = o => `<div class="sbar"><div class="l"><span>${esc(secLabel? secLabel(o.c):o.c)}</span><b>${fmtN(Math.round(d.tot[o.i]))}</b></div>`
+    + `<div class="t"><i style="width:${Math.max(2,Math.round(Math.abs(d.tot[o.i])/mxAll*100))}%;background:${SEC_PAL[o.i%SEC_PAL.length]}"></i></div></div>`;
+  let out = `<div class="sumcard"><div class="sl">مبيعات الموزعين حسب القطاع · ${esc(periodLabel())}</div>`
+    + `<div class="sv">${fmtN(Math.round(sumOf(oth)))}<small>ج</small></div>`
+    + oth.map(sbarOf).join('') + `</div>`;
+  /* كارت الأبواب: رقمه من تقرير الأبواب (كل العملاء) — وبره مجموع القطاعات */
+  let doorVal=null;
+  try{ const dd=buildDistDoors(); if(dd && isFinite(dd.val)) doorVal=Math.round(dd.val); }catch(e){}
+  if(doorVal!==null){
+    out += `<div class="sumcard"><div class="sl">مبيعات الأبواب · ${esc(periodLabel())}</div>`
+      + `<div class="sv">${fmtN(doorVal)}<small>ج</small></div>`
+      + `<div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:4px">من تقرير الأبواب — مش داخل مجموع القطاعات (${fmtN(Math.round(sumOf(oth)))} ج)</div></div>`;
+  }
+  return out;
 }
+
 function renderSalesReportsHub(m){
   let v = load('_salesRep_', null);
   if(v && !SALES_REPORTS.some(x=>x.id===v)) v = null;
@@ -10346,7 +10370,7 @@ details.v12-extra[open]{display:block}
     var body=list.map(function(x,i){
       var v=+x.v||0;
       var h=Math.max(8, Math.round((v-base)/span*100));
-      return '<div class="b'+(i===list.length-1?' last':'')+'">'
+      return '<div class="b'+((v>0 && v===mx)?' last':'')+'">'
         + '<b style="font-size:'+valFs+'px">'+(typeof shortNum==='function'? shortNum(v) : v)+'</b>'
         + '<i style="height:'+h+'%"></i></div>';
     }).join('');
@@ -10365,7 +10389,7 @@ details.v12-extra[open]{display:block}
   }
   function row(label, val, pct, color){
     var w=Math.max(2, Math.min(100, Math.round(pct||0)));
-    /* v16.14 — الأسماء الطويلة (زي «خاصة وأبواب ومستبعد») تلف على سطرين بدل ما تتقص */
+    /* v16.15 — الأسماء الطويلة (زي «خاصة وأبواب ومستبعد») تلف على سطرين بدل ما تتقص */
     var lng = String(label).length>14 ? ' style="white-space:normal;line-height:1.2;font-size:10px"' : '';
     return '<div class="v16-row"><span class="lb"'+lng+'>'+esc(label)+'</span>'
       + '<span class="tr"><span class="fl" style="width:'+w+'%;background:'+color+'"></span></span>'
@@ -10420,7 +10444,7 @@ details.v12-extra[open]{display:block}
     try{ var sc=salesSummaryCard(); if(sc) out+=sc; }catch(e){}
 
     try{
-      /* v16.14 — الكارت بقى نفس تقسيم تقارير المبيعات بالحرف:
+      /* v16.15 — الكارت بقى نفس تقسيم تقارير المبيعات بالحرف:
          الجملة لعملاء «جملة» بس (طنطا شاملة الشتر والبلسيه وأي مخزن تاني، واسكندرية لمخزن اسكندرية)،
          الموزعين لعملاء «موزع» بس، والصف الرابع لعملاء «خاصة» و«أبواب» و«مستبعد».
          الأربعة بيجمعوا لإجمالي المبيعات بالجنيه. */
@@ -10440,7 +10464,7 @@ details.v12-extra[open]{display:block}
           });
         });
         if(any){
-          /* v16.14 — طنطا زي عمود الإجمالي في جدول تقارير المبيعات بالحرف
+          /* v16.15 — طنطا زي عمود الإجمالي في جدول تقارير المبيعات بالحرف
              (تقريب كل شهر لوحده ثم الجمع)، والاسكندرية الباقي من صافي الجملة. */
           /* تقريب للقرش الأول عشان كسور الفلوت ما تنزّلش الجنيه */
           var r2=v=> Math.round(Math.round(v*100)/100);
@@ -10624,7 +10648,7 @@ details.v12-extra[open]{display:block}
     }
   }catch(e){}
 
-  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.14'; }catch(e){}
+  try{ var v=document.querySelector('header .ver'); if(v) v.textContent='v16.15'; }catch(e){}
 
   try{ render(); }catch(e){}
 })();
