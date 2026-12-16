@@ -10530,7 +10530,7 @@ details.v12-extra[open]{display:block}
     else if(D.cats){
       var cv=D.cats.map(function(x){ return Math.abs(x.v)||0; });
       var cmx=Math.max.apply(null,cv.concat([1])), cmn=Math.min.apply(null,cv);
-      out+='<div class="v16-rows" style="margin-top:8px">'+D.cats.slice(0,6).map(function(x){
+      out+='<div class="v16-rows" style="margin-top:8px">'+D.cats.map(function(x){
         var av=Math.abs(x.v), c=(cmx>0&&av===cmx)?'linear-gradient(90deg,#34d399,#059669)'
           :((cmn<cmx&&av===cmn)?'linear-gradient(90deg,#f87171,#dc2626)':'linear-gradient(90deg,#60a5fa,#1d4ed8)');
         return row(clipTxt(x.l,40), fmtN(x.v), av/cmx*100, c);
@@ -10567,7 +10567,7 @@ details.v12-extra[open]{display:block}
     } else if(D.cats){
       var cv=D.cats.map(function(x){ return Math.abs(x.v)||0; });
       var cmx=Math.max.apply(null,cv.concat([1])), cmn=Math.min.apply(null,cv);
-      chart='<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody>'+D.cats.slice(0,5).map(function(x){
+      chart='<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody>'+D.cats.map(function(x){
         var av=Math.abs(x.v), w=Math.max(3, Math.round(av/cmx*100));
         var c=(cmx>0&&av===cmx)?'#059669':((cmn<cmx&&av===cmn)?'#dc2626':'#1d4ed8');
         return '<tr><td style="width:32%;font-size:8.5px;font-weight:800;color:#344054;padding:1px 0;white-space:nowrap">'+esc(clipTxt(x.l,24))+'</td>'
