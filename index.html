@@ -319,7 +319,7 @@ table.rep td.lo{background:rgba(192,32,47,.16) !important}
 @media (prefers-color-scheme:dark){ .warn{background:#332a12;color:#f0c36d;border-color:#5a4a1f} }
 table.rep{width:100%;border-collapse:collapse;font-size:14.5px;font-weight:700;background:var(--panel);
   border-radius:14px;overflow:hidden;border:1px solid var(--border)}
-table.rep th,table.rep td{padding:7px 5px;border-bottom:1px solid var(--border);text-align:center;
+table.rep th,table.rep td{padding:4px 5px;border-bottom:1px solid var(--border);text-align:center;
   white-space:nowrap;width:1%}
 table.rep th{background:var(--panel2);font-size:13.5px;font-weight:800;color:var(--text)}
 table.rep td:first-child,table.rep th:first-child{text-align:right;white-space:normal;width:auto}
@@ -332,16 +332,16 @@ table.rep td{white-space:nowrap}
 .repwrap::-webkit-scrollbar{height:7px}
 .repwrap::-webkit-scrollbar-thumb{background:var(--blue);border-radius:4px}
 .repwrap::-webkit-scrollbar-track{background:var(--panel2);border-radius:4px}
-table.rep td.mcol,table.rep th.mcol{width:38px;min-width:38px;max-width:38px;padding:7px 4px;text-align:center;white-space:nowrap;
+table.rep td.mcol,table.rep th.mcol{width:38px;min-width:38px;max-width:38px;padding:4px 4px;text-align:center;white-space:nowrap;
   color:var(--muted);font-weight:800;font-variant-numeric:tabular-nums}
 table.rep.stk td.mcol,table.rep.stk th.mcol{position:sticky;right:0;z-index:3;background:var(--panel);
   box-shadow:-7px 0 9px -7px rgba(0,0,0,.45)}
 table.rep.stk th.mcol{background:var(--panel2)}
-table.rep td.mcol+td,table.rep th.mcol+th{text-align:right;white-space:normal}
+table.rep td.mcol+td,table.rep th.mcol+th{text-align:right;white-space:nowrap}
 table.rep.stk td.mcol+td,table.rep.stk th.mcol+th{min-width:118px;max-width:185px}
 @media (max-width:430px){
   table.rep{font-size:11.5px}
-  table.rep th,table.rep td{padding:5px 3px}
+  table.rep th,table.rep td{padding:3px 3px}
   table.rep.stk td.mcol+td,table.rep.stk th.mcol+th{min-width:78px;max-width:104px}
   table.rep td.mcol,table.rep th.mcol{width:26px;min-width:26px;max-width:26px;padding:5px 2px;font-size:11px}
 }
@@ -1252,11 +1252,13 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 
 <style id="v162-css">
 .v16-card{margin-bottom:8px}
-.v162-chart{padding-top:2px;overflow:visible}   /* v16.9: بلا قص من تحت */
+.v162-chart{padding-top:0;overflow:visible}   /* v16.9: بلا قص من تحت */
 .v162-bars{display:flex;align-items:flex-end;gap:8px;height:126px;padding:0}
 .v162-bars .b{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
 .v162-bars .b b{font-size:9.5px;color:var(--muted);font-weight:800;white-space:nowrap;letter-spacing:0}
-.v162-bars .b i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#3b82f6,#1d4ed8);opacity:.6}
+/* v16.22 — مساحة الرقم محجوزة فوق العمود: العمود بيتمدد في مساحته هو، فالرقم ما يتزقش بره الكارت ولا يتقطع */
+.v162-bars .b .bw{flex:1 1 auto;width:100%;min-height:0;display:flex;align-items:flex-end;justify-content:center}
+.v162-bars .b .bw i{display:block;width:100%;border-radius:6px 6px 3px 3px;background:linear-gradient(180deg,#3b82f6,#1d4ed8);opacity:.6}
 .v162-bars .b.last i{background:linear-gradient(180deg,#34d399,#059669);opacity:1}
 .v162-base{height:1px;background:var(--border);margin:0 0 6px}
 .v162-labels{display:grid;gap:8px;direction:rtl;padding-bottom:3px;padding-inline:5px}   /* v16.9: شبكة أعمدة متساوية عشان الأسماء ما تركبش على بعض */
@@ -1280,9 +1282,9 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 .v1621-tt{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;color:#1d4ed8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .v1621-vv{flex:0 0 auto;font-size:13px;font-weight:900;color:#0f172a;white-space:nowrap}
 .v1621-vv small{font-size:9px;font-weight:800;color:#667085}
-.v1621-acb{display:none;padding:2px 11px 11px}
+.v1621-acb{display:none;padding:0 11px 9px}
 .v1621.open .v1621-acb{display:block}
-.v1621-meta{font-size:10.5px;font-weight:800;color:#667085;margin:2px 0 6px}
+.v1621-meta{font-size:10.5px;font-weight:800;color:#667085;margin:0 0 4px}
 .repdash .v16-total .val{font-size:22px}
 .repdash .v162-bars{height:92px}
 .repdash .v162-labels span{font-size:9.5px}
@@ -1290,7 +1292,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.21</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.22</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4206,6 +4208,29 @@ function repCardsHtml(md, opt, hiLo){
   }).join('');
   return `<div class="rcl">${cards}</div>`;
 }
+/* v16.22 — جدول التقرير على الشاشة: أي خلية نصها أطول من الخلية خطها بيصغر
+   لحد ما يدخل، فالاسم يفضل سطر واحد وارتفاع الصف ما يزيدش. */
+function fitRepCells_(root){
+  root=root||document.getElementById('main'); if(!root) return;
+  if(!root.offsetWidth) return;   /* مخفي = مفيش قياس، ما نصغّرش الخط على العمياني */
+  const cells=[].slice.call(root.querySelectorAll('table.rep td, table.rep th'));
+  if(!cells.length) return;
+  cells.forEach(function(c){ if(c.style.fontSize) c.style.fontSize=''; });
+  void root.offsetWidth;
+  cells.forEach(function(c){
+    if(c.scrollWidth<=c.clientWidth+1) return;
+    let f=parseFloat(getComputedStyle(c).fontSize)||14.5, guard=0;
+    while(c.scrollWidth>c.clientWidth+1 && f>10 && guard++<20){
+      f=Math.max(10, f-0.5);
+      c.style.fontSize=f.toFixed(2)+'px';
+    }
+  });
+}
+var _fitCellsT=null;
+window.addEventListener('resize',function(){
+  clearTimeout(_fitCellsT);
+  _fitCellsT=setTimeout(function(){ fitRepCells_(document.getElementById('main')); },250);
+});
 function renderRepTable(m, id, md, opt){
   opt = opt || {};
   const rows = md.body.filter(r=> r.type==='row');
@@ -4247,6 +4272,7 @@ function renderRepTable(m, id, md, opt){
       <div class="rvseg"><button class="${view==='c'?'on':''}" onclick="setRepView('c')">بطاقات</button><button class="${view==='t'?'on':''}" onclick="setRepView('t')">جدول</button></div></div>
     ${view==='c' ? repCardsHtml(md, opt, hiLo) : tblHtml}
     ${opt.bar!==undefined ? opt.bar : floatBar(`<button onclick="exportRep('${id}','x')">📊 إكسل</button><button onclick="exportRep('${id}','p')">📄 PDF</button><button onclick="exportRep('${id}','i')">🖼️ صورة</button>`)}`;
+  fitRepCells_(m);   /* v16.22 — خلية على قد نصها، من غير لف */
 }
 /* v16.21 — فتح/قفل داش بورد التقرير (قايمة منسدلة)، والاختيار بيتحفظ للمرة الجاية */
 function toggleRepDash(){
@@ -4731,7 +4757,10 @@ function exportRep(id, kind){
   if(!/^(tb|fin_|bonus)/.test(id)){ let i=0;              // ميداليات في المستند زي الشاشة
     md.body.forEach(r=>{ if(r.type==='row'){ if(i<3) r.cells[0]=MEDALS[i]+' '+r.cells[0]; i++; } }); }
   const dashDoc = dashD && typeof window.reportDashDocHtml==='function' ? window.reportDashDocHtml(dashD) : '';
-  const body = dashDoc + `<div class="dx"><h2>${esc(md.title)}</h2><div class="sub">${todayStr()}</div>${docBoxesHtml(md)}${docTableHtml(md)}</div>`;
+  /* v16.22 — العنوان الأول وبعده الداش بورد، وبعدهم الكروت والجدول (طلب المستخدم 2026-12-16) */
+  const body = `<div class="dx"><h2>${esc(md.title)}</h2><div class="sub">${todayStr()}</div></div>`
+    + dashDoc
+    + `<div class="dx">${docBoxesHtml(md)}${docTableHtml(md)}</div>`;
   if(kind==='p') exportDocPdf(body, file, true, isSalesRep? 'none' : undefined);
   else exportDocImage(body, file, true);
 }
@@ -5407,12 +5436,13 @@ const DOC_CSS=`<style>
 .dx .sub{text-align:center;color:#444;margin-bottom:12px;font-size:15px}
 .dx table{width:100%;border-collapse:collapse}
 .dx th{background:#1d4ed8;color:#fff;padding:9px 7px;border:1px solid #173fb0;font-size:15.5px;font-weight:700}
-.dx td{padding:8px 6px;border:1px solid #cfd6e6;text-align:center;font-weight:700;white-space:nowrap}
+.dx td{padding:5px 5px;border:1px solid #cfd6e6;text-align:center;font-weight:700;white-space:nowrap}
 .dx th{white-space:nowrap}
 .dx td:first-child{text-align:right;white-space:normal;min-width:150px}
 .dx table td.ix,.dx table th.ix{min-width:0;width:1%;text-align:center;white-space:nowrap}
-.dx table td.nm{min-width:230px;text-align:right;white-space:normal}
-.dx table th.nm{min-width:230px}
+/* v16.22 — عمود الاسم: سطر واحد جوّه الخلية من غير لف، والخط بيصغر لحد ما يدخل (fitDocTable_) */
+.dx table td.nm{min-width:0;text-align:right;white-space:nowrap}
+.dx table th.nm{min-width:0;white-space:nowrap}
 .dx tr.m td{background:#cfdcff;font-weight:700;text-align:right}
 .dx tr.s td{background:#e8eefc;font-weight:700}
 .dx tr.z:nth-child(even) td{background:#f6f8fd}
@@ -5465,11 +5495,33 @@ function docHeader(){
     <div class="dxhead-t"><b>مجموعة القرشي</b><span>تاريخ التقرير: ${new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'})}</span></div>
   </div>`;
 }
+/* v16.22 — جدول المستند (PDF/صورة): خلية على قد نصها في سطر واحد.
+   لو الجدول أعرض من الورقة، خط عمود الاسم بيصغر لحد ما يدخل، بدل ما الاسم
+   الطويل يلتف على سطرين ويرفع ارتفاع الصف. */
+function fitDocTable_(el, pageW){
+  const tb=el.querySelector('.dx table'); if(!tb) return;
+  const avail=(pageW||780)-36;                 /* 18px حشو من كل ناحية */
+  if(tb.offsetWidth<=avail+1) return;
+  const shrink=function(cells,floor){
+    for(let k=0;k<16 && tb.offsetWidth>avail+1;k++){
+      let did=false;
+      cells.forEach(function(c){
+        const cur=parseFloat(c.style.fontSize||getComputedStyle(c).fontSize)||15;
+        const nf=Math.max(floor, cur-0.4);
+        if(nf<cur-0.001){ c.style.fontSize=nf.toFixed(2)+'px'; did=true; }
+      });
+      if(!did) return;
+    }
+  };
+  shrink([].slice.call(tb.querySelectorAll('td.nm,th.nm')), 10);        /* الأسماء الأول */
+  if(tb.offsetWidth>avail+1) shrink([].slice.call(tb.querySelectorAll('td,th')), 9.5);
+}
 function mkDoc(bodyHtml, landscape){
   const el=document.createElement('div');
   el.style.cssText='position:fixed;left:-99999px;top:0;width:'+(landscape?1120:780)+'px;background:#fff;color:#111;padding:18px;direction:rtl;font-family:"Cairo",Tahoma,Arial,sans-serif;box-sizing:border-box';
   el.innerHTML=DOC_CSS+docHeader()+bodyHtml;
   document.body.appendChild(el);
+  fitDocTable_(el, landscape?1120:780);   /* v16.22 — قبل قياس عرض المستند، عشان الجدول يدخل الورقة بدل ما يوسّعها */
   /* جدول أعمدته كتير أعرض من الورقة كان بيتقص من الشمال. بنوسّع
      المستند لعرض الجدول الطبيعي، والـPDF بيصغّره ليدخل الورقة. */
   const over = el.scrollWidth - el.clientWidth;
@@ -10483,7 +10535,7 @@ details.v12-extra[open]{display:block}
       var h=Math.max(8, Math.round((v-base)/span*100));
       return '<div class="b'+((v>0 && v===mx)?' last':'')+rank(v)+'">'
         + '<b style="font-size:'+valFs+'px">'+(typeof shortNum==='function'? shortNum(v) : v)+'</b>'
-        + '<i style="height:'+h+'%"></i></div>';
+        + '<span class="bw"><i style="height:'+h+'%"></i></span></div>';
     }).join('');
     /* v16.5 — لما الشهور تبقى كتير (بعد استيراد ملف فيه أكتر من شهر) الخط بيصغر
        تلقائيًا عشان اسم الشهر يفضل كامل تحت عموده بدل ما يتقص أو يلتف. */
@@ -10623,11 +10675,8 @@ details.v12-extra[open]{display:block}
     if(D.cats){
       var cv=D.cats.map(function(x){ return Math.abs(x.v)||0; });
       var cmx=Math.max.apply(null,cv.concat([1])), cmn=Math.min.apply(null,cv);
-      out+='<div class="v16-rows">'+D.cats.map(function(x){
-        var av=Math.abs(x.v), c=(cmx>0&&av===cmx)?'linear-gradient(90deg,#34d399,#059669)'
-          :((cmn<cmx&&av===cmn)?'linear-gradient(90deg,#f87171,#dc2626)':'linear-gradient(90deg,#60a5fa,#1d4ed8)');
-        return row(clipTxt(x.l,40), fmtN(x.v), av/cmx*100, c);
-      }).join('')+'</div>';
+      /* v16.22 — أعمدة واقفة زي رسمة الشهور، مش شرايط نايمة */
+      out+='<div>'+bars(D.cats.map(function(x){ return {l:clipTxt(x.l,20), v:x.v}; }))+'</div>';
     }
     return out+'</div></div>';
   }
@@ -10635,8 +10684,8 @@ details.v12-extra[open]{display:block}
   function reportDashDocHtml(D){
     if(!D) return '';
     var head='<table style="width:100%;border-collapse:collapse"><tbody><tr>'
-      + '<td style="text-align:right;font-size:11.5px;font-weight:800;color:#1d4ed8;padding:0 0 4px">'+esc(D.title||'ملخص التقرير')+'</td>'
-      + '<td style="text-align:left;font-size:8.5px;font-weight:800;color:#667085;white-space:nowrap;padding:0 0 4px">ملخص التقرير · '+esc(D.period||'')+'</td>'
+      + '<td style="text-align:right;font-size:11.5px;font-weight:800;color:#1d4ed8;padding:0 0 3px">'+esc(D.title||'ملخص التقرير')+'</td>'
+      + '<td style="text-align:left;font-size:8.5px;font-weight:800;color:#667085;white-space:nowrap;padding:0 0 3px">ملخص التقرير · '+esc(D.period||'')+'</td>'
       + '</tr></tbody></table>';
     var totalCard='<div style="border:1px solid #cfe0ff;border-radius:9px;padding:6px 9px;background:#f5f9ff">'
       + '<div style="font-size:8.5px;font-weight:800;color:#475467">'+esc(D.mainLabel)+'</div>'
@@ -10646,11 +10695,11 @@ details.v12-extra[open]{display:block}
     var chart='';
     if(D.series && D.series.length){
       var S=D.series, vals=S.map(function(x){ return +x.v||0; });
-      var mx=Math.max.apply(null, vals.concat([1])), mn=Math.min.apply(null, vals), BH=74;
+      var mx=Math.max.apply(null, vals.concat([1])), mn=Math.min.apply(null, vals), BH=70;
       var bcol=function(v){ if(mx>0 && v===mx) return '#059669'; if(mn<mx && v===mn) return '#dc2626'; return '#1d4ed8'; };
       var b1=S.map(function(x){ var v=+x.v||0, h=Math.max(3, Math.round(Math.abs(v)/mx*BH));
         return '<td style="vertical-align:bottom;text-align:center;padding:0 1px">'
-          + '<div style="font-size:7px;font-weight:800;color:#667085;line-height:1.1;white-space:nowrap">'+esc(String(shortNum(v)))+'</div>'
+          + '<div style="font-size:8.5px;font-weight:900;color:#344054;line-height:1.2;white-space:nowrap;margin-bottom:3px">'+esc(String(shortNum(v)))+'</div>'
           + '<div style="height:'+h+'px;background:'+bcol(v)+';border-radius:3px 3px 0 0;margin:0 auto;width:68%"></div></td>'; }).join('');
       var b2=S.map(function(x){ var v=+x.v||0;
         return '<td style="text-align:center;font-size:7.5px;font-weight:800;color:'+bcol(v)+';padding:2px 1px 0;white-space:nowrap">'+esc(x.l)+'</td>'; }).join('');
@@ -10661,14 +10710,21 @@ details.v12-extra[open]{display:block}
     if(D.cats){
       var cv=D.cats.map(function(x){ return Math.abs(x.v)||0; });
       var cmx=Math.max.apply(null,cv.concat([1])), cmn=Math.min.apply(null,cv);
-      chart+='<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px"><tbody>'+D.cats.map(function(x){
-        var av=Math.abs(x.v), w=Math.max(3, Math.round(av/cmx*100));
+      /* v16.22 — التصنيفات كمان بأعمدة واقفة: الرقم فوق العمود والاسم تحته، مفيش شرايط نايمة */
+      var CH=58;
+      var cc1=D.cats.map(function(x){
+        var av=Math.abs(x.v), h=Math.max(3, Math.round(av/cmx*CH));
         var c=(cmx>0&&av===cmx)?'#059669':((cmn<cmx&&av===cmn)?'#dc2626':'#1d4ed8');
-        return '<tr><td style="width:32%;font-size:8.5px;font-weight:800;color:#344054;padding:1px 0;white-space:nowrap">'+esc(clipTxt(x.l,24))+'</td>'
-          + '<td style="padding:1px 5px"><div style="height:6px;background:#eef2f9;border-radius:4px;overflow:hidden"><div style="height:6px;width:'+w+'%;background:'+c+';border-radius:4px"></div></div></td>'
-          + '<td style="width:20%;font-size:8.5px;font-weight:900;color:#0f172a;text-align:left;white-space:nowrap">'+fmtN(x.v)+'</td></tr>'; }).join('')+'</tbody></table>';
+        return '<td style="vertical-align:bottom;text-align:center;padding:0 1px">'
+          + '<div style="font-size:8px;font-weight:900;color:#344054;line-height:1.2;white-space:nowrap;margin-bottom:3px">'+esc(String(shortNum(x.v)))+'</div>'
+          + '<div style="height:'+h+'px;background:'+c+';border-radius:3px 3px 0 0;margin:0 auto;width:62%"></div></td>'; }).join('');
+      var cc2=D.cats.map(function(x){
+        return '<td style="text-align:center;font-size:7.5px;font-weight:800;color:#475467;padding:2px 1px 0;line-height:1.15">'+esc(clipTxt(x.l,16))+'</td>'; }).join('');
+      chart+='<div style="height:1px;background:#dbe3ef;margin:5px 0 2px"></div>'
+        + '<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody><tr style="vertical-align:bottom">'+cc1+'</tr></tbody></table>'
+        + '<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody><tr>'+cc2+'</tr></tbody></table>';
     }
-    return '<div class="dxtop" style="border:1px solid #dbe3ef;border-radius:10px;padding:7px 9px;margin:0 0 9px;background:#fff">'
+    return '<div class="dxtop" style="border:1px solid #dbe3ef;border-radius:10px;padding:6px 9px;margin:0 0 6px;background:#fff">'
       + head
       + '<table style="width:100%;border-collapse:collapse"><tbody><tr>'
       + '<td style="width:26%;vertical-align:middle;padding:0 0 0 8px">'+totalCard+'</td>'
