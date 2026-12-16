@@ -1276,7 +1276,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.19</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.20</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4593,13 +4593,19 @@ function buildDistDoors(){
   const list = Object.keys(rows).map(n=> ({name:n, qty:rows[n].qty, val:rows[n].val,
     cells: cols.map((c,i)=> Math.round(rows[n].by[i]||0))})).sort((a,b)=> b.val-a.val);
   const tot = cols.map((c,i)=> list.reduce((a,r)=> a+r.cells[i], 0));
-  return {cols, list, tot, qty: list.reduce((a,r)=>a+r.qty,0), val: list.reduce((a,r)=>a+r.val,0)};
+  /* v16.20 — مجموع كل شهر من الأرقام الخام (قبل التقريب) عشان الأعمدة تقفل على «القيمة» */
+  const rawTot = cols.map((c,i)=> Object.keys(rows).reduce((a,n)=> a+(rows[n].by[i]||0), 0));
+  return {cols, list, tot, rawTot, qty: list.reduce((a,r)=>a+r.qty,0), val: list.reduce((a,r)=>a+r.val,0)};
 }
 function repDistDoorsModel(){
   const d = buildDistDoors(), body=[];
+  /* v16.20 — نفس قاعدة «موزعين»: إجمالي كل شهر من الخام مرة واحدة، والخلايا بتقفل عليه،
+     والقيمة الكلية = تقريب الخام مرة واحدة، فعمود الشهور يقفل على «القيمة» بالجنيه */
+  const totCells=absorbRound((d.rawTot||d.tot).map(v=> Math.round(v)), Math.round(d.val));
+  const grid=closeCols(d.list.map(r=> r.cells), totCells);
   d.list.forEach((r,i)=> body.push({type:'row',
-    cells:[r.name, ...r.cells, rnd2(r.qty), Math.round(r.val)]}));
-  body.push({type:'tot', cells:['الإجمالي', ...d.tot, rnd2(d.qty), Math.round(d.val)]});
+    cells:[r.name, ...grid[i], rnd2(r.qty), grid[i].reduce((a,b)=>a+b,0)]}));
+  body.push({type:'tot', cells:['الإجمالي', ...totCells, rnd2(d.qty), totCells.reduce((a,b)=>a+b,0)]});
   return {title:'مبيعات الأبواب للعملاء — '+periodLabel(),
     header:['العميل', ...d.cols.map(c=>c.label), 'الكمية','القيمة'], body, d,
     boxes:[{l:'أعلى ٣ عملاء', rows:d.list.map(r=>({name:r.name, val:r.val}))}]};
