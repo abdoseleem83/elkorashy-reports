@@ -5320,6 +5320,11 @@ function renderRepYearCmp(m){
   renderRepTable(m, 'yearcmp', md, { noMedal: true,
     warn: noCmp ? `⚠️ مفيش شهور مرفوعة لسنة ${d.cy} — عمود ${d.cy} فاضي لحد ما ترفع شيتاتها، والفرق والنسبة يظهروا بعد كده` : '',
     boxes: modelBoxesHtml(md), after: yearCmpDetailHtml(d) });
+  /* v16.23 — عمود المسلسل «م» على قد الرقم في الجدولين: الجدول اللي أعمده قليلة
+     كان بيوزّع المساحة الزيادة على كل الأعمدة فيوسّع «م» (طلب المستخدم 2026-12-16) */
+  m.querySelectorAll('table.rep .mcol').forEach(el => {
+    el.style.width = '1%'; el.style.minWidth = '0'; el.style.maxWidth = '44px'; el.style.padding = '4px 3px';
+  });
   /* اختيار السنة بره «خيارات العرض» — لازم يبقى ظاهر على طول */
   m.insertAdjacentHTML('afterbegin', yearCmpBar());
 }
