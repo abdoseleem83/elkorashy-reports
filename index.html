@@ -1269,6 +1269,20 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 .v162-labels span.lo{color:#dc2626}
 /* داش بورد التقرير: هيدر صغير فوق التقرير */
 .repdash{margin-bottom:10px}
+/* v16.21 — الداش بورد قايمة منسدلة: مقفولة افتراضياً، سطر واحد فيه الإجمالي، تفتحها لما تحتاجها */
+.v1621{border:1px solid #e6ecf5;border-inline-end:4px solid #34d399;border-radius:14px;box-shadow:0 2px 10px rgba(15,23,42,.07);overflow:hidden;background:#fff}
+.v1621.neg{border-inline-end-color:#f87171}
+.v1621-ach{display:flex;align-items:center;gap:8px;padding:9px 11px;cursor:pointer;user-select:none;-webkit-user-select:none;background:linear-gradient(180deg,#f7fbff,#fff)}
+.v1621-ach:active{background:#eef4ff}
+.v1621-ar{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:linear-gradient(135deg,#34d399,#059669);color:#fff;font-size:11px;font-weight:900;line-height:1;transform:rotate(-90deg);transition:transform .18s ease}
+.v1621.neg .v1621-ar{background:linear-gradient(135deg,#f87171,#dc2626)}
+.v1621.open .v1621-ar{transform:rotate(0deg)}
+.v1621-tt{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:800;color:#1d4ed8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v1621-vv{flex:0 0 auto;font-size:13px;font-weight:900;color:#0f172a;white-space:nowrap}
+.v1621-vv small{font-size:9px;font-weight:800;color:#667085}
+.v1621-acb{display:none;padding:2px 11px 11px}
+.v1621.open .v1621-acb{display:block}
+.v1621-meta{font-size:10.5px;font-weight:800;color:#667085;margin:2px 0 6px}
 .repdash .v16-total .val{font-size:22px}
 .repdash .v162-bars{height:92px}
 .repdash .v162-labels span{font-size:9.5px}
@@ -1276,7 +1290,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.20</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.21</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4233,6 +4247,13 @@ function renderRepTable(m, id, md, opt){
       <div class="rvseg"><button class="${view==='c'?'on':''}" onclick="setRepView('c')">بطاقات</button><button class="${view==='t'?'on':''}" onclick="setRepView('t')">جدول</button></div></div>
     ${view==='c' ? repCardsHtml(md, opt, hiLo) : tblHtml}
     ${opt.bar!==undefined ? opt.bar : floatBar(`<button onclick="exportRep('${id}','x')">📊 إكسل</button><button onclick="exportRep('${id}','p')">📄 PDF</button><button onclick="exportRep('${id}','i')">🖼️ صورة</button>`)}`;
+}
+/* v16.21 — فتح/قفل داش بورد التقرير (قايمة منسدلة)، والاختيار بيتحفظ للمرة الجاية */
+function toggleRepDash(){
+  var el=document.querySelector('.repdash.v1621'); if(!el) return;
+  var open=el.classList.toggle('open');
+  var h=el.querySelector('.v1621-ach'); if(h) h.setAttribute('aria-expanded', open?'true':'false');
+  try{ save('_repdashOpen_', open); }catch(e){}
 }
 /* «غير معروف» = أصناف مش موجودة في قايمة الأصناف، فمش عارفين قطاعها */
 function unknownItems(){
@@ -10588,22 +10609,27 @@ details.v12-extra[open]{display:block}
   /* هيدر الشاشة: عنوان صغير + الإجمالي + رسمة أرقام التقرير */
   function reportDashHtml(D){
     if(!D) return '';
-    var out='<div class="v16-card repdash"><div class="ch"><div class="ct">'+esc(D.title||'ملخص التقرير')+'</div>'
-      + '<div class="cs">'+esc(D.period||'')+'</div></div>'
-      + '<div class="v16-total"><div><div class="lab">'+esc(D.mainLabel)+'</div>'
-      + '<div class="val">'+fmtN(D.total)+' <small>جنيه</small></div></div>'
-      + '<div class="v16-stat" style="padding:6px 10px"><div class="v">'+fmtN(D.n)+'</div><div class="s">صف</div></div></div>';
-    if(D.series) out+='<div style="margin-top:8px">'+bars(D.series)+'</div>';
+    /* v16.21 — قايمة منسدلة: السطر المقفول فيه العنوان والإجمالي، والرسمة جوّاها */
+    var open=false; try{ open=!!load('_repdashOpen_', false); }catch(e){}
+    var neg=(+D.total)<0;
+    var out='<div class="v16-card repdash v1621'+(open?' open':'')+(neg?' neg':'')+'">'
+      + '<div class="v1621-ach" onclick="toggleRepDash()" role="button" tabindex="0" aria-expanded="'+(open?'true':'false')+'">'
+      + '<span class="v1621-ar">▾</span>'
+      + '<span class="v1621-tt">'+esc(D.title||'ملخص التقرير')+'</span>'
+      + '<span class="v1621-vv">'+fmtN(D.total)+' <small>جنيه</small></span>'
+      + '</div><div class="v1621-acb">'
+      + '<div class="v1621-meta">'+esc(D.period||'')+' · '+fmtN(D.n)+' صف · '+esc(D.mainLabel)+'</div>';
+    if(D.series) out+='<div>'+bars(D.series)+'</div>';
     if(D.cats){
       var cv=D.cats.map(function(x){ return Math.abs(x.v)||0; });
       var cmx=Math.max.apply(null,cv.concat([1])), cmn=Math.min.apply(null,cv);
-      out+='<div class="v16-rows" style="margin-top:8px">'+D.cats.map(function(x){
+      out+='<div class="v16-rows">'+D.cats.map(function(x){
         var av=Math.abs(x.v), c=(cmx>0&&av===cmx)?'linear-gradient(90deg,#34d399,#059669)'
           :((cmn<cmx&&av===cmn)?'linear-gradient(90deg,#f87171,#dc2626)':'linear-gradient(90deg,#60a5fa,#1d4ed8)');
         return row(clipTxt(x.l,40), fmtN(x.v), av/cmx*100, c);
       }).join('')+'</div>';
     }
-    return out+'</div>';
+    return out+'</div></div>';
   }
   /* هيدر المستند (PDF/صورة): صغير — عنوان سطر واحد + الإجمالي + الرسمة، في حدود ربع صفحة */
   function reportDashDocHtml(D){
