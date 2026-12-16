@@ -1276,7 +1276,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.17</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.18</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4276,8 +4276,11 @@ function buildDistSectors(){
 }
 function repDistSectorsModel(){
   const d = buildDistSectors(), body=[];
-  d.list.forEach(r=> body.push({type:'row', cells:[r.name, ...r.cells.map(v=> Math.round(v)), Math.round(r.total)]}));
-  body.push({type:'tot', cells:['الإجمالي', ...d.tot.map(v=>Math.round(v)), Math.round(d.total)]});
+  /* v16.18 — نفس قاعدة التقريب: إجمالي كل قطاع من الخام مرة واحدة، والخلايا بتقفل على الإجمالي */
+  const totCells=absorbRound(d.tot.map(v=> Math.round(v)), Math.round(d.total));
+  const grid=closeCols(d.list.map(r=> r.cells), totCells);
+  d.list.forEach((r,ri)=> body.push({type:'row', cells:[r.name, ...grid[ri], grid[ri].reduce((a,b)=>a+b,0)]}));
+  body.push({type:'tot', cells:['الإجمالي', ...totCells, totCells.reduce((a,b)=>a+b,0)]});
   return {title:'مبيعات الموزعين حسب القطاع — '+periodLabel(),
     header:['الموزع', ...d.cols.map(secLabel), 'الإجمالي'],
     headTap:['', ...d.cols.map(k=>`secSheet(${jsArg(k)})`), ''], body, d,
@@ -4633,8 +4636,11 @@ function buildBuys(){
 }
 function repBuysModel(){
   const d=buildBuys(), body=[];
-  d.list.forEach(r=> body.push({type:'row', cells:[r.name, ...r.cells.map(v=>Math.round(v)), Math.round(r.total)]}));
-  body.push({type:'tot', cells:['الإجمالي', ...d.tot.map(v=>Math.round(v)), Math.round(d.total)]});
+  /* v16.18 — نفس قاعدة التقريب */
+  const totCells=absorbRound(d.tot.map(v=>Math.round(v)), Math.round(d.total));
+  const grid=closeCols(d.list.map(r=> r.cells), totCells);
+  d.list.forEach((r,ri)=> body.push({type:'row', cells:[r.name, ...grid[ri], grid[ri].reduce((a,b)=>a+b,0)]}));
+  body.push({type:'tot', cells:['الإجمالي', ...totCells, totCells.reduce((a,b)=>a+b,0)]});
   return {title:'عملاء الجملة — '+periodLabel(),
     header:['العميل', ...d.cols.map(secLabel), 'الإجمالي'],
     headTap:['', ...d.cols.map(k=>`secSheet(${jsArg(k)})`), ''], body, d,
@@ -5035,6 +5041,36 @@ function delSalesMonth(mo){
   save('salesArchive_v1',salesArchive);
   toast('اتحذف '+moName(mo)); render();
 }
+/* v16.18 — التقريب: الإجمالي = تقريب مجموع الأرقام الخام مرة واحدة (مش مجموع خلايا مقرّبة)،
+   وفرق التقريب (جنيه أو اتنين) بيتحمّل على أكبر عمود عشان صف الإجمالي يجمع بالظبط. */
+function absorbRound(cells, grand){
+  if(!cells || !cells.length) return cells;
+  let d=Math.round(grand)-cells.reduce((a,b)=>a+b,0);
+  if(!d) return cells;
+  let bi=0; cells.forEach((v,i)=>{ if(Math.abs(v)>Math.abs(cells[bi])) bi=i; });
+  cells[bi]+=d;
+  return cells;
+}
+/* v16.18 — خلايا كل عمود بتتوزّع بالباقي الأكبر عشان مجموعها يساوي إجمالي العمود بالظبط */
+function closeCols(rawRows, tot){
+  const n=(tot||[]).length, out=(rawRows||[]).map(()=> new Array(n).fill(0));
+  for(let i=0;i<n;i++){
+    const vals=(rawRows||[]).map(r=> +((r||[])[i])||0);
+    const base=vals.map(v=> Math.round(v));
+    let d=Math.round(tot[i]) - base.reduce((a,b)=>a+b,0);
+    if(d){
+      const idx=vals.map((v,j)=>j).filter(j=> vals[j]!==0);
+      const ord=idx.slice().sort((a,b)=> (vals[b]-base[b])-(vals[a]-base[a]));
+      let k=0, guard=0;
+      while(d!==0 && ord.length && guard<20000){
+        const j = d>0 ? ord[k % ord.length] : ord[ord.length-1-(k % ord.length)];
+        base[j]+= d>0?1:-1; d+= d>0?-1:1; k++; guard++;
+      }
+    }
+    vals.forEach((v,j)=>{ out[j][i]=base[j]; });
+  }
+  return out;
+}
 /* ١) موزعين إجمالي — التصنيفات مجمّعة وكل موزع بسطر، عمود لكل شهر */
 function buildDistTotal(){
   const cols=periodCols(), months=salesMonths();
@@ -5051,15 +5087,15 @@ function buildDistTotal(){
       else { Object.entries(wholesaleNet(mo, name)).forEach(([lab, v])=>{ rollup[lab]=rollup[lab]||{}; rollup[lab][k]=(rollup[lab][k]||0)+v; }); }
     });
   });
-  const mk=(label,byCol)=>{
-    const cells=cols.map((c,i)=> Math.round(byCol[i]||0));
-    return {name:label, cells, total:cells.reduce((a,b)=>a+b,0)};
-  };
-  const list=[];
-  Object.keys(rollup).forEach(lab=> list.push(mk(lab, rollup[lab])));
-  Object.keys(distRows).forEach(n=> list.push(mk(n, distRows[n])));
-  list.sort((a,b)=> b.total-a.total);                       // من الأعلى للأقل
-  const tot=cols.map((c,i)=> list.reduce((a,r)=> a+r.cells[i], 0));
+  /* v16.18 — إجمالي كل شهر من الخام مرة واحدة + توزيع باقي التقريب على الخلايا */
+  const labels=[], rawRows=[];
+  Object.keys(rollup).forEach(lab=>{ labels.push(lab); rawRows.push(cols.map((c,i)=> rollup[lab][i]||0)); });
+  Object.keys(distRows).forEach(n=>{ labels.push(n); rawRows.push(cols.map((c,i)=> distRows[n][i]||0)); });
+  const rawCols=cols.map((c,i)=> rawRows.reduce((a,r)=> a+(r[i]||0), 0));
+  const tot=absorbRound(rawCols.map(v=> Math.round(v)), Math.round(rawCols.reduce((a,b)=>a+b,0)));
+  const grid=closeCols(rawRows, tot);
+  const list=labels.map((lab,ri)=>{ const cells=grid[ri];
+    return {name:lab, cells, total:cells.reduce((a,b)=>a+b,0)}; }).sort((a,b)=> b.total-a.total);
   return {cols, months, list, tot, total: tot.reduce((a,b)=>a+b,0), unclassified:[...unclassified]};
 }
 function repDistTotalModel(){
