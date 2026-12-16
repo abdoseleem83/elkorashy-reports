@@ -1292,7 +1292,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.22</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.23</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -5438,8 +5438,10 @@ const DOC_CSS=`<style>
 .dx th{background:#1d4ed8;color:#fff;padding:9px 7px;border:1px solid #173fb0;font-size:15.5px;font-weight:700}
 .dx td{padding:5px 5px;border:1px solid #cfd6e6;text-align:center;font-weight:700;white-space:nowrap}
 .dx th{white-space:nowrap}
-.dx td:first-child{text-align:right;white-space:normal;min-width:150px}
+.dx td:first-child{text-align:right;white-space:normal;min-width:0}   /* v16.23 — مفيش 150px على أول عمود */
 .dx table td.ix,.dx table th.ix{min-width:0;width:1%;text-align:center;white-space:nowrap}
+/* v16.23 — عمود المسلسل «م» ضيق على قد الرقم، مش 150px فاضية */
+.dx table td.c,.dx table th.c{min-width:0;width:1%;max-width:44px;white-space:nowrap;text-align:center}
 /* v16.22 — عمود الاسم: سطر واحد جوّه الخلية من غير لف، والخط بيصغر لحد ما يدخل (fitDocTable_) */
 .dx table td.nm{min-width:0;text-align:right;white-space:nowrap}
 .dx table th.nm{min-width:0;white-space:nowrap}
