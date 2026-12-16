@@ -1292,7 +1292,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.23</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.24</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4007,11 +4007,12 @@ const SALES_REPORTS = [
   {id:'dist',      name:'📈 موزعين إجمالي'},
   {id:'distsec',   name:'🧩 موزعين قطاعات'},
   {id:'distblk',   name:'📋 موزعين وقطاعات'},
+  {id:'yearcmp',   name:'📅 مقارنة سنوية'},
   {id:'doorcode',  name:'🚪 أبواب بالكود'},
   {id:'distdoor',  name:'🚪 موزعين أبواب'},
   {id:'buys',      name:'🛒 عملاء جملة'},
 ];
-const SALES_GROUPS={sec:['dist','distsec','distblk'],door:['doorcode','distdoor'],buys:['buys']};
+const SALES_GROUPS={sec:['dist','distsec','distblk','yearcmp'],door:['doorcode','distdoor'],buys:['buys']};
 function setSalesGroup(g){ const ids=SALES_GROUPS[g]||[]; const cur=load('_salesRep_',null);
   if(ids.indexOf(cur)>=0){ save('_salesRep_',null); }       // نفس التاب: يتقفل
   else { const last=load('_salesGrpLast_'+g,null); save('_salesRep_', ids.indexOf(last)>=0?last:ids[0]); }
@@ -4032,7 +4033,7 @@ function renderSalesReportsHub(m){
     ? `<div class="rvseg rsw">${gOf.ids.map(id=>{ const r=SALES_REPORTS.find(z=>z.id===id); const nm=String(r.name).replace(/^\S+\s+/,'');
         return `<button class="${id===v?'on':''}" onclick="setSalesReport('${id}')">${esc(nm)}</button>`; }).join('')}</div>` : '';
   m.innerHTML = `<div class="rgrid">${tiles}</div>${subSw}`
-    + (v? periodBar() : '')
+    + (v && v!=='yearcmp'? periodBar() : '')
     + (v==='dist' ? hiddenSecBar() : '') + `<div id="srep_c"></div>`;
   const c = $('#srep_c');
   if(v==='dist') renderSalesReport(c);
@@ -4041,6 +4042,7 @@ function renderSalesReportsHub(m){
   else if(v==='doorcode') renderRepDoorsByCode(c);
   else if(v==='distdoor') renderRepDistDoors(c);
   else if(v==='buys') renderRepBuys(c);
+  else if(v==='yearcmp') renderRepYearCmp(c);
   else c.innerHTML = `<div class="empty slim">اختار التقرير من فوق</div>`;
 }
 // الموزعين بس (العملاء المصنّفين «موزع»)
@@ -4194,7 +4196,7 @@ function repCardsHtml(md, opt, hiLo){
       if(c===0||c===mc) return '';
       if(v===''||v==null||v===0) return '';
       const a=arrows[c]? `<span style="color:${arrows[c]==='up'?'var(--ok)':'var(--danger)'};font-size:.8em;margin-inline-end:3px">${arrows[c]==='up'?'▲':'▼'}</span>` : '';
-      return `<div class="${tot?'':cls(v,c)}"><small>${esc(md.header[c]||'')}</small><b>${a}${repCell(v)}</b></div>`;
+      return `<div class="${tot?'':cls(v,c)}"><small>${esc(md.header[c]||'')}</small><b${(md.ltrCols||[]).includes(c)?' dir="ltr"':''}>${a}${repCell(v)}</b></div>`;
     }).join('');
     const mv = mc>0 ? r.cells[mc] : null;
     const pct = (!tot && mc>0 && mx>0 && typeof mv==='number') ? Math.max(2,Math.round(mv/mx*100)) : 0;
@@ -4239,14 +4241,15 @@ function renderRepTable(m, id, md, opt){
     const e=hiLo[c]; let k='';
     if(e && typeof v==='number' && v!==0) k = v===e.mx?'hi':(v===e.mn?'lo':'');
     const ar = arguments[2] ? `<span style="color:${arguments[2]==='up'?'var(--green,#0a7d3c)':'var(--red,#c0202f)'};font-size:.8em;margin-inline-end:4px">${arguments[2]==='up'?'▲':'▼'}</span>` : '';
-    return `<td class="${k}">${ar}${repCell(v)}</td>`;
+    const ltr = (md.ltrCols || []).includes(c) ? ' dir="ltr"' : '';
+    return `<td class="${k}"${ltr}>${ar}${repCell(v)}</td>`;
   };
   let n=0;
   const bodyHtml = md.body.map((r,bi)=>{
     if(r.type==='sub')
       return `<tr class="qsub"><td class="mcol"></td>${r.cells.map(v=>`<td>${v===''?'':repCell(v)}</td>`).join('')}</tr>`;
     if(r.type==='tot')
-      return `<tr class="m"><td class="mcol"></td>${r.cells.map(v=>`<td><b>${repCell(v)}</b></td>`).join('')}</tr>`;
+      return `<tr class="m"><td class="mcol"></td>${r.cells.map((v,c)=>`<td${(md.ltrCols||[]).includes(c)?' dir="ltr"':''}><b>${repCell(v)}</b></td>`).join('')}</tr>`;
     const i=n++;
     const tap=(md.rowTap||[])[i];
     const exp=(md.expand||[])[i];
@@ -4271,6 +4274,7 @@ function renderRepTable(m, id, md, opt){
     <div class="rvbar"><span class="rvn">${rows.length} صف</span>
       <div class="rvseg"><button class="${view==='c'?'on':''}" onclick="setRepView('c')">بطاقات</button><button class="${view==='t'?'on':''}" onclick="setRepView('t')">جدول</button></div></div>
     ${view==='c' ? repCardsHtml(md, opt, hiLo) : tblHtml}
+    ${opt.after||''}
     ${opt.bar!==undefined ? opt.bar : floatBar(`<button onclick="exportRep('${id}','x')">📊 إكسل</button><button onclick="exportRep('${id}','p')">📄 PDF</button><button onclick="exportRep('${id}','i')">🖼️ صورة</button>`)}`;
   fitRepCells_(m);   /* v16.22 — خلية على قد نصها، من غير لف */
 }
@@ -4719,6 +4723,7 @@ function repModel(id){
   if(id==='doorcode') return repDoorsByCodeModel();
   if(id==='distdoor') return repDistDoorsModel();
   if(id==='buys')     return repBuysModel();
+  if(id==='yearcmp')  return yearCmpModel();
   if(id==='tb')       return trialBalModel(finCur());
   if(id==='bonus')    return bonusModel();
   if(id.indexOf('fin_')===0) return finModel(finCur(), id.slice(4), finDetailOn());
@@ -4738,6 +4743,7 @@ function withSerialCol(md){
 }
 function exportRep(id, kind){
   if(id==='distblk') return exportDistBlk(kind);
+  if(id==='yearcmp') return exportYearCmp(kind);
   if(id==='fin_bs') return exportBsDetail(kind);
   const md = repModel(id);
   if(!md || !md.body.length){ toast('لا توجد بيانات'); return; }
@@ -5174,6 +5180,189 @@ function renderSalesReport(m){
     boxes: modelBoxesHtml(md)
   });
 }
+/* ═══ v16.24 — تقرير المقارنة السنوية: السنة الأساس قدام السنة اللي بعدها ═══
+   الأساس 2026 والمقارنة 2027، وبعدها 2027 قدام 2028 وهكذا (طلب المستخدم 2026-12-16).
+   نفس أرقام تقرير «موزعين إجمالي» بالحرف: صافي المبيعات بعد استبعاد الأعمدة المخفية،
+   الموزع بسطر، والجملة مقسومة على مخازنها، وغير المصنّف مش داخل.
+   شهور السنة اللي بعدها اللي لسه ما جاتش بتتكتب «لسه» مش صفر. */
+const YC_NY = 'لسه';
+const ycSum = o => Object.keys(o || {}).reduce((a, k) => a + (+o[k] || 0), 0);
+const ycPct = (cur, base) => base ? (cur - base) / base * 100 : null;
+/* \u200E قبل الإشارة عشان النسبة تطلع «+18.2%» مش «18.2%+» في السياق العربي */
+const ycPctTxt = v => (v === null || v === undefined) ? '—' : '\u200E' + (v > 0 ? '+' : '') + v.toFixed(1) + '%';
+function ycNorm(mo){ const m = String(mo || '').match(/^(\d{4})-(\d{1,2})$/); return m ? m[1] + '-' + String(+m[2]).padStart(2, '0') : ''; }
+/* سنين الأساس: كل سنة فيها شهور مرفوعة، من الأقدم للأحدث — فأول اختيار دايمًا أول سنة فيها بيانات */
+function ycYears(){
+  const ys = new Set();
+  monthsLive().forEach(mo => { const y = +ycNorm(mo).slice(0, 4); if(y) ys.add(y); });
+  if(!ys.size) ys.add(new Date().getFullYear());
+  return [...ys].sort((a, b) => a - b);
+}
+function ycYear(){ const ys = ycYears(), v = +load('_yearCmpY_', 0); return ys.indexOf(v) >= 0 ? v : ys[0]; }
+function setYearCmpY(y){ save('_yearCmpY_', +y); save('_yearCmpM_', null); render(); }
+/* صفوف الشهر: نفس قاعدة buildDistTotal — موزع بسطر، والجملة بمخازنها */
+function ycMonthRows(key){
+  const out = {}, custByName = {};
+  customers.forEach(c => custByName[c.name] = c);
+  Object.keys(monthlySales[key] || {}).forEach(name => {
+    const cls = (custByName[name] || {}).cls || '';
+    if(!cls || cls === 'مستبعد' || cls === 'عميل ابواب' || cls === 'مبيعات خاصة') return;
+    if(cls === 'موزع'){ out[name] = (out[name] || 0) + saleNet(key, name); return; }
+    Object.entries(wholesaleNet(key, name)).forEach(([lab, v]) => { out[lab] = (out[lab] || 0) + v; });
+  });
+  return out;
+}
+/* شهور سنة الأساس قدام نفس الشهور من السنة اللي بعدها */
+function buildYearCmp(){
+  const y = ycYear(), cy = y + 1, now = new Date(), ny = now.getFullYear(), nm = now.getMonth() + 1;
+  const keyOf = {};
+  monthsLive().forEach(mo => { const n = ycNorm(mo); if(n) keyOf[n] = mo; });
+  const months = [];
+  for(let i = 1; i <= 12; i++){
+    const bk = keyOf[y + '-' + String(i).padStart(2, '0')] || '';
+    const ck = keyOf[cy + '-' + String(i).padStart(2, '0')] || '';
+    const rb = bk ? ycMonthRows(bk) : null, rc = ck ? ycMonthRows(ck) : null;
+    /* «لسه» = الشهر لسه ما جاش أو جاي دلوقتي ولسه ما اترفعش ليه شيت */
+    const pend = !rc && ((cy > ny) || (cy === ny && i >= nm));
+    const bpend = !rb && (y === ny && i >= nm);
+    months.push({ i, name: AR_MONTHS[i - 1], pending: pend, basePending: bpend,
+      base: rb ? ycSum(rb) : 0, cmp: rc ? ycSum(rc) : 0,
+      hasBase: !!rb, hasCmp: !!rc, rowsBase: rb || {}, rowsCmp: rc || {} });
+  }
+  return { y, cy, months,
+    totBase: months.reduce((a, m) => a + m.base, 0),
+    totCmp: months.reduce((a, m) => a + m.cmp, 0) };
+}
+/* الشهر المختار للتفصيل: آخر شهر فيه بيانات في سنة الأساس */
+function yearCmpMonth(d){
+  const v = +load('_yearCmpM_', 0);
+  if(v >= 1 && v <= 12) return v;
+  let pick = 0;
+  d.months.forEach(m => { if(m.hasBase && !m.basePending) pick = m.i; });
+  if(!pick) d.months.forEach(m => { if(m.hasBase) pick = m.i; });
+  return pick || 1;
+}
+function setYearCmpM(i){ save('_yearCmpM_', +i); render(); }
+/* تفصيل شهر واحد: كل موزع وجملة قدام نفس الشهر من السنة اللي بعدها */
+function ycDetailModel(d, i){
+  const m = d.months[i - 1];
+  const names = new Set([...Object.keys(m.rowsBase), ...Object.keys(m.rowsCmp)]);
+  const rows = [...names].map(n => ({ name: n, base: m.rowsBase[n] || 0, cmp: m.rowsCmp[n] || 0 }))
+    .filter(r => Math.round(r.base) !== 0 || Math.round(r.cmp) !== 0)
+    .sort((a, b) => b.base - a.base || b.cmp - a.cmp);
+  return { month: m, rows,
+    totBase: rows.reduce((a, r) => a + r.base, 0),
+    totCmp: rows.reduce((a, r) => a + r.cmp, 0) };
+}
+function yearCmpModel(){
+  const d = buildYearCmp(), body = [], arrows = [];
+  d.months.forEach(m => {
+    let diff = '', p = '';
+    /* الفرق والنسبة بس لما الشهرين موجودين — شهر ناقص مش صفر */
+    if(m.hasBase && m.hasCmp){
+      diff = Math.round(m.cmp - m.base);
+      p = ycPctTxt(ycPct(m.cmp, m.base));
+    }
+    body.push({ type: 'row', cells: [m.name,
+      m.basePending ? YC_NY : (m.hasBase ? Math.round(m.base) : '—'),
+      m.pending ? YC_NY : (m.hasCmp ? Math.round(m.cmp) : '—'),
+      diff, p] });
+    arrows.push([null, null, null, (typeof diff === 'number' && diff) ? (diff > 0 ? 'up' : 'down') : null, null]);
+  });
+  const hasCmpYear = d.months.some(m => m.hasCmp);
+  body.push({ type: 'tot', cells: ['الإجمالي', Math.round(d.totBase),
+    hasCmpYear ? Math.round(d.totCmp) : '—',
+    hasCmpYear ? Math.round(d.totCmp - d.totBase) : '',
+    hasCmpYear ? ycPctTxt(ycPct(d.totCmp, d.totBase)) : ''] });
+  const md = { title: 'مقارنة سنوية — ' + d.y + ' قدام ' + d.cy,
+    header: ['الشهر', String(d.y), String(d.cy), 'الفرق', 'النسبة'],
+    body, d, sign: ['', '', '', 'auto', ''], ltrCols: [3, 4],
+    boxes: [{ l: 'أعلى ٣ شهور في ' + d.y,
+      rows: d.months.filter(m => !m.basePending).map(m => ({ name: m.name, val: m.base })) }] };
+  md.hiLo = modelHiLo(md, [3, 4]);   /* الفرق والنسبة مش ألوان أعلى/أقل */
+  return md;
+}
+function yearCmpBar(){
+  const ys = ycYears(), y = ycYear();
+  return `<div class="mobar"><div style="display:flex;flex-wrap:wrap;gap:5px">${ys.map(v =>
+    `<button class="mochip${v === y ? ' on' : ''}" onclick="setYearCmpY(${v})">${v} قدام ${v + 1}</button>`).join('')}</div></div>`;
+}
+function yearCmpDetailHtml(d){
+  const i = yearCmpMonth(d), dm = ycDetailModel(d, i), m = dm.month;
+  const cmp = !!m.hasCmp;
+  const rows = dm.rows.map((r, idx) => {
+    const diff = Math.round(r.cmp - r.base);
+    const ar = (cmp && diff) ? `<span style="color:${diff > 0 ? 'var(--ok,#16a34a)' : 'var(--danger,#ef4444)'};font-size:.8em;margin-inline-end:3px">${diff > 0 ? '▲' : '▼'}</span>` : '';
+    return `<tr><td class="mcol">${idx + 1}</td><td>${esc(r.name)}</td>
+      <td>${repCell(Math.round(r.base))}</td><td>${m.pending ? YC_NY : (cmp ? repCell(Math.round(r.cmp)) : '—')}</td>
+      <td dir="ltr">${cmp ? ar + repCell(diff) : '—'}</td><td dir="ltr">${cmp ? ycPctTxt(ycPct(r.cmp, r.base)) : '—'}</td></tr>`;
+  }).join('');
+  const tDiff = Math.round(dm.totCmp - dm.totBase);
+  const tot = `<tr class="m"><td class="mcol"></td><td><b>الإجمالي</b></td>
+    <td><b>${repCell(Math.round(dm.totBase))}</b></td><td><b>${m.pending ? YC_NY : (cmp ? repCell(Math.round(dm.totCmp)) : '—')}</b></td>
+    <td dir="ltr"><b>${cmp ? repCell(tDiff) : '—'}</b></td><td dir="ltr"><b>${cmp ? ycPctTxt(ycPct(dm.totCmp, dm.totBase)) : '—'}</b></td></tr>`;
+  const chips = d.months.map(x => `<button class="mochip${x.i === i ? ' on' : ''}"${x.basePending ? ' disabled style="opacity:.4;cursor:default"' : ''} onclick="setYearCmpM(${x.i})">${esc(x.name)}</button>`).join('');
+  const tbl = dm.rows.length ? `<div class="repwrap"><table class="rep stk">
+      <tr><th class="mcol">م</th><th>البيان</th><th>${esc(m.name)} ${d.y}</th><th>${esc(m.name)} ${d.cy}</th><th>الفرق</th><th>النسبة</th></tr>
+      ${rows}${tot}</table></div>`
+    : `<div class="empty slim">مفيش مبيعات في ${esc(m.name)} ${d.y} ولا في ${esc(m.name)} ${d.cy}</div>`;
+  return `<div class="t3lbl" style="margin-top:14px">تفصيل ${esc(m.name)} — كل موزع وجملة قدام نفس الشهر من ${d.cy}</div>
+    <div class="mobar"><div style="display:flex;flex-wrap:wrap;gap:4px">${chips}</div></div>${tbl}`;
+}
+function renderRepYearCmp(m){
+  const d = buildYearCmp();
+  if(!d.months.some(x => x.hasBase || x.hasCmp)){
+    m.innerHTML = `<div class="empty">مفيش مبيعات للسنة دي — ارفع شيت الشهر الأول</div>`;
+    return;
+  }
+  const md = yearCmpModel();
+  const noCmp = !d.months.some(x => x.hasCmp);
+  renderRepTable(m, 'yearcmp', md, { noMedal: true,
+    warn: noCmp ? `⚠️ مفيش شهور مرفوعة لسنة ${d.cy} — عمود ${d.cy} فاضي لحد ما ترفع شيتاتها، والفرق والنسبة يظهروا بعد كده` : '',
+    boxes: modelBoxesHtml(md), after: yearCmpDetailHtml(d) });
+  /* اختيار السنة بره «خيارات العرض» — لازم يبقى ظاهر على طول */
+  m.insertAdjacentHTML('afterbegin', yearCmpBar());
+}
+/* هيدر التقرير (نفس كارت الداش بورد) — أرقامه من التقرير نفسه */
+function yearCmpDash(){
+  const d = buildYearCmp(), md = yearCmpModel();
+  return { id: 'yearcmp', title: md.title, period: 'مقارنة سنوية', mainLabel: 'إجمالي ' + d.y,
+    total: Math.round(d.totBase), n: d.months.filter(x => x.hasBase).length,
+    series: d.months.filter(x => x.hasBase).map(x => ({ l: x.name, v: Math.round(x.base) })),
+    cats: null, top: [], best: null, worst: null };
+}
+function exportYearCmp(kind){
+  const d = buildYearCmp(), md = yearCmpModel(), dm = ycDetailModel(d, yearCmpMonth(d));
+  const file = 'مقارنة_سنوية_' + d.y + '_قدام_' + d.cy;
+  const dTitle = 'تفصيل ' + dm.month.name + ' — ' + dm.month.name + ' ' + d.y + ' قدام ' + dm.month.name + ' ' + d.cy;
+  const cmp = !!dm.month.hasCmp;
+  if(kind === 'x'){
+    const aoa = modelToAoa(withSerialCol(md), true);
+    aoa.push([]);
+    aoa.push([dTitle]);
+    aoa.push(['م', 'البيان', dm.month.name + ' ' + d.y, dm.month.name + ' ' + d.cy, 'الفرق', 'النسبة']);
+    dm.rows.forEach((r, i) => aoa.push([i + 1, r.name, Math.round(r.base), Math.round(r.cmp),
+      cmp ? Math.round(r.cmp - r.base) : '—', cmp ? ycPctTxt(ycPct(r.cmp, r.base)) : '—']));
+    aoa.push(['', 'الإجمالي', Math.round(dm.totBase), Math.round(dm.totCmp),
+      cmp ? Math.round(dm.totCmp - dm.totBase) : '—', cmp ? ycPctTxt(ycPct(dm.totCmp, dm.totBase)) : '—']);
+    saveAoaXlsx(aoa, 'تقرير', file + '.xlsx', [7, 30, 16, 16, 16, 14],
+      { title: md.title, sign: ['', '', '', '', 'auto', ''] });
+    return;
+  }
+  const dmMd = { header: ['البيان', dm.month.name + ' ' + d.y, dm.month.name + ' ' + d.cy, 'الفرق', 'النسبة'],
+    sign: ['', '', '', 'auto', ''], ltrCols: [3, 4],
+    body: dm.rows.map(r => ({ type: 'row', cells: [r.name, Math.round(r.base), Math.round(r.cmp),
+      cmp ? Math.round(r.cmp - r.base) : '—', cmp ? ycPctTxt(ycPct(r.cmp, r.base)) : '—'] }))
+      .concat([{ type: 'tot', cells: ['الإجمالي', Math.round(dm.totBase), Math.round(dm.totCmp),
+        cmp ? Math.round(dm.totCmp - dm.totBase) : '—', cmp ? ycPctTxt(ycPct(dm.totCmp, dm.totBase)) : '—'] }]) };
+  const body = `<div class="dx"><h2>${esc(md.title)}</h2><div class="sub">${todayStr()}</div></div>`
+    + (typeof window.reportDashDocHtml === 'function' ? window.reportDashDocHtml(yearCmpDash()) : '')
+    + `<div class="dx">${docTableHtml(md)}</div>`
+    + `<div class="dx"><h2>${esc(dTitle)}</h2>${docTableHtml(dmMd)}</div>`;
+  if(kind === 'p') exportDocPdf(body, file, true, 'none');
+  else exportDocImage(body, file, true);
+}
+
 function importCustomers(file){
   const r=new FileReader();
   r.onload=e=>{
@@ -7244,7 +7433,7 @@ function docTableHtml(model, extraCss){
           const sg = (model.sign||[])[i]==='auto' ? signOf(c) : '';
           const e = r.type==='row' ? (model.hiLo||{})[i] : null;
           const hl = (e && typeof c==='number' && c!==0) ? (c===e.mx?'hi':(c===e.mn?'lo':'')) : '';
-          return `<td class="${[cc[i],sg,hl].filter(Boolean).join(' ')}">${arw}${typeof c==='number'?fmt2(c):esc(c)}</td>`;
+          return `<td class="${[cc[i],sg,hl].filter(Boolean).join(' ')}"${(model.ltrCols||[]).includes(i)?' dir="ltr"':''}>${arw}${typeof c==='number'?fmt2(c):esc(c)}</td>`;
         }).join('')}</tr>`).join('')+`</table>`;
 }
 /* الكشف اللي بيتبعت: كل عمود ليه دوره — الراتب والصافي بخلفية خضرا،
@@ -9900,6 +10089,7 @@ function renderSalesReportsHub(m){
   else if(v==='doorcode') renderRepDoorsByCode(c);
   else if(v==='distdoor') renderRepDistDoors(c);
   else if(v==='buys') renderRepBuys(c);
+  else if(v==='yearcmp') renderRepYearCmp(c);
 }
 function setSalesReport2(id){ save('_salesRep_',id); moOpen=false; qOpen=false; render(); }
 function renderSales(m){
@@ -9945,7 +10135,9 @@ function renderHome(m){
 function renderSalesReportsHub(m){
   let v=load('_salesRep_','dist');
   if(!SALES_REPORTS.some(x=>x.id===v)) v='dist';
-  m.innerHTML=`<div class="v12-controls">${viewSelect('التقرير',SALES_REPORTS,v,'setSalesReport2(this.value)')}<details class="v12-period" ${moOpen||qOpen?'open':''}><summary>${esc(periodLabel())} <span>تغيير الفترة</span></summary><div>${periodBar()||'<p>الشهور المتاحة حسب الملفات المرفوعة</p>'}</div></details></div><div id="srep_c"></div><details class="v12-extra"><summary>ملخص مبيعات القطاعات</summary>${salesSummaryCard()}</details>`;
+  /* v16.24 — تقرير المقارنة السنوية بيختار سنته بنفسه، فشريط الشهور بيتشال */
+  const v12per = v==='yearcmp' ? '' : `<details class="v12-period" ${moOpen||qOpen?'open':''}><summary>${esc(periodLabel())} <span>تغيير الفترة</span></summary><div>${periodBar()||'<p>الشهور المتاحة حسب الملفات المرفوعة</p>'}</div></details>`;
+  m.innerHTML=`<div class="v12-controls">${viewSelect('التقرير',SALES_REPORTS,v,'setSalesReport2(this.value)')}${v12per}</div><div id="srep_c"></div><details class="v12-extra"><summary>ملخص مبيعات القطاعات</summary>${salesSummaryCard()}</details>`;
   const c=$('#srep_c');
   if(v==='dist') renderSalesReport(c);
   else if(v==='distsec') renderRepDistSectors(c);
@@ -9953,6 +10145,7 @@ function renderSalesReportsHub(m){
   else if(v==='doorcode') renderRepDoorsByCode(c);
   else if(v==='distdoor') renderRepDistDoors(c);
   else if(v==='buys') renderRepBuys(c);
+  else if(v==='yearcmp') renderRepYearCmp(c);
   if(v==='dist'){
     const filters=document.createElement('details');filters.className='v12-extra';filters.innerHTML='<summary>إظهار وإخفاء القطاعات</summary>'+hiddenSecBar();m.append(filters);
   }
@@ -10629,6 +10822,7 @@ details.v12-extra[open]{display:block}
   }
   /* أرقام التقرير نفسه — مفيش أي رقم من تقرير تاني */
   function reportDash(id){
+    if(id==='yearcmp') return (typeof yearCmpDash==='function')? yearCmpDash() : null;
     var md=null; try{ md=repModel(id); }catch(e){}
     if(!md || !md.body || !md.body.length) return null;
     var H=md.header||[];
