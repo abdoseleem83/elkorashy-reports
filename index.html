@@ -1262,11 +1262,21 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 .v162-labels{display:grid;gap:8px;direction:rtl;padding-bottom:3px;padding-inline:5px}   /* v16.9: شبكة أعمدة متساوية عشان الأسماء ما تركبش على بعض */
 .v162-labels span{min-width:0;text-align:center;font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.3;white-space:nowrap;letter-spacing:-.45px}
 .v162-labels span.last{color:#34d399}
+/* v16.17 — تلوين الأعمدة بالرتبة: الأعلى أخضر، الأقل أحمر، والباقي أزرق */
+.v162-bars .b.hi i{background:linear-gradient(180deg,#34d399,#059669);opacity:1}
+.v162-bars .b.lo i{background:linear-gradient(180deg,#f87171,#dc2626);opacity:1}
+.v162-labels span.hi{color:#059669}
+.v162-labels span.lo{color:#dc2626}
+/* داش بورد التقرير: هيدر صغير فوق التقرير */
+.repdash{margin-bottom:10px}
+.repdash .v16-total .val{font-size:22px}
+.repdash .v162-bars{height:92px}
+.repdash .v162-labels span{font-size:9.5px}
 .v162-note{margin-top:8px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--accent, #db2777) 10%, transparent);border:1px solid color-mix(in srgb,var(--accent, #db2777) 26%, transparent);font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.6}
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.15</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.17</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4673,17 +4683,23 @@ function exportRep(id, kind){
   if(!md || !md.body.length){ toast('لا توجد بيانات'); return; }
   const file = md.title.replace(/[\/:*?"<>|—]/g,'').trim().replace(/\s+/g,'_');
   md.hiLo = md.hiLo || modelHiLo(md);
+  /* v16.17 — كل تقرير مبيعات: داش بورده (أرقامه هو) بيدخل نفس ملف الإكسل وPDF والصورة */
+  const isSalesRep = ['dist','distsec','doorcode','distdoor','buys'].indexOf(id)>=0;
+  const dashD = isSalesRep && typeof window.reportDash==='function' ? window.reportDash(id) : null;
+  const dashSheets = dashD && typeof window.reportDashSheet==='function' ? [window.reportDashSheet(dashD)].filter(Boolean) : [];
   if(kind==='x'){
     const mx = withSerialCol(md);
     const w = mx.header.map((h,i)=> i===0 ? 7 : (i===1 ? (h==='الكود' ? 14 : 34) : 14));
     saveAoaXlsx(modelToAoa(mx, true), 'تقرير', file+'.xlsx', w,
-      {title: md.title, sign: mx.sign||[], hiLo: mx.hiLo, arrows: mx.arrows});
+      {title: md.title, sign: mx.sign||[], hiLo: mx.hiLo, arrows: mx.arrows, sheets: dashSheets});
     return;
   }
   if(!/^(tb|fin_|bonus)/.test(id)){ let i=0;              // ميداليات في المستند زي الشاشة
     md.body.forEach(r=>{ if(r.type==='row'){ if(i<3) r.cells[0]=MEDALS[i]+' '+r.cells[0]; i++; } }); }
-  const body = `<div class="dx"><h2>${esc(md.title)}</h2><div class="sub">${todayStr()}</div>${docBoxesHtml(md)}${docTableHtml(md)}</div>`;
-  if(kind==='p') exportDocPdf(body, file, true); else exportDocImage(body, file, true);
+  const dashDoc = dashD && typeof window.reportDashDocHtml==='function' ? window.reportDashDocHtml(dashD) : '';
+  const body = dashDoc + `<div class="dx"><h2>${esc(md.title)}</h2><div class="sub">${todayStr()}</div>${docBoxesHtml(md)}${docTableHtml(md)}</div>`;
+  if(kind==='p') exportDocPdf(body, file, true, isSalesRep? 'none' : undefined);
+  else exportDocImage(body, file, true);
 }
 function setSalesTab(n){ const cur=load('_salesTab_',null); save('_salesTab_', cur===n?null:n); q=''; render(); }
 /* ═══ v16.6 — العملاء: قسم منفصل لكل تصنيف، والعميل ينتقل على طول لما يتصنّف
@@ -5723,8 +5739,8 @@ function dshFrom(el, ctx, fillH){
       +'</div>';
   }catch(e){ return ''; }
 }
-function exportDocPdf(bodyHtml, filename, landscape){
-  pdfPending={bodyHtml, filename};
+function exportDocPdf(bodyHtml, filename, landscape, dashHtml){
+  pdfPending={bodyHtml, filename, dashHtml: dashHtml||null};
   const def = load('_pdfLand_', landscape? 1 : 0);
   const btn=(v,t,e)=>`<button onclick="pdfGo(${v})" style="flex:1;padding:14px 10px;border-radius:11px;
     border:1px solid ${def===v?'var(--blue)':'var(--border)'};background:${def===v?'var(--blue)':'var(--panel2)'};
@@ -5740,9 +5756,9 @@ function pdfCancel(){ pdfPending=null; closeSheet(); }
 function pdfGo(land){
   save('_pdfLand_', land);
   const p=pdfPending; pdfPending=null; closeSheet();
-  if(p) doExportDocPdf(p.bodyHtml, p.filename, !!land);
+  if(p) doExportDocPdf(p.bodyHtml, p.filename, !!land, null, p.dashHtml);
 }
-async function doExportDocPdf(bodyHtml, filename, landscape, single){
+async function doExportDocPdf(bodyHtml, filename, landscape, single, dashOverride){
   toast('جاري تجهيز ملف PDF...'); const el=mkDoc(bodyHtml,landscape||!!single);
   try{
     await loadLib('jspdf',()=>window.jspdf);
@@ -5758,12 +5774,15 @@ async function doExportDocPdf(bodyHtml, filename, landscape, single){
     const pdf=new window.jspdf.jsPDF({orientation:landscape?'l':'p',unit:'pt',format:'a4'});
     const pw=pdf.internal.pageSize.getWidth(), ph=pdf.internal.pageSize.getHeight(), mg=18;
     /* v16.3 — صفحة الداش بورد الأول (لو التقرير كبير كفاية) */
-    const dashHtml=dshFrom(el, dshCtx, landscape?700:860); dshCtx=null;
+    /* v16.16 — تقارير المبيعات بتيجي بداش بورد حقيقي (نفس اللي على الشاشة) بدل الملخص العام */
+    const dashHtml=(dashOverride===undefined)? dshFrom(el, dshCtx, landscape?700:860)
+                  : (dashOverride==='none' ? '' : dashOverride); dshCtx=null;
     if(dashHtml){
       const dEl=mkDoc(dashHtml, !!landscape);
       try{
         const dC=await docToCanvas(dEl,2,12e6);
-        const scD=Math.min((pw-2*mg)/dC.width,(ph-2*mg)/dC.height);
+        /* v16.16 — نسيب مساحة تحت لرقم الصفحة عشان آخر سطر في الداش بورد ما يتغطاش */
+        const scD=Math.min((pw-2*mg)/dC.width,(ph-2*mg-18)/dC.height);
         pdf.addImage(dC.toDataURL('image/jpeg',0.92),'JPEG',mg,mg,dC.width*scD,dC.height*scD);
         pdf.addPage();
       } finally { dEl.remove(); }
@@ -5778,7 +5797,9 @@ async function doExportDocPdf(bodyHtml, filename, landscape, single){
        بنبص على أول جدول بس — لو في جدول تاني تحته (زي الحاويات في طلبية
        جيفز) كان بيلخبط الحسبة فالعناوين ما كانتش بتتكرر. اللي بعد الجدول
        الرئيسي بيتطبع بعد الإجمالي في الآخر. */
-    const T=el.querySelector('table');
+    /* v16.17 — الجدول الرئيسي = أكبر جدول (مش أول جدول: هيدر الداش بورد بقى أول المستند) */
+    const T=(()=>{ const ts=[...el.querySelectorAll('table')]; let b=null, bn=-1;
+      ts.forEach(t=>{ const n=t.querySelectorAll('tr').length; if(n>bn){ bn=n; b=t; } }); return b; })();
     const ttrs=T? [...T.querySelectorAll('tr')] : [];
     let headH=0, footTop=0, footBot=0, footH=0;
     let hi=0; while(hi<ttrs.length && ttrs[hi].querySelector('th')) hi++;
@@ -7262,6 +7283,19 @@ function saveAoaXlsx(aoa, sheetName, fileName, widths, opt){
   const wbk = XLSX.utils.book_new();
   wbk.Workbook = {Views:[{RTL:true}]};   // الشيت يفتح من اليمين لليسار
   XLSX.utils.book_append_sheet(wbk, ws, sheetName);
+  /* v16.16 — شيتات زيادة في نفس الملف (زي «الداش بورد» مع تقرير المبيعات) */
+  (opt.sheets||[]).forEach(sh=>{
+    if(!sh || !sh.aoa || !sh.aoa.length) return;
+    const n2 = Math.max(1, ...sh.aoa.map(r=> (r||[]).length));
+    const pad2 = (row)=>{ const r=(row||[]).slice(); while(r.length<n2) r.push(''); return r; };
+    const head2 = [ pad2(['مجموعة القرشي']),
+      pad2([(sh.title||sh.name) + '  —  ' + new Date().toLocaleDateString('ar-EG',{year:'numeric',month:'long',day:'numeric'})]) ];
+    const ws2 = XLSX.utils.aoa_to_sheet(head2.concat(sh.aoa.map(pad2)));
+    ws2['!cols'] = xlsxColWidths(sh.aoa, [30,18], n2).map(w=>({wch:w}));
+    ws2['!merges'] = [{s:{r:0,c:0}, e:{r:0,c:n2-1}}, {s:{r:1,c:0}, e:{r:1,c:n2-1}}];
+    styleSheet(ws2, {titleRows: 2, headRow: 2, sign: [], colFill: [], plain: false, hiLo: {}});
+    XLSX.utils.book_append_sheet(wbk, ws2, sh.name);
+  });
   XLSX.writeFile(wbk, fileName);
 }
 
@@ -9699,27 +9733,37 @@ function periodBar(){
       <button class="mochip${qOpen?' on':''}" onclick="toggleQPanel()">ربع ${qOpen?'▴':'▾'}</button></div>
       ${moOpen? `<div class="molist">${items}</div>`:''}${qOpen? `<div class="molist qlist">${qitems}</div>`:''}</div>`;
 }
-function salesSummaryCard(){
-  let d; try{ d=buildDistSectors(); }catch(e){ return ''; }
-  if(!d || !d.cols.length) return '';
-  /* كارت للقطاعات وكارت للأبواب لوحدها — الأبواب مش صف جوه القطاعات */
+/* v16.16 — بيانات كارت الملخص (القطاعات + الأبواب) من مكان واحد:
+   الشاشة والتصدير (PDF/صورة/إكسل) بيقروا من نفس الأرقام. */
+function salesSummaryData(){
+  let d; try{ d=buildDistSectors(); }catch(e){ return null; }
+  if(!d || !d.cols.length) return null;
   const isDoorCol = c => /ابواب|أبواب/.test(String(secLabel? secLabel(c):c));
-  const oth=[], drs=[];
-  d.cols.forEach((c,i)=> (isDoorCol(c)? drs: oth).push({c:c,i:i}));
+  const oth=[];
+  d.cols.forEach((c,i)=>{ if(!isDoorCol(c)) oth.push({c:c,i:i}); });
   const sumOf = arr => arr.reduce((a,o)=> a+(d.tot[o.i]||0), 0);
-  const mxAll = Math.max(1, ...d.tot.map(Math.abs));
-  const sbarOf = o => `<div class="sbar"><div class="l"><span>${esc(secLabel? secLabel(o.c):o.c)}</span><b>${fmtN(Math.round(d.tot[o.i]))}</b></div>`
-    + `<div class="t"><i style="width:${Math.max(2,Math.round(Math.abs(d.tot[o.i])/mxAll*100))}%;background:${SEC_PAL[o.i%SEC_PAL.length]}"></i></div></div>`;
-  let out = `<div class="sumcard"><div class="sl">مبيعات الموزعين حسب القطاع · ${esc(periodLabel())}</div>`
-    + `<div class="sv">${fmtN(Math.round(sumOf(oth)))}<small>ج</small></div>`
-    + oth.map(sbarOf).join('') + `</div>`;
   /* كارت الأبواب: رقمه من تقرير الأبواب (كل العملاء) — وبره مجموع القطاعات */
   let doorVal=null;
   try{ const dd=buildDistDoors(); if(dd && isFinite(dd.val)) doorVal=Math.round(dd.val); }catch(e){}
-  if(doorVal!==null){
+  return {
+    sectors: oth.map(o=>({ label:(secLabel? secLabel(o.c):o.c), val:d.tot[o.i], color:SEC_PAL[o.i%SEC_PAL.length] })),
+    total: Math.round(sumOf(oth)),
+    doors: doorVal,
+    mxAll: Math.max(1, ...d.tot.map(Math.abs))
+  };
+}
+function salesSummaryCard(){
+  const S=salesSummaryData(); if(!S) return '';
+  const mxAll=Math.max(1, S.mxAll||0);
+  const sbarOf = o => `<div class="sbar"><div class="l"><span>${esc(o.label)}</span><b>${fmtN(Math.round(o.val))}</b></div>`
+    + `<div class="t"><i style="width:${Math.max(2,Math.round(Math.abs(o.val)/mxAll*100))}%;background:${o.color}"></i></div></div>`;
+  let out = `<div class="sumcard"><div class="sl">مبيعات الموزعين حسب القطاع · ${esc(periodLabel())}</div>`
+    + `<div class="sv">${fmtN(S.total)}<small>ج</small></div>`
+    + S.sectors.map(sbarOf).join('') + `</div>`;
+  if(S.doors!==null){
     out += `<div class="sumcard"><div class="sl">مبيعات الأبواب · ${esc(periodLabel())}</div>`
-      + `<div class="sv">${fmtN(doorVal)}<small>ج</small></div>`
-      + `<div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:4px">من تقرير الأبواب — مش داخل مجموع القطاعات (${fmtN(Math.round(sumOf(oth)))} ج)</div></div>`;
+      + `<div class="sv">${fmtN(S.doors)}<small>ج</small></div>`
+      + `<div style="font-size:12px;color:var(--muted);font-weight:700;margin-top:4px">من تقرير الأبواب — مش داخل مجموع القطاعات (${fmtN(S.total)} ج)</div></div>`;
   }
   return out;
 }
@@ -10364,13 +10408,16 @@ details.v12-extra[open]{display:block}
     var vals=list.map(function(x){ return +x.v||0; });
     var mx=Math.max.apply(null, vals.concat([1]));
     var mn=Math.min.apply(null, vals);
+    /* v16.17 — الرتبة: الأعلى أخضر، الأقل أحمر، والباقي أزرق (والتعادل على الأعلى يبقى كله أخضر) */
+    var mnv=mn, mxv=mx;
+    var rank=function(v){ if(!(mxv>0)) return ''; if(v===mxv) return ' hi'; if(mnv<mxv && v===mnv) return ' lo'; return ''; };
     var base=Math.min(0, mn)*0.85;
     var span=(mx-base)||1;
     var valFs = list.length<=7 ? 9.5 : (list.length<=9 ? 8.8 : 8);
     var body=list.map(function(x,i){
       var v=+x.v||0;
       var h=Math.max(8, Math.round((v-base)/span*100));
-      return '<div class="b'+((v>0 && v===mx)?' last':'')+'">'
+      return '<div class="b'+((v>0 && v===mx)?' last':'')+rank(v)+'">'
         + '<b style="font-size:'+valFs+'px">'+(typeof shortNum==='function'? shortNum(v) : v)+'</b>'
         + '<i style="height:'+h+'%"></i></div>';
     }).join('');
@@ -10380,7 +10427,8 @@ details.v12-extra[open]{display:block}
     var gapPx = list.length<=7 ? 8 : (list.length<=9 ? 4 : 2);
     var labels=list.map(function(x,i){
       var lf = labFs - (String(x.l).length>=7 ? 0.6 : 0);
-      return '<span'+(i===list.length-1?' class="last"':'')+' style="font-size:'+lf+'px">'+esc(x.l)+'</span>';
+      var rc=rank(+x.v||0);
+      return '<span'+(rc?' class="'+rc.trim()+'"':(i===list.length-1?' class="last"':''))+' style="font-size:'+lf+'px">'+esc(x.l)+'</span>';
     }).join('');
     var gw = ' style="gap:'+gapPx+'px"';
     var lw = ' style="gap:'+gapPx+'px;grid-template-columns:repeat('+list.length+',minmax(0,1fr))"';
@@ -10419,68 +10467,190 @@ details.v12-extra[open]{display:block}
       + '</div>';
   };
 
-  /* ══════════ المبيعات: رسومات القسم ══════════ */
-  function salesDash(){
-    var mos=[]; try{ mos=moSort(Object.keys(monthlySales)); }catch(e){}
-    if(!mos.length) return '';
-    var sel=null; try{ sel=load('_moSel_',null); }catch(e){}
-    var use=(sel && sel.length) ? mos.filter(function(x){ return sel.indexOf(x)>=0; }) : mos;
-    if(!use.length) use=mos;
-    var total=0;
-    use.forEach(function(mo){ total += Object.values(monthlySales[mo]||{}).reduce(function(a,b){ return a+(+b||0); },0); });
-    var label='إجمالي المبيعات';
-    try{ if(typeof periodLabel==='function'){ var pl=periodLabel(); if(pl) label='إجمالي المبيعات — '+pl; } }catch(e){}
-    var out='<div class="v16-card"><div class="v16-total"><div>'
-      + '<div class="lab">'+esc(label)+'</div>'
-      + '<div class="val">'+fmtN(Math.round(total))+' <small>جنيه</small></div>'
-      + '</div></div></div>';
-
-    var l12=mos.slice(-12);
-    out += card('مبيعات الشهور','بالجنيه', bars(l12.map(function(mo){
-      return { l:String(moName(mo)).split(' ')[0],
-               v:Object.values(monthlySales[mo]||{}).reduce(function(a,b){ return a+(+b||0); },0) };
-    })));
-
-    try{ var sc=salesSummaryCard(); if(sc) out+=sc; }catch(e){}
-
+  /* ══════════ المبيعات: داش بورد لكل تقرير ══════════ */
+  /* v16.17 — كل تقرير له داش بورده بأرقامه هو:
+     الموزعين لوحده، الجملة لوحدها، الأبواب لوحدها، القطاعات لوحدها.
+     على الشاشة: هيدر صغير فوق التقرير. في التصدير: نفس الهيدر أول صفحة التقرير. */
+  function numOf(v){
+    if(typeof v==='number') return isFinite(v)? v : null;
+    var t=String(v==null?'':v).replace(/[\u0660-\u0669]/g,function(d){ return String(d.charCodeAt(0)-1632); })
+      .replace(/[\u06f0-\u06f9]/g,function(d){ return String(d.charCodeAt(0)-1776); })
+      .replace(/[^\d.\-]/g,'');
+    if(!t||t==='-'||t==='.') return null;
+    var x=parseFloat(t); return isFinite(x)? x : null;
+  }
+  function clipTxt(t,n){ t=String(t==null?'':t).trim(); if(t.length<=n) return t;
+    var cut=t.slice(0,n), sp=cut.lastIndexOf(' ');
+    return (sp>n*0.5? cut.slice(0,sp):cut).replace(/[\s،.,؛:]+$/,'')+'…'; }
+  /* أرقام التقرير نفسه — مفيش أي رقم من تقرير تاني */
+  function reportDash(id){
+    var md=null; try{ md=repModel(id); }catch(e){}
+    if(!md || !md.body || !md.body.length) return null;
+    var H=md.header||[];
+    var rows=md.body.filter(function(r){ return r.type==='row'; });
+    if(rows.length<2 || H.length<2) return null;
+    var mainIdx=-1;
+    for(var i=H.length-1;i>=0;i--){ if(/إجمالي|اجمالي|إجمالى/.test(String(H[i]))){ mainIdx=i; break; } }
+    if(mainIdx<0) mainIdx=H.length-1;
+    var list=rows.map(function(r){ return {name:String(r.cells[0]==null?'':r.cells[0]), v:numOf(r.cells[mainIdx])}; })
+                 .filter(function(x){ return x.v!==null; });
+    if(list.length<2) return null;
+    var tot=null; md.body.forEach(function(r){ if(r.type==='tot') tot=r; });
+    var total = tot? numOf(tot.cells[mainIdx]) : null;
+    if(total===null) total=list.reduce(function(a,b){ return a+(b.v||0); },0);
+    /* سلسلة الشهور من صف إجمالي نفس التقرير */
+    var series=null, mi=[];
+    H.forEach(function(h,i){ if(MONTHS_AR.some(function(m){ return String(h).indexOf(m)>=0; })) mi.push({i:i,h:String(h)}); });
+    if(mi.length>=3 && tot){
+      series=mi.map(function(c){ return { l:c.h.replace(/\s*\d{4}\s*/,'').trim(), v:Math.round(numOf(tot.cells[c.i])||0) }; });
+    }
+    /* لو التقرير أعمدة تصنيف (قطاعات مثلاً) نعرضهم مكان الشهور */
+    var cats=null;
+    if(!series && tot){
+      cats=[];
+      for(var j=1;j<H.length;j++){ if(j===mainIdx) continue;
+        var v=numOf(tot.cells[j]); if(v) cats.push({l:String(H[j]), v:Math.round(v)}); }
+      if(cats.length<2) cats=null;
+    }
+    var sorted=list.slice().sort(function(a,b){ return Math.abs(b.v)-Math.abs(a.v); });
+    var per=''; try{ per=periodLabel()||''; }catch(e){}
+    return { id:id, title:String(md.title||''), period:per, mainLabel:String(H[mainIdx]||'الإجمالي'),
+             total:Math.round(total), n:list.length, series:series, cats:cats,
+             top:sorted.slice(0,5), best:sorted[0], worst:sorted[sorted.length-1] };
+  }
+  /* هيدر الشاشة: عنوان صغير + الإجمالي + رسمة أرقام التقرير */
+  function reportDashHtml(D){
+    if(!D) return '';
+    var out='<div class="v16-card repdash"><div class="ch"><div class="ct">'+esc(D.title||'ملخص التقرير')+'</div>'
+      + '<div class="cs">'+esc(D.period||'')+'</div></div>'
+      + '<div class="v16-total"><div><div class="lab">'+esc(D.mainLabel)+'</div>'
+      + '<div class="val">'+fmtN(D.total)+' <small>جنيه</small></div></div>'
+      + '<div class="v16-stat" style="padding:6px 10px"><div class="v">'+fmtN(D.n)+'</div><div class="s">صف</div></div></div>';
+    if(D.series) out+='<div style="margin-top:8px">'+bars(D.series)+'</div>';
+    else if(D.cats){
+      var cv=D.cats.map(function(x){ return Math.abs(x.v)||0; });
+      var cmx=Math.max.apply(null,cv.concat([1])), cmn=Math.min.apply(null,cv);
+      out+='<div class="v16-rows" style="margin-top:8px">'+D.cats.slice(0,6).map(function(x){
+        var av=Math.abs(x.v), c=(cmx>0&&av===cmx)?'linear-gradient(90deg,#34d399,#059669)'
+          :((cmn<cmx&&av===cmn)?'linear-gradient(90deg,#f87171,#dc2626)':'linear-gradient(90deg,#60a5fa,#1d4ed8)');
+        return row(clipTxt(x.l,40), fmtN(x.v), av/cmx*100, c);
+      }).join('')+'</div>';
+    }
+    return out+'</div>';
+  }
+  /* هيدر المستند (PDF/صورة): صغير — عنوان سطر واحد + الإجمالي + الرسمة، في حدود ربع صفحة */
+  function reportDashDocHtml(D){
+    if(!D) return '';
+    var head='<table style="width:100%;border-collapse:collapse"><tbody><tr>'
+      + '<td style="text-align:right;font-size:11.5px;font-weight:800;color:#1d4ed8;padding:0 0 4px">'+esc(D.title||'ملخص التقرير')+'</td>'
+      + '<td style="text-align:left;font-size:8.5px;font-weight:800;color:#667085;white-space:nowrap;padding:0 0 4px">ملخص التقرير · '+esc(D.period||'')+'</td>'
+      + '</tr></tbody></table>';
+    var totalCard='<div style="border:1px solid #cfe0ff;border-radius:9px;padding:6px 9px;background:#f5f9ff">'
+      + '<div style="font-size:8.5px;font-weight:800;color:#475467">'+esc(D.mainLabel)+'</div>'
+      + '<div style="font-size:19px;font-weight:900;color:#1d4ed8;line-height:1.2">'+fmtN(D.total)
+      + ' <span style="font-size:8.5px;font-weight:800;color:#667085">ج</span></div>'
+      + '<div style="font-size:8px;font-weight:800;color:#667085">'+fmtN(D.n)+' صف</div></div>';
+    var chart='';
+    if(D.series && D.series.length){
+      var S=D.series, vals=S.map(function(x){ return +x.v||0; });
+      var mx=Math.max.apply(null, vals.concat([1])), mn=Math.min.apply(null, vals), BH=74;
+      var bcol=function(v){ if(mx>0 && v===mx) return '#059669'; if(mn<mx && v===mn) return '#dc2626'; return '#1d4ed8'; };
+      var b1=S.map(function(x){ var v=+x.v||0, h=Math.max(3, Math.round(Math.abs(v)/mx*BH));
+        return '<td style="vertical-align:bottom;text-align:center;padding:0 1px">'
+          + '<div style="font-size:7px;font-weight:800;color:#667085;line-height:1.1;white-space:nowrap">'+esc(String(shortNum(v)))+'</div>'
+          + '<div style="height:'+h+'px;background:'+bcol(v)+';border-radius:3px 3px 0 0;margin:0 auto;width:68%"></div></td>'; }).join('');
+      var b2=S.map(function(x){ var v=+x.v||0;
+        return '<td style="text-align:center;font-size:7.5px;font-weight:800;color:'+bcol(v)+';padding:2px 1px 0;white-space:nowrap">'+esc(x.l)+'</td>'; }).join('');
+      chart='<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody><tr style="vertical-align:bottom">'+b1+'</tr></tbody></table>'
+        + '<div style="height:1px;background:#dbe3ef;margin:2px 0 3px"></div>'
+        + '<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody><tr>'+b2+'</tr></tbody></table>';
+    } else if(D.cats){
+      var cv=D.cats.map(function(x){ return Math.abs(x.v)||0; });
+      var cmx=Math.max.apply(null,cv.concat([1])), cmn=Math.min.apply(null,cv);
+      chart='<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody>'+D.cats.slice(0,5).map(function(x){
+        var av=Math.abs(x.v), w=Math.max(3, Math.round(av/cmx*100));
+        var c=(cmx>0&&av===cmx)?'#059669':((cmn<cmx&&av===cmn)?'#dc2626':'#1d4ed8');
+        return '<tr><td style="width:32%;font-size:8.5px;font-weight:800;color:#344054;padding:1px 0;white-space:nowrap">'+esc(clipTxt(x.l,24))+'</td>'
+          + '<td style="padding:1px 5px"><div style="height:6px;background:#eef2f9;border-radius:4px;overflow:hidden"><div style="height:6px;width:'+w+'%;background:'+c+';border-radius:4px"></div></div></td>'
+          + '<td style="width:20%;font-size:8.5px;font-weight:900;color:#0f172a;text-align:left;white-space:nowrap">'+fmtN(x.v)+'</td></tr>'; }).join('')+'</tbody></table>';
+    }
+    return '<div class="dxtop" style="border:1px solid #dbe3ef;border-radius:10px;padding:7px 9px;margin:0 0 9px;background:#fff">'
+      + head
+      + '<table style="width:100%;border-collapse:collapse"><tbody><tr>'
+      + '<td style="width:26%;vertical-align:middle;padding:0 0 0 8px">'+totalCard+'</td>'
+      + '<td style="vertical-align:middle">'+chart+'</td></tr></tbody></table>'
+      + '</div>';
+  }
+  /* شيت الإكسل: نفس أرقام داش بورد التقرير */
+  function reportDashSheet(D){
     try{
-      /* v16.15 — الكارت بقى نفس تقسيم تقارير المبيعات بالحرف:
-         الجملة لعملاء «جملة» بس (طنطا شاملة الشتر والبلسيه وأي مخزن تاني، واسكندرية لمخزن اسكندرية)،
-         الموزعين لعملاء «موزع» بس، والصف الرابع لعملاء «خاصة» و«أبواب» و«مستبعد».
-         الأربعة بيجمعوا لإجمالي المبيعات بالجنيه. */
-      try{
-        var wh={t:0,a:0}, dis=0, oth=0, any=false, tMon={};
-        use.forEach(function(mo){
-          customers.forEach(function(c){
-            var cls=custOf(c);
-            if(cls==='موزع'){ dis += saleNet(mo,c.name); return; }
-            if(cls!=='مبيعات جملة'){ oth += saleNet(mo,c.name); return; }
-            var parts=wholesaleNet(mo,c.name);
-            Object.keys(parts).forEach(function(k){
-              var v=+parts[k]||0; if(!v) return;
-              if(k.indexOf(WH_LABEL.a)>-1) wh.a+=v; else { wh.t+=v; tMon[mo]=(tMon[mo]||0)+v; }
-              any=true;
-            });
+      if(!D) return null;
+      var aoa=[];
+      aoa.push([D.title||'ملخص التقرير', D.period||'']);
+      aoa.push([D.mainLabel, D.total]);
+      aoa.push(['عدد الصفوف', D.n]);
+      aoa.push([]);
+      if(D.series){ aoa.push(['الشهور','بالجنيه']); D.series.forEach(function(x){ aoa.push([x.l, x.v]); }); }
+      if(D.cats){ aoa.push(['التصنيف','بالجنيه']); D.cats.forEach(function(x){ aoa.push([x.l, x.v]); }); }
+      if(D.top && D.top.length){
+        aoa.push([]);
+        aoa.push(['أعلى '+D.top.length+' بنود','']);
+        D.top.forEach(function(x){ aoa.push([x.name, Math.round(x.v)]); });
+      }
+      return {name:'ملخص التقرير', title:(D.title||'ملخص التقرير'), aoa:aoa};
+    }catch(e){ return null; }
+  }
+  /* صفوف توزيع المبيعات (كارت الملخص اللي تحت التقرير — من v16.15) */
+  function salesDistRows(use){
+    var out=[];
+    try{
+      var wh={t:0,a:0}, dis=0, oth=0, any=false;
+      use.forEach(function(mo){
+        customers.forEach(function(c){
+          var cls=custOf(c);
+          if(cls==='موزع'){ dis += saleNet(mo,c.name); return; }
+          if(cls!=='مبيعات جملة'){ oth += saleNet(mo,c.name); return; }
+          var parts=wholesaleNet(mo,c.name);
+          Object.keys(parts).forEach(function(k){
+            var v=+parts[k]||0; if(!v) return;
+            if(k.indexOf(WH_LABEL.a)>-1) wh.a+=v; else wh.t+=v;
+            any=true;
           });
         });
-        if(any){
-          /* v16.15 — طنطا زي عمود الإجمالي في جدول تقارير المبيعات بالحرف
-             (تقريب كل شهر لوحده ثم الجمع)، والاسكندرية الباقي من صافي الجملة. */
-          /* تقريب للقرش الأول عشان كسور الفلوت ما تنزّلش الجنيه */
-          var r2=v=> Math.round(Math.round(v*100)/100);
-          var tR=r2(wh.t);
-          var aR=r2(wh.t+wh.a)-tR;
-          var mx=Math.max(1, tR, aR, dis, oth);
-          out += card('توزيع المبيعات','جملة + موزعين + الباقي',
-              row('جملة طنطا', fmtN(tR), tR/mx*100, 'linear-gradient(90deg,#34d399,#059669)')
-            + row('جملة الإسكندرية', fmtN(aR), aR/mx*100, 'linear-gradient(90deg,#3b82f6,#1d4ed8)')
-            + row('موزعين', fmtN(Math.round(dis)), dis/mx*100, 'linear-gradient(90deg,#a78bfa,#7c3aed)')
-            + row('خاصة وأبواب ومستبعد', fmtN(Math.round(oth)), oth/mx*100, 'linear-gradient(90deg,#fbbf24,#d97706)'));
-        }
-      }catch(e){}
+      });
+      if(any){
+        var r2=function(v){ return Math.round(Math.round(v*100)/100); };
+        var tR=r2(wh.t), aR=r2(wh.t+wh.a)-tR;
+        out=[ {l:'جملة طنطا', v:tR, g:'linear-gradient(90deg,#34d399,#059669)'},
+              {l:'جملة الإسكندرية', v:aR, g:'linear-gradient(90deg,#3b82f6,#1d4ed8)'},
+              {l:'موزعين', v:Math.round(dis), g:'linear-gradient(90deg,#a78bfa,#7c3aed)'},
+              {l:'خاصة وأبواب ومستبعد', v:Math.round(oth), g:'linear-gradient(90deg,#fbbf24,#d97706)'} ];
+      }
     }catch(e){}
     return out;
   }
+  /* كروت v16.15 (القطاعات + الأبواب) + توزيع المبيعات — تفضل تحت التقرير زي ما هي */
+  function salesCardsHtml(){
+    var out='';
+    try{ var sc=salesSummaryCard(); if(sc) out+=sc; }catch(e){}
+    try{
+      var mos=moSort(Object.keys(monthlySales));
+      var sel=null; try{ sel=load('_moSel_',null); }catch(e){}
+      var use=(sel && sel.length)? mos.filter(function(x){ return sel.indexOf(x)>=0; }) : mos;
+      if(!use.length) use=mos;
+      var dist=salesDistRows(use);
+      if(dist.length){
+        var dmx=Math.max(1, Math.max.apply(null, dist.map(function(x){ return Math.abs(x.v)||0; })));
+        out+=card('توزيع المبيعات','جملة + موزعين + الباقي', dist.map(function(x){
+          return row(x.l, fmtN(x.v), x.v/dmx*100, x.g);
+        }).join(''));
+      }
+    }catch(e){}
+    return out;
+  }
+  window.reportDash = reportDash;
+  window.reportDashDocHtml = reportDashDocHtml;
+  window.reportDashSheet = reportDashSheet;
 
   /* ══════════ المرتبات: رسومات القسم ══════════ */
   function payDash(){
@@ -10534,7 +10704,21 @@ details.v12-extra[open]{display:block}
   renderSales=function(m){
     _sales(m);
     if(!salesOnReports()) return;
-    try{ var host=m.querySelector('#st_content')||m; var s0=host.querySelector('.stats'); if(s0) s0.insertAdjacentHTML('afterend', salesDash()); else host.insertAdjacentHTML('afterbegin', salesDash()); }
+    /* v16.17 — هيدر صغير فوق التقرير بأرقام التقرير نفسه، وكروت الملخص تحت التقرير */
+    try{
+      var rep=m.querySelector('#srep_c');
+      var id=null; try{ id=load('_salesRep_','dist'); }catch(e){}
+      var D=null; try{ D=reportDash(id); }catch(e){}
+      var head=D? reportDashHtml(D) : '';
+      if(rep){
+        if(head) rep.insertAdjacentHTML('afterbegin', head);
+        var cards=salesCardsHtml();
+        if(cards) rep.insertAdjacentHTML('beforeend', '<div class="dashInRep">'+cards+'</div>');
+      } else if(head){
+        var host=m.querySelector('#st_content')||m; var s0=host.querySelector('.stats');
+        if(s0) s0.insertAdjacentHTML('afterend', head); else host.insertAdjacentHTML('afterbegin', head);
+      }
+    }
     catch(e){ console.error('v16 sales', e); }
   };
   var _pay=renderPayroll;
