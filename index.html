@@ -1276,7 +1276,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.18</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.19</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -4030,6 +4030,7 @@ function renderSalesReportsHub(m){
 // الموزعين بس (العملاء المصنّفين «موزع»)
 function monthsLive(){ return moSort(Object.keys(monthlySales)).filter(mo=> !isArchived(mo)); }
 function salesMonths(){
+  if(window._oneMo) return [window._oneMo];        /* v16.19 — حساب شهر واحد لرسمة الداش بورد */
   const sel=load('_moSel_',null), live=monthsLive();
   const out=live.filter(mo=> !sel || sel.indexOf(mo)>=0);
   // الشهور المختارة اتحذفت أو اتأرشفت كلها — نرجع للكل بدل تقارير فاضية
@@ -10518,6 +10519,33 @@ details.v12-extra[open]{display:block}
   function clipTxt(t,n){ t=String(t==null?'':t).trim(); if(t.length<=n) return t;
     var cut=t.slice(0,n), sp=cut.lastIndexOf(' ');
     return (sp>n*0.5? cut.slice(0,sp):cut).replace(/[\s،.,؛:]+$/,'')+'…'; }
+  /* v16.19 — إجمالي التقرير شهر بشهر على الفترة المختارة، بنفس حسابات التقرير نفسه */
+  function monthTotals(id){
+    var ms=salesMonths(); if(!ms.length) return null;
+    var out=[];
+    try{
+      ms.forEach(function(mo){
+        var v=null;
+        try{
+          window._oneMo=mo;
+          var md=repModel(id);
+          if(md && md.body){
+            var H=md.header||[], tot=null;
+            md.body.forEach(function(r){ if(r.type==='tot') tot=r; });
+            if(tot){
+              var mi=-1;
+              for(var j=H.length-1;j>=0;j--){ if(/إجمالي|اجمالي|إجمالى|القيمة/.test(String(H[j]))){ mi=j; break; } }
+              if(mi<0) mi=(tot.cells||[]).length-1;
+              v=numOf(tot.cells[mi]);
+              if(v===null) v=numOf(tot.cells[(tot.cells||[]).length-1]);
+            }
+          }
+        }finally{ window._oneMo=null; }
+        out.push({ l:String(moName(mo)).replace(/\s*\d{4}$/,'').trim()||mo, v:Math.round(v||0) });
+      });
+    }catch(e){ window._oneMo=null; return null; }
+    return out.length? out : null;
+  }
   /* أرقام التقرير نفسه — مفيش أي رقم من تقرير تاني */
   function reportDash(id){
     var md=null; try{ md=repModel(id); }catch(e){}
@@ -10534,15 +10562,12 @@ details.v12-extra[open]{display:block}
     var tot=null; md.body.forEach(function(r){ if(r.type==='tot') tot=r; });
     var total = tot? numOf(tot.cells[mainIdx]) : null;
     if(total===null) total=list.reduce(function(a,b){ return a+(b.v||0); },0);
-    /* سلسلة الشهور من صف إجمالي نفس التقرير */
-    var series=null, mi=[];
-    H.forEach(function(h,i){ if(MONTHS_AR.some(function(m){ return String(h).indexOf(m)>=0; })) mi.push({i:i,h:String(h)}); });
-    if(mi.length>=3 && tot){
-      series=mi.map(function(c){ return { l:c.h.replace(/\s*\d{4}\s*/,'').trim(), v:Math.round(numOf(tot.cells[c.i])||0) }; });
-    }
-    /* لو التقرير أعمدة تصنيف (قطاعات مثلاً) نعرضهم مكان الشهور */
+    /* v16.19 — الرسمة = شهور الفترة المختارة نفسها (شهر = عمود واحد، ربع = شهوره، سنة = ١٢ شهر)،
+       مستقلة عن تجميع الجدول عشان تلم مع الفترة وما تفضلش كبيرة على طول */
+    var series=(id==='distsec' || id==='buys') ? null : monthTotals(id);   /* v16.19 — الشهور في «موزعين» و«أبواب» بس، والقطاعات والجملة يفضلوا تصنيفات */
+    /* تقارير القطاعات/الجملة: نفضل نعرض ترتيب التصنيفات تحت الشهور */
     var cats=null;
-    if(!series && tot){
+    if(tot && (id==='distsec' || id==='buys')){
       cats=[];
       for(var j=1;j<H.length;j++){ if(j===mainIdx) continue;
         var v=numOf(tot.cells[j]); if(v) cats.push({l:String(H[j]), v:Math.round(v)}); }
@@ -10563,7 +10588,7 @@ details.v12-extra[open]{display:block}
       + '<div class="val">'+fmtN(D.total)+' <small>جنيه</small></div></div>'
       + '<div class="v16-stat" style="padding:6px 10px"><div class="v">'+fmtN(D.n)+'</div><div class="s">صف</div></div></div>';
     if(D.series) out+='<div style="margin-top:8px">'+bars(D.series)+'</div>';
-    else if(D.cats){
+    if(D.cats){
       var cv=D.cats.map(function(x){ return Math.abs(x.v)||0; });
       var cmx=Math.max.apply(null,cv.concat([1])), cmn=Math.min.apply(null,cv);
       out+='<div class="v16-rows" style="margin-top:8px">'+D.cats.map(function(x){
@@ -10600,10 +10625,11 @@ details.v12-extra[open]{display:block}
       chart='<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody><tr style="vertical-align:bottom">'+b1+'</tr></tbody></table>'
         + '<div style="height:1px;background:#dbe3ef;margin:2px 0 3px"></div>'
         + '<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody><tr>'+b2+'</tr></tbody></table>';
-    } else if(D.cats){
+    }
+    if(D.cats){
       var cv=D.cats.map(function(x){ return Math.abs(x.v)||0; });
       var cmx=Math.max.apply(null,cv.concat([1])), cmn=Math.min.apply(null,cv);
-      chart='<table style="width:100%;border-collapse:collapse;table-layout:fixed"><tbody>'+D.cats.map(function(x){
+      chart+='<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:4px"><tbody>'+D.cats.map(function(x){
         var av=Math.abs(x.v), w=Math.max(3, Math.round(av/cmx*100));
         var c=(cmx>0&&av===cmx)?'#059669':((cmn<cmx&&av===cmn)?'#dc2626':'#1d4ed8');
         return '<tr><td style="width:32%;font-size:8.5px;font-weight:800;color:#344054;padding:1px 0;white-space:nowrap">'+esc(clipTxt(x.l,24))+'</td>'
