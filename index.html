@@ -570,6 +570,22 @@ table.rep td.lo{background:rgba(239,68,68,.18) !important;color:var(--lot)}
 .ior .st.ok{background:#dcfce7;color:#166534}.ior .st.no{background:#fef3c7;color:#92400e}
 .ior .ex{display:flex;gap:5px;flex:none}
 .ior .ex button{padding:7px 10px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:800;font-size:12px;cursor:pointer}
+/* ═══ v16.25 — «تم الصرف» على فترات البونص ═══ */
+.bnpay{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:11px;border:0;background:var(--ok);color:#fff;font-weight:800;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.bnpay:active{transform:scale(.97)}
+.bnwait,.bnok{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;font-weight:800;padding:2px 9px;border-radius:99px;white-space:nowrap}
+.bnwait{background:rgba(194,87,12,.13);color:#a8550a}
+.bnok{background:rgba(5,150,105,.14);color:var(--ok)}
+.bnhd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 8px}
+.bnhd .t{font-size:12.5px;font-weight:800}
+.bnhd .c{font-size:11px;color:var(--muted);font-weight:800}
+.bnpend{background:rgba(194,87,12,.06);border:1px solid rgba(194,87,12,.22);border-radius:16px;padding:10px 10px 4px;margin-bottom:12px}
+.bnprow{display:flex;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:11px 13px;margin-bottom:8px}
+.bnprow .bnpinfo{flex:1;min-width:0}
+.bnprow .bnpinfo .name{font-weight:700;font-size:14px}
+.bnprow .bnpinfo .sub{font-size:11.5px;color:var(--muted);margin-top:3px;line-height:1.6}
+.bnprow .bnpay{flex:none}
+.bnprow .bnpinfo .sub b{color:var(--text);font-variant-numeric:tabular-nums}
 /* بونص الموزعين */
 .dbcard{background:var(--card-bg);border:1px solid var(--border);border-radius:16px;padding:12px;margin-bottom:12px;overflow:hidden}
 .dbhead{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap;margin-bottom:8px}
@@ -1292,7 +1308,7 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 </style>
 </head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.24</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.25</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -9173,6 +9189,7 @@ function setBonusTab(k){ save('_bonusTab_', k); render(); }
 function renderBonus(m){
   const tab=load('_bonusTab_','files');
   m.innerHTML = moduleStats('bonus') + tabStrip([{k:'files',name:'📁 الملفات'},{k:'rep',name:'🎁 البونص'}  ,{k:'arch',name:'📚 الأرشيف'}], tab, k=>`setBonusTab('${k}')`, {grow:true})
+    + (tab==='arch'? '' : bnPendingHtml('aksa'))
     + `<div id="bn_c"></div>`;
   const c=$('#bn_c');
   if(tab==='rep') return renderBonusReport(c);
@@ -9405,11 +9422,85 @@ function dbExportBar(which){
 const bnClone = o=> JSON.parse(JSON.stringify(o||{}));
 const bnArr = kind=> kind==='aksa' ? bonusArchive : distBonusArchive;
 const bnKey = kind=> kind==='aksa' ? 'bonusArchive_v1' : 'distBonusArchive_v1';
+/* ═══ v16.25 — «تم الصرف»: البند اللي اتصرف بيتعلّم ويترحّل للأرشيف أوتوماتيك ═══ */
+const bnPaid = e=> !!(e && e.paid);
+const bnQN = {'الأول':1,'الاول':1,'الثاني':2,'الثالث':3,'الرابع':4};
+function bnKeyOf(e){
+  const p=String((e&&e.period)||''), y=(p.match(/(20\d{2})/)||[])[1];
+  const qm=p.match(/الربع\s*(الأول|الاول|الثاني|الثالث|الرابع)/);
+  const qi=qm? (bnQN[qm[1]]||0) : 0;
+  return (y && qi)? Number(y)*10+qi : 0;
+}
+function bnIsEarlier(x, y){                       // x قبل y؟
+  const a=bnKeyOf(x), b=bnKeyOf(y);
+  if(a && b) return a<b;
+  return String(x.at||'') < String(y.at||'');
+}
+function bnParts(kind, e){
+  return withBn(kind, e.data, ()=>{
+    if(kind==='aksa'){ const L=bonusLines();
+      return {total: Math.round(L.reduce((a,o)=>a+o.bonus,0)), net: Math.round(L.reduce((a,o)=>a+o.net,0))}; }
+    return {total: Math.round(dbTotal(dbIds('all'))), shibl: Math.round(dbTotal(dbIds('shibl'))), matrouh: Math.round(dbTotal(dbIds('matrouh')))};
+  });
+}
+function bnAmtLine(kind, e){
+  const p=bnParts(kind,e);
+  return kind==='aksa'
+    ? 'البونص المستحق <b>'+fmtN(p.total)+'</b> · صافي المشتريات '+fmtN(p.net)
+    : 'الإجمالي <b>'+fmtN(p.total)+'</b> · شبل '+fmtN(p.shibl)+' · مطروح '+fmtN(p.matrouh);
+}
+let bnPendAll = false;                            // «عرض كل الفترات» في قايمة اللي ما اتصرفش
+function bnPendMore(){ bnPendAll=true; render(); }
+function bnPendingHtml(kind){
+  const lbl = kind==='aksa'? 'بونص اكسا' : 'بونص الموزعين';
+  const all = bnArr(kind).filter(e=>!bnPaid(e)).sort((a,b)=> bnIsEarlier(a,b)? -1 : (bnIsEarlier(b,a)? 1 : 0));
+  const hidden = (!bnPendAll && all.length>3)? all.length-3 : 0;
+  const pend = hidden? all.slice(0,3) : all;
+  const cur = kind==='aksa'? bonusData : distBonus;
+  const noName = Object.keys(cur.files||{}).length>0 && !String(cur.period||'').trim();
+  if(!pend.length && !noName) return '';
+  return `<div class="bnpend">
+    <div class="bnhd"><span class="t">${lbl} — لسه ما اتصرفش</span><span class="c">${all.length? all.length+' فترة' : ''}</span></div>
+    ${pend.map(e=>`<div class="bnprow"><div class="bnpinfo"><div class="name">${esc(e.period)}</div>
+      <div class="sub">${bnAmtLine(kind,e)}</div></div>
+      <button class="bnpay" onclick="bnPay('${kind}',${jsArg(e.id)})">✅ تم الصرف</button></div>`).join('')}
+    ${hidden? `<div class="bnprow" style="justify-content:center;cursor:pointer" onclick="bnPendMore()"><div class="bnpinfo" style="text-align:center"><div class="sub" style="font-weight:800;color:var(--text)">+ ${hidden} فترة أقدم لسه ما اتصرفتش — اعرضها</div></div></div>` : ''}
+    ${noName? `<div class="bnprow"><div class="bnpinfo"><div class="name">الفترة الحالية مالهاش اسم</div>
+      <div class="sub">اكتب اسمها في خانة «الفترة» فوق عشان تتحفظ في الأرشيف وتنفع تتعلّم «تم الصرف»</div></div></div>` : ''}
+  </div>`;
+}
+function bnPay(kind, id){
+  const e = bnArr(kind).find(x=>x.id===id); if(!e) return;
+  const cur = kind==='aksa'? bonusData : distBonus;
+  if(String(cur.period||'').trim()===String(e.period||'').trim() && Object.keys(cur.files||{}).length) bnArchUpsert(kind);
+  const t = bnArr(kind).find(x=>x.id===id); if(!t) return;
+  const older = bnArr(kind).filter(x=> x.id!==id && !bnPaid(x) && bnIsEarlier(x,t)).sort((a,b)=> bnIsEarlier(a,b)? -1:1);
+  if(!older.length){ bnPayDo(kind, id); return; }
+  openSheet(`<h3>قبل ما تصرف «${esc(t.period)}»</h3>
+    <div style="font-size:12.5px;line-height:1.8;margin-bottom:10px">فيه ${older.length>1? older.length+' فترات' : 'فترة'} قبلها لسه ما اتصرفتش:</div>
+    ${older.map(x=>`<div class="bnprow"><div class="bnpinfo"><div class="name">${esc(x.period)} <span class="bnwait">لسه ما اتصرفش</span></div>
+      <div class="sub">${bnAmtLine(kind,x)}</div></div></div>`).join('')}
+    <div class="bnprow" style="border:1.5px solid var(--ok)"><div class="bnpinfo"><div class="name">${esc(t.period)} <span class="bnok">هيتعلّم متصرف</span></div>
+      <div class="sub">${bnAmtLine(kind,t)}</div></div></div>
+    <div style="font-size:12px;color:var(--muted);line-height:1.7;margin:8px 2px">«${esc(t.period)}» هينزل الأرشيف على إنه متصرف، والفترات اللي فوق هتفضل ظاهرة على إنها لسه ما اتصرفتش.</div>
+    <div class="f-actions"><button class="btn-cancel" onclick="closeSheet()">إلغاء</button>
+      <button class="btn-save" onclick="bnPayDo('${kind}',${jsArg(id)})">✅ تم الصرف</button></div>`);
+}
+function bnPayDo(kind, id){
+  const arr=bnArr(kind), e=arr.find(x=>x.id===id); if(!e) return;
+  e.paid=true; e.paidAt=todayStr(); save(bnKey(kind), arr); closeSheet();
+  toast('«'+e.period+'» اتصرف واتحط في الأرشيف'); render();
+}
+function bnUnpay(kind, id){
+  const arr=bnArr(kind), e=arr.find(x=>x.id===id); if(!e) return;
+  if(!confirm('إلغاء صرف «'+e.period+'»؟ هيرجع ظاهر على إنه لسه ما اتصرفش.')) return;
+  e.paid=false; e.paidAt=''; save(bnKey(kind), arr); toast('اتلغى الصرف'); render();
+}
 function bnArchUpsert(kind){
   const data = kind==='aksa' ? bonusData : distBonus, period=String(data.period||'').trim();
   if(!period || !Object.keys(data.files||{}).length) return false;
   const arr=bnArr(kind), i=arr.findIndex(x=> x.period===period);
-  const snap={id: i>=0? arr[i].id : uid(), period, at: todayStr(), data: bnClone(data)};
+  const snap={id: i>=0? arr[i].id : uid(), period, at: todayStr(), paid: i>=0? !!arr[i].paid : false, paidAt: i>=0? (arr[i].paidAt||'') : '', data: bnClone(data)};
   if(i>=0) arr[i]=snap; else arr.push(snap);
   save(bnKey(kind), arr); return true;
 }
@@ -9428,17 +9519,80 @@ function bnTableHtml(md){
   const R=md.body.map(r=>`<tr class="${r.type==='tot'?'m':''}">${r.cells.map(c=>`<td>${typeof c==='number'? fmtN(c) : esc(c)}</td>`).join('')}</tr>`).join('');
   return `<div style="overflow-x:auto"><table class="rep"><thead><tr>${md.header.map(h=>`<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${R}</tbody></table></div>`;
 }
+/* ═══ v16.25 — تصدير فترات البونص: المصروف كله مع بعض في قسم «متصرف» ═══ */
+function bnArchGroups(kind){
+  const arr=bnArr(kind);
+  const unpaid=arr.filter(e=>!bnPaid(e)).sort((a,b)=> bnIsEarlier(a,b)? -1 : (bnIsEarlier(b,a)? 1 : 0));
+  const paid  =arr.filter(bnPaid).sort((a,b)=> bnIsEarlier(b,a)? -1 : (bnIsEarlier(a,b)? 1 : 0));
+  return {unpaid, paid, all: unpaid.concat(paid)};
+}
+function bnArchiveDocHtml(kind){
+  const lbl = kind==='aksa'? 'بونص اكسا' : 'بونص موزعين';
+  const G=bnArchGroups(kind);
+  let body = `<div class="dx"><h2>أرشيف ${esc(lbl)}</h2><div class="sub">${todayStr()}</div></div>`;
+  [['لسه ما اتصرفش', G.unpaid], ['متصرف', G.paid]].forEach(([name,list])=>{
+    if(!list.length) return;
+    body += `<div class="dx"><h2>${esc(name)} (${fmtN(list.length)} فترة)</h2></div>`;
+    list.forEach(e=>{
+      body += `<div class="dx"><h3>${esc(e.period)}${bnPaid(e)&&e.paidAt? ' — اتصرف '+esc(e.paidAt):''}</h3>
+        <div class="sub">${bnAmtLine(kind,e)}</div></div>`
+        + `<div class="dx">${withBn(kind, e.data, ()=> kind==='aksa'? bnTableHtml(bonusModel()) : dbSummaryHtml(dbIds('all'), false))}</div>`;
+    });
+  });
+  return body;
+}
+function bnArchiveAoa(kind, list){
+  const aoa=[];
+  if(kind==='aksa'){
+    aoa.push(['الفترة','صافي المشتريات','البونص المستحق','الحالة','تاريخ الصرف']);
+    list.forEach(e=>{ const p=bnParts(kind,e);
+      aoa.push([e.period, p.net, p.total, bnPaid(e)?'متصرف':'لسه ما اتصرفش', e.paidAt||'']); });
+  } else {
+    aoa.push(['الفترة','بونص شبل','بونص مطروح','الإجمالي','الحالة','تاريخ الصرف']);
+    list.forEach(e=>{ const p=bnParts(kind,e);
+      aoa.push([e.period, p.shibl, p.matrouh, p.total, bnPaid(e)?'متصرف':'لسه ما اتصرفش', e.paidAt||'']); });
+  }
+  return aoa;
+}
+function bnExportArchive(kind, mode){
+  const G=bnArchGroups(kind);
+  if(!G.all.length){ toast('مفيش فترات محفوظة في الأرشيف'); return; }
+  const lbl = kind==='aksa'? 'بونص اكسا' : 'بونص موزعين';
+  const file = 'أرشيف_'+lbl.replace(/\s+/g,'_');
+  if(mode==='x'){
+    const paidAoa = G.paid.length? bnArchiveAoa(kind, G.paid) : null;
+    if(!G.unpaid.length){                       // كله متصرف — شيت واحد
+      saveAoaXlsx(bnArchiveAoa(kind, G.paid), 'متصرف', file+'.xlsx', [30,16,16,16,14],
+        {title:'أرشيف '+lbl+' — متصرف'});
+      return;
+    }
+    saveAoaXlsx(bnArchiveAoa(kind, G.unpaid), 'لسه ما اتصرفش', file+'.xlsx', [30,16,16,16,14],
+      {title:'أرشيف '+lbl+' — لسه ما اتصرفش', sheets: paidAoa? [{name:'متصرف', title:'أرشيف '+lbl+' — متصرف', aoa: paidAoa}] : []});
+    return;
+  }
+  exportDocPdf(bnArchiveDocHtml(kind), file, true);
+}
 function renderBnArchive(c, kind){
-  const arr=bnArr(kind).slice().sort((a,b)=> String(b.at).localeCompare(String(a.at)) || String(b.period).localeCompare(String(a.period)));
+  const arr=bnArr(kind).slice().sort((a,b)=> (bnKeyOf(b)-bnKeyOf(a)) || String(b.at).localeCompare(String(a.at)));
   const cur = kind==='aksa' ? bonusData : distBonus, hasCur=Object.keys(cur.files||{}).length>0;
-  c.innerHTML = `<div style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-bottom:10px">أي فترة ليها اسم (مثلاً «الربع الثاني 2026») بتتحفظ هنا لوحدها أول ما ترفع الملفات أو تعدّل، وتقدر تعرضها أو ترجعلها في أي وقت.</div>
+  const paidN=arr.filter(bnPaid).length, waitN=arr.length-paidN;
+  c.innerHTML = `<div style="font-size:12.5px;color:var(--muted);line-height:1.8;margin-bottom:10px">أي فترة ليها اسم (مثلاً «الربع الثاني 2026») بتتحفظ هنا لوحدها أول ما ترفع الملفات أو تعدّل. دوس «تم الصرف» على الفترة اللي اتصرفت — بتتعلّم متصرف وبتنزل الأرشيف على طول.</div>
     ${hasCur? `<div class="impbar"><button onclick="bnSaveNow('${kind}')">💾 احفظ الفترة الحالية في الأرشيف${cur.period? ' ('+esc(cur.period)+')' : ''}</button></div>` : ''}
-    ${arr.length? arr.map(e=>`<div class="card"><div class="info"><div class="name">${esc(e.period)}</div>
+    ${arr.length? `<div class="impbar" style="display:flex;gap:8px;flex-wrap:wrap">
+      <button onclick="bnExportArchive('${kind}','p')">📄 تصدير الفترات PDF</button>
+      <button onclick="bnExportArchive('${kind}','x')">📊 تصدير الفترات إكسل</button></div>` : ''}
+    <div class="bnhd"><span class="t">${arr.length} فترة في الأرشيف</span><span class="c">${waitN} لسه ما اتصرفش · ${paidN} متصرف</span></div>
+    ${arr.length? arr.map(e=>{ const paid=bnPaid(e);
+      return `<div class="card"><div class="info"><div class="name">${esc(e.period)} ${paid? '<span class="bnok">✓ متصرف'+(e.paidAt? ' '+esc(e.paidAt):'')+'</span>' : '<span class="bnwait">لسه ما اتصرفش</span>'}</div>
         <div class="sub">${esc(bnSummary(kind,e))} · اتحفظ <bdi>${esc(e.at)}</bdi></div></div>
-      <div class="act" style="display:flex;gap:6px;flex-wrap:wrap">
-        <button onclick="bnPreview('${kind}',${jsArg(e.id)})">👁 عرض</button>
-        <button onclick="bnRestore('${kind}',${jsArg(e.id)})">♻️ استرجاع</button>
-        <button onclick="bnDelete('${kind}',${jsArg(e.id)})">🗑️</button></div></div>`).join('')
+      <div style="display:flex;flex-direction:column;gap:6px;align-items:stretch;flex:none">
+        ${paid? `<button onclick="bnUnpay('${kind}',${jsArg(e.id)})" style="padding:7px 9px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:800;font-size:11.5px;cursor:pointer;white-space:nowrap">↩️ إلغاء الصرف</button>`
+              : `<button class="bnpay" onclick="bnPay('${kind}',${jsArg(e.id)})" style="padding:7px 10px;font-size:11.5px">✅ تم الصرف</button>`}
+        <div style="display:flex;gap:5px">
+          <button onclick="bnPreview('${kind}',${jsArg(e.id)})" style="padding:7px 8px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:800;font-size:11.5px;cursor:pointer">👁</button>
+          <button onclick="bnRestore('${kind}',${jsArg(e.id)})" style="padding:7px 8px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:800;font-size:11.5px;cursor:pointer">♻️</button>
+          <button onclick="bnDelete('${kind}',${jsArg(e.id)})" style="padding:7px 8px;border-radius:10px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:800;font-size:11.5px;cursor:pointer">🗑️</button>
+        </div></div></div>`; }).join('')
       : `<div class="empty">لسه مفيش فترات محفوظة — اكتب اسم الفترة وارفع الملفات وهتتحفظ لوحدها</div>`}`;
 }
 function bnSaveNow(kind){
@@ -9483,8 +9637,9 @@ function renderDBonus(m){
   m.innerHTML = moduleStats('dbonus')
     + tabStrip([{k:'shibl',name:'🧑‍💼 بونص شبل'},{k:'matrouh',name:'🏪 بونص مطروح'},{k:'all',name:'🧮 تجميع الكل'},{k:'arch',name:'📚 الأرشيف'}], tab, k=>`setDbTab('${k}')`, {grow:true})
     + `<div class="f-row"><label>الفترة (بتظهر في التقرير)</label>
-        <input value="${esc(distBonus.period||'')}" placeholder="مثلاً: الربع الثاني 2026" onchange="dbSetPeriod(this.value)"></div>
-       <div id="db_c"></div>`;
+        <input value="${esc(distBonus.period||'')}" placeholder="مثلاً: الربع الثاني 2026" onchange="dbSetPeriod(this.value)"></div>`
+    + (tab==='arch'? '' : bnPendingHtml('dist'))
+    + `<div id="db_c"></div>`;
   const c=$('#db_c');
   if(tab==='all') return renderDBAll(c);
   if(tab==='arch') return renderBnArchive(c,'dist');
