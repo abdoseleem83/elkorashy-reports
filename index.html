@@ -1306,9 +1306,21 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .panelbox{border:1px solid
 .repdash .v162-labels span{font-size:9.5px}
 .v162-note{margin-top:8px;padding:7px 9px;border-radius:9px;background:color-mix(in srgb,var(--accent, #db2777) 10%, transparent);border:1px solid color-mix(in srgb,var(--accent, #db2777) 26%, transparent);font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.6}
 </style>
-</head>
+<style id="v1631flat">
+/* v16.31 — أيقونات مسطّحة ملوّنة بلا خلفية: الرمز بلونه الكامل، والاسم تحته، على خلفية الصفحة مباشرة */
+.v16-home .v16-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:16px 8px!important}
+.v16-home .v16-tile{background:none!important;background-image:none!important;border:0!important;box-shadow:none!important;
+  min-height:0!important;padding:4px 2px!important;gap:7px!important;border-radius:0!important}
+.v16-home .v16-tile::before,.v16-home .v16-tile::after{display:none!important}
+.v16-home .v16-tile .b{width:auto!important;height:auto!important;min-width:0!important;background:none!important;border:0!important;
+  box-shadow:none!important;border-radius:0!important;clip-path:none!important;display:grid!important;place-items:center!important;padding:0!important}
+.v16-home .v16-tile .b svg{width:46px!important;height:46px!important;fill:none!important;stroke:var(--ac)!important;stroke-width:2.25!important}
+.v16-home .v16-tile .nm{font-size:11.5px!important;font-weight:700!important;color:var(--text)!important;margin-top:1px!important}
+.v16-home .v16-tile:active{transform:scale(.94)!important}
+@media(min-width:700px){.v16-home .v16-tile .b svg{width:56px!important;height:56px!important}}
+</style></head>
 <body>
-<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.25</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
+<header><h1 onclick="goHome()"><button id="menuBtn" class="hdr-btn" title="القايمة" onclick="event.stopPropagation();toggleMenu()" style="margin-inline-end:10px;vertical-align:middle;width:34px;height:32px"></button><img id="hdrLogo" alt="ELKORASHI" style="height:26px;width:auto;background:#fff;border-radius:6px;padding:2px 5px;vertical-align:middle;margin-inline-end:8px"><span class="ttl"> تقارير القرشي</span></h1><span style="display:flex;align-items:center;gap:8px"><span class="ver">v16.31</span><span id="syncPill" title="حالة المزامنة" onclick="syncPillClick()" style="font-size:11px;padding:3px 8px;border-radius:20px;background:rgba(255,255,255,.18);cursor:pointer">☁️</span><button id="hdrSearch" class="hdr-btn" title="بحث في كل حاجة" onclick="openSearch()"></button><button id="syncBtn" class="hdr-btn" title="إعدادات المزامنة" onclick="openSyncSheet()"></button><button id="refreshBtn" class="hdr-btn" title="تحديث"></button></span></header>
 <div id="bnav"></div>
 <div class="menu-bd" onclick="toggleMenu(false)"></div><nav id="nav"></nav>
 <main id="main"></main>
@@ -2378,6 +2390,82 @@ function merge3(mine, theirs, base, mineWins){
   return {val: mineWins ? mine : theirs, clash: true};        // قيمتين مختلفتين في نفس البند
 }
 
+/* ═══ v16.28 — قفل ضد المسح بالمزامنة ═══
+   قيمة «فاضية» ([] أو {} أو كائن كل قيمه فاضية) ممنوع ترفع فوق قيمة موجودة على السيرفر،
+   وممنوع تنزل فوق قيمة موجودة على الجهاز. بنحتفظ بنسخة من القيمة التانية ونطلب تأكيد صريح. */
+const isEmptyVal = v=>{
+  const e1 = x=> x===null || x===undefined || x==='' || (Array.isArray(x) && !x.length) || (isPlainObj(x) && !Object.keys(x).length);
+  if(e1(v)) return true;
+  if(isPlainObj(v)) return Object.keys(v).every(k=> e1(v[k]));
+  return false;
+};
+let syncBlocked = load('_syncBlocked_', {});
+/* v16.28ب: سقف محاولات + تهدئة. المفتاح الموقوف ما يفضلش يعيد المحاولة للأبد
+   على سيرفر بطيء: ٣ محاولات، بعدها يتوقف لحد ما المستخدم يتصرف أو تنجح مزامنة
+   كاملة من غير أي وقفة. */
+let syncAttempts = load('_syncAttempts_', {});
+let syncPaused = load('_syncPaused_', {});
+/* v16.28د: سقف محاولات عام — ٣ مزامنات فاشلة متتالية (سيرفر بيرجّع خطأ) وبعدها
+   نتوقف عن الطلبات خالص لحد ما المستخدم يفتح شاشة الوقفة أو تنجح مزامنة كاملة.
+   من غير السقف ده، أي خطأ متكرر كان بيخلّي التطبيق يضرب السيرفر كل ٤ ثواني. */
+let syncFailStreak = Number(load('_syncFailStreak_', 0)) || 0;
+let syncPausedAll = !!load('_syncPausedAll_', false);
+const SYNC_MAX_FAILS_ = 3;
+const SYNC_MAX_TRIES_ = 3;
+function syncNoteAttempt_(k){
+  syncAttempts[k] = (syncAttempts[k]||0) + 1;
+  if(syncAttempts[k] >= SYNC_MAX_TRIES_) syncPaused[k] = Date.now();
+  save('_syncAttempts_', syncAttempts); save('_syncPaused_', syncPaused);
+}
+function syncResumeAll_(){
+  syncAttempts = {}; syncPaused = {}; syncFailStreak = 0; syncPausedAll = false;
+  save('_syncFailStreak_', 0); save('_syncPausedAll_', false);
+  save('_syncAttempts_', {}); save('_syncPaused_', {});
+}
+function syncTellOnce_(k, msg){
+  const told = load('_toldBlocked_', {});
+  if(told[k]) return;
+  told[k] = Date.now(); save('_toldBlocked_', told);
+  try{ toast(msg, 6500); }catch(e){}
+}
+let syncForceClearKeys = load('_syncForceClear_', {});   // أقسام المستخدم قال «امسحها فعلًا»
+const syncBlockedKeys = ()=> Object.keys(syncBlocked||{}).filter(k=> (syncBlocked[k]||0) > 0);
+function syncUnblock(k){ const b=Object.assign({}, syncBlocked); delete b[k]; syncBlocked=b; save('_syncBlocked_', b);
+  if(syncAttempts && syncAttempts[k]!==undefined){ delete syncAttempts[k]; save('_syncAttempts_', syncAttempts); }
+  if(syncPaused && syncPaused[k]!==undefined){ delete syncPaused[k]; save('_syncPaused_', syncPaused); } }
+function syncBlockedSheet(){
+  syncResumeAll_();   // فتح الشاشة = المستخدم شاف، نرجع نجرب
+  const ks=syncBlockedKeys();
+  if(!ks.length){ toast('مفيش حاجة موقوفة'); return; }
+  openSheet(`<h3>🛑 مزامنة موقوفة على ${ks.length} قسم</h3>
+    <div style="font-size:12.5px;line-height:1.85;color:var(--muted);margin-bottom:10px">
+      القيم دي جاية فاضية والتانية فيها بيانات، فالمزامنة وقفت بدل ما تمسح. النسخة التانية محفوظة على الجهاز.
+    </div>
+    ${ks.map(k=>`<div class="card"><div class="info"><div class="name">${esc(k)}</div>
+      <div class="sub">${syncHasData(k)? 'الجهاز فيه بيانات' : 'الجهاز فاضي'} · نسخة محفوظة: <b>${localStorage.getItem('_backup_srv_'+k)? 'أيوه' : 'لأ'}</b></div></div></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 10px">
+        <button onclick="syncRestoreSaved('${k}')" style="padding:8px 11px;border-radius:9px;border:1px solid var(--border);background:var(--panel2);color:var(--text);font-weight:800;font-size:12px;cursor:pointer">♻️ رجّع المحفوظ</button>
+        <button onclick="syncForceClear('${k}')" style="padding:8px 11px;border-radius:9px;border:1px solid var(--danger);background:transparent;color:var(--danger);font-weight:800;font-size:12px;cursor:pointer">🗑️ امسح فعلًا</button>
+      </div>`).join('')}
+    <div class="f-actions"><button class="btn-cancel" onclick="closeSheet()">إغلاق</button></div>`);
+}
+function syncRestoreSaved(k){
+  const raw=localStorage.getItem('_backup_srv_'+k);
+  if(!raw){ toast('مفيش نسخة محفوظة للقسم ده'); return; }
+  let v=null; try{ v=JSON.parse(raw); }catch(e){}
+  if(v===null){ toast('النسخة المحفوظة تالفة'); return; }
+  localStorage.setItem(k, JSON.stringify(v));
+  if(SYNC_VARS[k]) SYNC_VARS[k](v);
+  writeBase(k, v);
+  syncRevs[k]=Date.now(); save('_syncRevs_', syncRevs);
+  syncUnblock(k); closeSheet(); toast('اترجعت النسخة المحفوظة'); render(); syncNow(false);
+}
+function syncForceClear(k){
+  if(!confirm('هيتمسح «'+k+'» من كل الأجهزة فعلًا. متأكد؟')) return;
+  syncForceClearKeys[k]=true; save('_syncForceClear_', syncForceClearKeys);
+  syncRevs[k]=Date.now(); save('_syncRevs_', syncRevs);
+  syncUnblock(k); closeSheet(); toast('هيترفع فاضي'); syncNow(false);
+}
 const baseKey = k=> '_base_' + k;
 function readBase(k){ try{ const v = localStorage.getItem(baseKey(k)); return v ? JSON.parse(v) : undefined; }catch(e){ return undefined; } }
 function writeBase(k, v){
@@ -2466,11 +2554,15 @@ async function syncNow(quiet){
   try{ recoverLocalPreview(); }catch(e){ syncStatus('مطلوب مراجعة بيانات التجربة','err'); saveStateStatus(e.message,'error'); return; }
   const c = syncCfg();
   if(!c.url){ if(!quiet) toast('اظبط رابط المزامنة من ⚙️ الأول'); return; }
+  /* v16.28د: بعد ٣ فشل متتالي بنبطّل الطلبات. المستخدم لما يزامن بنفسه (غير quiet)
+     بنرجع نجرب ونصفّر العدّاد. */
+  if(syncPausedAll && quiet) return;
+  if(!quiet && syncPausedAll){ syncResumeAll_(); }
   if(syncNeedKey && !c.key){ syncSetNeedKey(true); if(!quiet) openKeySheet(); return; }
   // لو فيه مزامنة شغّالة دلوقتي، ما نرميش الطلب — نعيده بعدها على طول
   if(syncBusy){ syncAgain = true; return; }
   syncBusy = true; syncAgain = false; syncStatus('☁️ بيزامن...');
-  const down = [], up = [], clash = [], merged = [];
+  const down = [], up = [], clash = [], merged = [], blocked = [];
   const t0 = Date.now();
   // حارس: لو حصل أي شيء غير متوقع، المزامنة ما تفضلش «مقفولة» على نفسها للأبد
   const guard = setTimeout(()=>{ syncBusy = false; syncStatus('☁️ مش متزامن', 'err'); }, 300000);
@@ -2492,6 +2584,7 @@ async function syncNow(quiet){
     const saveProgress = ()=>{ save('_syncRevs_', syncRevs); save('_syncPulled_', syncPulled); };
     const todo = SYNC_KEYS.filter(k=>{
       const mine = syncRevs[k] || 0, theirs = idx[k] || 0, base = syncPulled[k] || 0;
+      if(syncPaused[k] && !syncForceClearKeys[k]) return false;   // وقفنا لحد ما المستخدم يتصرف
       return mine > base || theirs > base;
     });
     let doneN = 0;
@@ -2526,8 +2619,8 @@ async function syncNow(quiet){
         if(serverSanitized) previewRecoveryBackup('server_'+k,v);
         return clean;
       };
-      const pull = async ()=>{
-        const val = await getServer();
+      const pull = async (pre)=>{
+        const val = (pre !== undefined) ? pre : await getServer();
         if(val === undefined) return false;
         setLocal(val);
         syncRevs[k] = theirs; syncPulled[k] = theirs; down.push(k);
@@ -2539,6 +2632,22 @@ async function syncNow(quiet){
         const clean=recoverPreviewValue(k,val);
         if(clean!==val) previewRecoveryBackup(k,val);
         val=clean;
+        /* v16.28ج: حارس أخير قبل أي رفع — قايمة فاضية ما تمسحش بيانات موجودة على
+           السيرفر. بيغطي كل المسارات (رفع مباشر، دمج، استرجاع). إلا لو المستخدم
+           قال «امسح فعلًا». وبدل ما الجهاز يفضل ناقص، بينزّل نسخة السيرفر. */
+        if(isEmptyVal(val) && !syncForceClearKeys[k]){
+          const srvNow = await getServer();
+          if(srvNow !== undefined && !isEmptyVal(srvNow)){
+            try{ localStorage.setItem('_backup_srv_'+k, JSON.stringify(srvNow)); }catch(e){}
+            setLocal(srvNow);
+            syncRevs[k] = theirs; syncPulled[k] = theirs;
+            saveProgress();
+            syncBlocked[k]=Date.now(); save('_syncBlocked_', syncBlocked);
+            syncNoteAttempt_(k);
+            syncTellOnce_(k, 'قايمة العملاء على السيرفر فيها بيانات، فما اترفعتش القايمة الفاضية، ونزلت نسخة السيرفر.');
+            return;
+          }
+        }
         const written = await syncApi({action:'set', key:SYNC_PREFIX + k, value: JSON.stringify(val)});
         if(!written || written.ok !== true) throw new Error('لم يصل تأكيد حفظ البيانات من السيرفر');
         idx[k] = rev;
@@ -2551,8 +2660,39 @@ async function syncNow(quiet){
         saveProgress();
       };
       syncStatus('☁️ ' + (++doneN) + '/' + todo.length);
-      if(iChanged && !theyChanged){ const v = load(k, null); await pushVal(v, mine); writeBase(k, v); }
-      else if(!iChanged && theyChanged) await pull();
+      if(iChanged && !theyChanged){
+        const v = load(k, null);
+        if(isEmptyVal(v) && !syncForceClearKeys[k]){
+          /* بنرفع فاضي — لازم نتأكد إن السيرفر مش فيه بيانات، وإلا نوقف ونسأل */
+          const srv = await getServer();
+          if(srv !== undefined && !isEmptyVal(srv)){
+            try{ localStorage.setItem('_backup_srv_'+k, JSON.stringify(srv)); }catch(e){}
+            /* v16.28ب: بدل ما الجهاز يفضل ناقص ومستني حد يفتح شاشة، بننزّل نسخة
+               السيرفر عليه على طول — القايمة الفاضية ما تترفعش والجهاز يرجع له عمله. */
+            setLocal(srv);
+            syncRevs[k] = theirs; syncPulled[k] = theirs;
+            saveProgress();
+            syncBlocked[k]=Date.now(); save('_syncBlocked_', syncBlocked); blocked.push(k);
+            syncNoteAttempt_(k);
+            syncTellOnce_(k, 'قايمة العملاء على السيرفر فيها بيانات، فما اترفعتش القايمة الفاضية، ونزلت نسخة السيرفر.');
+          } else { await pushVal(v, mine); writeBase(k, v); }
+        } else {
+          await pushVal(v, mine); writeBase(k, v);
+          if(syncForceClearKeys[k]){ delete syncForceClearKeys[k]; save('_syncForceClear_', syncForceClearKeys); }
+        }
+      }
+      else if(!iChanged && theyChanged){
+        const srv = await getServer();
+        const local = load(k, null);
+        if(srv !== undefined && isEmptyVal(srv) && !isEmptyVal(local)){
+          /* السيرفر جاي فاضي والجهاز فيه بيانات — ما نمسحش، نرفع اللي عندنا */
+          try{ localStorage.setItem('_backup_srv_'+k, JSON.stringify(srv)); }catch(e){}
+          syncBlocked[k]=Date.now(); save('_syncBlocked_', syncBlocked); blocked.push(k);
+          syncNoteAttempt_(k);
+          await pushVal(local, Math.max(mine, theirs) + 1);
+          writeBase(k, local);
+        } else await pull(srv);
+      }
       else {
         /* الاتنين لمسوا الملف — بنقارن بند ببند بدل ما ناخد ملف ونرمي التاني.
            في الغالب كل واحد كان في صنف مختلف، فالنتيجة دمج نضيف من غير تنبيه. */
@@ -2574,10 +2714,15 @@ async function syncNow(quiet){
     saveProgress();
     // No automatic deletion based on warehouse names.
     save('_syncAt_', Date.now()); save('_syncErr_', '');
+    if(syncFailStreak || syncPausedAll){ syncFailStreak = 0; syncPausedAll = false; save('_syncFailStreak_', 0); save('_syncPausedAll_', false); }
     syncStatus('☁️ ' + new Date().toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}), 'ok');
     if(down.length || merged.length) syncRender();
     if(!quiet || down.length || up.length || clash.length){
       toast(`مزامنة: نزّل ${down.length} · رفع ${up.length}` + (merged.length ? ` · دمج ${merged.length}` : ''));
+    }
+    if(blocked.length){
+      save('_lastBlocked_', {at: Date.now(), keys: blocked});
+      toast('وقفنا مسح ' + blocked.length + ' قسم — فيه بيانات على السيرفر. من ⚙️ تراجع');
     }
     /* من غير alert: كان بيقطع عليك الكتابة في نص الشغل. التعارض الحقيقي بقى
        نادر أصلاً بعد الدمج بند ببند، وبيتسجّل في ⚙️ لو حبيت تراجعه. */
@@ -2586,6 +2731,9 @@ async function syncNow(quiet){
       toast('اتدمج الشغل من الجهازين · ' + clash.length + ' بند اتاخد الأحدث فيه');
     }
   }catch(e){
+    /* v16.28د: عدّ الفشل المتتالي — بعد ٣ نتوقف عن الطلبات بدل ما نضرب السيرفر كل شوية */
+    try{ syncFailStreak = (Number(syncFailStreak)||0) + 1; if(syncFailStreak >= SYNC_MAX_FAILS_) syncPausedAll = true;
+         save('_syncFailStreak_', syncFailStreak); save('_syncPausedAll_', syncPausedAll); }catch(e0){}
     if(e && e.needKey){
       syncSetNeedKey(true, e.message);
       save('_syncErr_', e.message);
@@ -2650,6 +2798,7 @@ function openSyncSheet(){
       آخر مزامنة: <b>${at? new Date(at).toLocaleString('ar-EG') : 'لسه'}</b><br>
       مستني يترفع: <b>${pend.length}</b> ${pend.length? '('+esc(pend.join('، '))+')' : ''}<br>
       ${err? '<span style="color:var(--danger)">آخر خطأ: <b>'+esc(err)+'</b></span><br>' : ''}
+      ${syncBlockedKeys().length? `<span style="color:var(--danger)">موقوف عشان ما يتمسحش: <b>${syncBlockedKeys().length}</b> قسم — <a href="#" onclick="event.preventDefault();syncBlockedSheet()" style="color:var(--danger);font-weight:800;text-decoration:underline">راجعهم</a></span><br>` : ''}
       البيانات بتتحفظ على جهازك أول بأول، والمزامنة بتلحقها بعدها بثواني.
     </div>
     <div class="f-actions" style="flex-wrap:wrap;gap:6px">
@@ -5333,13 +5482,31 @@ function renderRepYearCmp(m){
   }
   const md = yearCmpModel();
   const noCmp = !d.months.some(x => x.hasCmp);
-  renderRepTable(m, 'yearcmp', md, { noMedal: true,
-    warn: noCmp ? `⚠️ مفيش شهور مرفوعة لسنة ${d.cy} — عمود ${d.cy} فاضي لحد ما ترفع شيتاتها، والفرق والنسبة يظهروا بعد كده` : '',
-    boxes: modelBoxesHtml(md), after: yearCmpDetailHtml(d) });
-  /* v16.23 — عمود المسلسل «م» على قد الرقم في الجدولين: الجدول اللي أعمده قليلة
-     كان بيوزّع المساحة الزيادة على كل الأعمدة فيوسّع «م» (طلب المستخدم 2026-12-16) */
+  /* v16.27 — التقرير ده جدول على الموبايل كمان (طلب المستخدم)، إلا لو هو اختار «بطاقات» بنفسه */
+  let forceTable = false;
+  try{ forceTable = !localStorage.getItem('repView'); }catch(e){}
+  const _rvGet = repViewGet;
+  if(forceTable) repViewGet = () => 't';
+  try{
+    renderRepTable(m, 'yearcmp', md, { noMedal: true,
+      warn: noCmp ? `⚠️ مفيش شهور مرفوعة لسنة ${d.cy} — عمود ${d.cy} فاضي لحد ما ترفع شيتاتها، والفرق والنسبة يظهروا بعد كده` : '',
+      boxes: modelBoxesHtml(md), after: yearCmpDetailHtml(d) });
+  } finally { repViewGet = _rvGet; }
+  /* v16.23/v16.27 — كل عمود ياخد عرضه الحقيقي، والجدول يسكرول أفقيًا لو مش داخل،
+     و«م» والاسم ثابتين على اليمين وانت بتسكرول (طلب المستخدم 2026-12-16) */
+  if(!document.getElementById('ycCss')){
+    const st = document.createElement('style'); st.id = 'ycCss';
+    st.textContent = '#main table.rep.yct{width:max-content;min-width:100%}'
+      + '#main table.rep.yct th,#main table.rep.yct td{width:auto;min-width:74px}'
+      + '#main table.rep.yct td.mcol,#main table.rep.yct th.mcol{width:34px;min-width:34px;max-width:34px;position:sticky;right:0;z-index:4;background:var(--panel);padding:4px 3px}'
+      + '#main table.rep.yct th.mcol{background:var(--panel2)}'
+      + '#main table.rep.yct td.mcol+td,#main table.rep.yct th.mcol+th{position:sticky;right:34px;z-index:3;background:var(--panel);min-width:0;max-width:none;white-space:nowrap;text-align:right;box-shadow:7px 0 9px -9px rgba(0,0,0,.55)}'
+      + '#main table.rep.yct th.mcol+th{background:var(--panel2)}';
+    document.head.appendChild(st);
+  }
+  m.querySelectorAll('table.rep').forEach(t => t.classList.add('yct'));
   m.querySelectorAll('table.rep .mcol').forEach(el => {
-    el.style.width = '1%'; el.style.minWidth = '0'; el.style.maxWidth = '44px'; el.style.padding = '4px 3px';
+    el.style.width = '34px'; el.style.minWidth = '34px'; el.style.maxWidth = '34px'; el.style.padding = '4px 3px';
   });
   /* اختيار السنة بره «خيارات العرض» — لازم يبقى ظاهر على طول */
   m.insertAdjacentHTML('afterbegin', yearCmpBar());
@@ -10793,7 +10960,22 @@ details.v12-extra[open]{display:block}
 .v16-hello .big{font-size:22px;font-weight:900;margin-top:1px;color:var(--text)}
 .v16-hello .dt{font-size:10.5px;color:var(--muted);font-weight:600;margin-top:2px}
 /* v16.9 — الرئيسية ٤ كروت في الصف على الموبايل (طلب المستخدم ٢٠٢٦-١٢-١٥) */
-.v16-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.v16-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+/* v16.30 — أشكال أيقونات مختلفة لكل قسم: كل قسم شكله الهندسي الخاص + رسمته */
+.v16-tile{min-height:112px;padding:13px 8px;gap:9px}
+.v16-tile .b{width:64px;height:64px;border-radius:0;display:grid;place-items:center;background:color-mix(in srgb,var(--ac) 16%,transparent);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ac) 38%,transparent);transition:transform .18s}
+.v16-tile .b svg{width:31px;height:31px;fill:none;stroke:var(--ac);stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round}
+.v16-tile:active .b{transform:scale(.94)}
+.v16-tile.sh-squircle .b{border-radius:19px}
+.v16-tile.sh-hex .b{clip-path:polygon(25% 4%,75% 4%,100% 50%,75% 96%,25% 96%,0 50%)}
+.v16-tile.sh-circle .b{clip-path:circle(50% at 50% 50%)}
+.v16-tile.sh-oct .b{clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%)}
+.v16-tile.sh-caps .b{clip-path:inset(0 round 999px)}
+.v16-tile.sh-dia .b{clip-path:polygon(50% 2%,98% 50%,50% 98%,2% 50%)}
+.v16-tile.sh-leaf .b{border-radius:50% 50% 50% 10px}
+.v16-tile.sh-oval .b{clip-path:ellipse(50% 36% at 50% 50%)}
+.v16-tile.sh-penta .b{clip-path:polygon(50% 2%,98% 36%,80% 98%,20% 98%,2% 36%)}
+.v16-tile.sh-shield .b{clip-path:polygon(50% 0,94% 16%,94% 54%,50% 100%,6% 54%,6% 16%)}
 .v16-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;min-height:104px;
   border:1px solid var(--border);border-radius:14px;cursor:pointer;font-family:inherit;padding:9px 3px;
   background-color:var(--panel);background-image:linear-gradient(var(--ac),var(--ac));background-repeat:no-repeat;background-size:100% 3px;background-position:top center;
@@ -10927,9 +11109,21 @@ details.v12-extra[open]{display:block}
     var now=new Date();
     var today=now.toLocaleDateString('ar-EG',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
     var hi=now.getHours()<12?'صباح الخير':'مساء الخير';
+    /* v16.30 — أيقونة جديدة لكل قسم (شكل مختلف ومعنى واضح) + شكل هندسي مميّز للقسم */
+    var HOME_ICON_ = {
+      items: '<svg viewBox="0 0 24 24"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg>',
+      warehouses: '<svg viewBox="0 0 24 24"><path d="M3 21V9l9-6 9 6v12"/><path d="M7 21v-7h10v7"/><path d="M7 11h10"/></svg>',
+      sales: '<svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 20V13"/><path d="M11 20V9"/><path d="M17 20v-5"/><path d="M5 9l5-4 4 3 5-6"/></svg>',
+      gv: '<svg viewBox="0 0 24 24"><path d="M9 4h6v3H9z"/><path d="M8 6H6a1 1 0 00-1 1v13a1 1 0 001 1h12a1 1 0 001-1V7a1 1 0 00-1-1h-2"/><path d="M9 12h6"/><path d="M9 16h4"/></svg>',
+      payroll: '<svg viewBox="0 0 24 24"><path d="M4 7h13a2 2 0 012 2v8a2 2 0 01-2 2H6a2 2 0 01-2-2V7z"/><path d="M19 12h2v4h-2"/><path d="M7 11h6"/></svg>',
+      fin: '<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 15l3-4 2 2 3-5"/></svg>',
+      bonus: '<svg viewBox="0 0 24 24"><path d="M4 10h16v10H4z"/><path d="M3 7h18v3H3z"/><path d="M12 7v13"/><path d="M12 7s-1.5-4-4-4a2 2 0 000 4h4z"/><path d="M12 7s1.5-4 4-4a2 2 0 010 4h-4z"/></svg>',
+      dbonus: '<svg viewBox="0 0 24 24"><path d="M3 11l4-4 3 3 2-2 5 5"/><path d="M14 8l5 5-4 4-3-3"/><path d="M4 15l4 4 3-2 3 2 5-5"/></svg>'
+    };
+    var HOME_SHAPE_ = { items:'squircle', warehouses:'hex', sales:'circle', gv:'oct', payroll:'oval', fin:'dia', bonus:'penta', dbonus:'shield' };
     var tiles=modules.map(function(mo){
-      return '<button class="v16-tile" style="--ac:'+(HOME_AC[mo.id]||'#2563eb')+'" onclick="switchModule(\''+mo.id+'\')">'
-        + '<span class="b">'+(mo.icon||'')+'</span>'
+      return '<button class="v16-tile sh-'+(HOME_SHAPE_[mo.id]||'squircle')+'" style="--ac:'+(HOME_AC[mo.id]||'#2563eb')+'" onclick="switchModule(\''+mo.id+'\')">'
+        + '<span class="b">'+(HOME_ICON_[mo.id]||mo.icon||'')+'</span>'
         + '<span class="nm">'+esc(mo.name)+'</span></button>';
     }).join('');
     m.innerHTML='<div class="v16-home">'
